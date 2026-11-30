@@ -1,0 +1,28 @@
+SwiftLoginScreen/DataManagers/NewsEventsDataManager.swift
+  h_d154d11af00b83 1-103
+SwiftLoginScreen/NewsEvents/NewsEventDetailViewController.swift
+  h_d154d11af00b83 1-204
+SwiftLoginScreen/NewsEvents/NewsEventModels.swift
+  h_d154d11af00b83 1-133
+SwiftLoginScreen/NewsEvents/NewsEventsBannerPresenter.swift
+  h_d154d11af00b83 1-139
+SwiftLoginScreen/NewsEvents/NewsEventsFlowCoordinator.swift
+  h_d154d11af00b83 1-353
+SwiftLoginScreen/NewsEvents/NewsEventsListViewController.swift
+  h_d154d11af00b83 1-240
+SwiftLoginScreen/NewsEvents/NewsEventsSummaryViewController.swift
+  h_d154d11af00b83 1-275
+SwiftLoginScreen/ViewModels/NewsEventsViewModel.swift
+  h_d154d11af00b83 1-311
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2462468ef2ffb3b9f93417a7a4523bc2fca3bf92",
+  "prompts": {},
+  "humans": {
+    "h_d154d11af00b83": {
+      "author": "GASPAR, GYORGY <gyorgy.gaspar@lhsystems.com>"
+    }
+  }
+}
