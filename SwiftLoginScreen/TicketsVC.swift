@@ -22,6 +22,7 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
         injectAppServicesIfNeeded()
         return TicketsViewModel(checkout: .shared)
     }()
+
     var collectionView: UICollectionView!
 
     var ResponseText: String?
@@ -41,7 +42,10 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
 
     lazy var filter = CIFilter(name: "CIQRCodeGenerator")
 
-    var collectionData: [TicketDetailModel] { viewModel.state.rows }
+    var collectionData: [TicketDetailModel] {
+        viewModel.state.rows
+    }
+
     lazy var layout = UICollectionViewFlowLayout()
 
     override func viewDidLoad() {
@@ -83,7 +87,7 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         layoutTopNavigationButtons(navButtons, topOffset: 8)
-        let topButtonBottom = navButtons.map { $0.frame.maxY }.max() ?? (view.safeAreaInsets.top + 42)
+        let topButtonBottom = navButtons.map(\.frame.maxY).max() ?? (view.safeAreaInsets.top + 42)
         collectionView.frame = CGRect(
             x: 0,
             y: topButtonBottom + 8,
@@ -156,10 +160,10 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
         let activityViewController = UIActivityViewController(activityItems: [pdfURL], applicationActivities: nil)
         activityViewController.completionWithItemsHandler = { [weak self] _, completed, _, _ in
             guard let self, completed else { return }
-            self.pdfPreviewController?.dismiss(animated: true)
-            self.pdfPreviewController = nil
-            self.addData()
-            self.showTicketsRefreshedToast()
+            pdfPreviewController?.dismiss(animated: true)
+            pdfPreviewController = nil
+            addData()
+            showTicketsRefreshedToast()
         }
         pdfPreviewController?.present(activityViewController, animated: true, completion: nil)
     }
@@ -171,11 +175,9 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
         for i in 0 ..< collectionView.numberOfItems(inSection: 0) {
             // Create a PDF page for each cell
             UIGraphicsBeginPDFPage()
-            if let cell = collectionView.cellForItem(at: IndexPath(item: i, section: 0)) {
-                if let image = cell.snapshot() {
-                    let pdfPageFrame = CGRect(x: 0, y: 200, width: image.size.width, height: image.size.height)
-                    image.draw(in: pdfPageFrame)
-                }
+            if let cell = collectionView.cellForItem(at: IndexPath(item: i, section: 0)), let image = cell.snapshot() {
+                let pdfPageFrame = CGRect(x: 0, y: 200, width: image.size.width, height: image.size.height)
+                image.draw(in: pdfPageFrame)
             }
         }
 
@@ -197,8 +199,8 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
     func addData() {
         Task { @MainActor [weak self] in
             guard let self else { return }
-            guard let purchaseId = self.resolvedPurchaseId else {
-                self.presentAlert(withTitle: "Warning!", message: "No purchase selected")
+            guard let purchaseId = resolvedPurchaseId else {
+                presentAlert(withTitle: "Warning!", message: "No purchase selected")
                 return
             }
             await viewModel.load(purchaseId: purchaseId)
@@ -224,14 +226,14 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
             do {
                 if try await viewModel.cancel(purchaseId: purchaseId, ticketId: ticketId) {
                     viewModel.removeCancelledTicket(at: button.tag)
-                    self.collectionView.reloadData()
-                    if self.collectionData.isEmpty {
+                    collectionView.reloadData()
+                    if collectionData.isEmpty {
                         NotificationCenter.default.post(
                             name: Notifications.purchaseDeletedFromTickets,
                             object: nil,
                             userInfo: ["purchaseId": purchaseId]
                         )
-                        self.dismiss(animated: false, completion: nil)
+                        dismiss(animated: false, completion: nil)
                     }
                 }
             } catch {
@@ -288,7 +290,7 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
         Task { @MainActor [weak self] in
             guard let self else { return }
             do {
-                let imgData = try await self.appServices.images.getData(urlString: urlMovie, realmCache: true)
+                let imgData = try await appServices.images.getData(urlString: urlMovie, realmCache: true)
                 let image = UIImage(data: imgData)
                 cell.profileImage?.image = image
                 cell.setNeedsLayout()
@@ -341,7 +343,10 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
     }
 
     private var navButtons: [UIButton] = []
-    private var deleteArmedTicketIndex: Int? { viewModel.state.deleteArmedTicketIndex }
+    private var deleteArmedTicketIndex: Int? {
+        viewModel.state.deleteArmedTicketIndex
+    }
+
     private weak var pdfPreviewController: UIViewController?
     private let ticketsRefreshedToast = UILabel()
 

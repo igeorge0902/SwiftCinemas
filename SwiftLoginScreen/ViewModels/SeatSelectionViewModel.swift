@@ -9,7 +9,8 @@ final class SeatSelectionViewModel {
     private let venues: VenuesDataManager
 
     init(seats: SeatsDataManager, basket: BasketDataManager, dates: DatesDataManager,
-         movies: MoviesDataManager, venues: VenuesDataManager) {
+         movies: MoviesDataManager, venues: VenuesDataManager)
+    {
         self.seats = seats
         self.basket = basket
         self.dates = dates
@@ -17,13 +18,20 @@ final class SeatSelectionViewModel {
         self.venues = venues
     }
 
-    var rowKeys: [String] { seats.getRows(seats.allSeats) }
-    var isBasketEmpty: Bool { basket.basketItemsBySeatId.isEmpty }
+    var rowKeys: [String] {
+        seats.getRows(seats.allSeats)
+    }
+
+    var isBasketEmpty: Bool {
+        basket.basketItemsBySeatId.isEmpty
+    }
+
     var selectedSeatsById: [Int: String] {
         basket.basketItemsBySeatId.reduce(into: [Int: String]()) { result, element in
             result[element.key] = element.value.seatNumber
         }
     }
+
     var displayDate: String {
         let text = dates.selectedScreeningDateText ?? ""
         let normalized = text.split(separator: ".").first.map(String.init) ?? text
@@ -40,7 +48,9 @@ final class SeatSelectionViewModel {
     func clear() -> Bool {
         guard let id = dates.selectedScreeningDateId else { return false }
         basket.seatsToReservePayloadByScreening.removeValue(forKey: id)
-        for seat in seats.allSeats { basket.basketItemsBySeatId.removeValue(forKey: seat.seatId) }
+        for seat in seats.allSeats {
+            basket.basketItemsBySeatId.removeValue(forKey: seat.seatId)
+        }
         resetSeatSelection()
         return true
     }
@@ -50,7 +60,7 @@ final class SeatSelectionViewModel {
         seats.selectedSeatNumbers = []
     }
 
-    // nil preserves the original early-return path when required booking context is absent.
+    /// nil preserves the original early-return path when required booking context is absent.
     func toggle(_ selectedSeat: SeatModel) -> Bool? {
         let seatId = selectedSeat.seatId
         let seatNumber = selectedSeat.seatNumber
@@ -65,7 +75,8 @@ final class SeatSelectionViewModel {
                 movieName: movieName, seatId: seatId, seatRow: selectedSeat.seatRow,
                 seatNumber: seatNumber, price: selectedSeat.price, tax: selectedSeat.tax,
                 screeningDateId: id, moviePicture: URLManager.image(picture), venuePicture: "",
-                venueName: venueName, screeningDateText: String.formatDate(date: date))
+                venueName: venueName, screeningDateText: String.formatDate(date: date)
+            )
             synchronizeSelection()
             updateSeatPayload(for: id)
             NSLog("SeatId is: \(seatNumber)")
@@ -80,7 +91,9 @@ final class SeatSelectionViewModel {
     func deselect(seatId: Int) {
         basket.basketItemsBySeatId.removeValue(forKey: seatId)
         synchronizeSelection()
-        if let id = dates.selectedScreeningDateId { updateSeatPayload(for: id) }
+        if let id = dates.selectedScreeningDateId {
+            updateSeatPayload(for: id)
+        }
     }
 
     private func synchronizeSelection() {

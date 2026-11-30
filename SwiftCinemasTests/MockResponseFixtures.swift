@@ -15,9 +15,9 @@ enum MockResponseFixtures {
                         "formatted_address": "Mock Street 1",
                         "latitude": 47.5,
                         "longitude": 19.0,
-                        "thumbnail": "mock.jpg"
-                    ]
-                ]
+                        "thumbnail": "mock.jpg",
+                    ],
+                ],
             ])
         case ("GET", "/mbooks-1/rest/book/movies/search"):
             return .json([
@@ -27,13 +27,12 @@ enum MockResponseFixtures {
                         "name": "Mock Movie",
                         "large_picture": "/movies/mock.jpg",
                         "detail": "Mock Detail",
-                        "iMDB_url": "tt123"
-                    ]
-                ]
+                        "iMDB_url": "tt123",
+                    ],
+                ],
             ])
         default:
             return .json(["error": "No fixture for \(method) \(path)"], statusCode: 404)
         }
     }
 }
-

@@ -15,8 +15,13 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
 
     var appServices: AppServices!
     private lazy var viewModel = PurchasesViewModel(checkout: .shared)
-    var sortBy: String { viewModel.state.sortBy }
-    var purchaseTableData: [PurchaseSummaryModel] { viewModel.state.rows }
+    var sortBy: String {
+        viewModel.state.sortBy
+    }
+
+    var purchaseTableData: [PurchaseSummaryModel] {
+        viewModel.state.rows
+    }
 
     override func viewWillAppear(_: Bool) {
         super.viewWillAppear(true)
@@ -46,7 +51,7 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
 
         layoutTopNavigationButtons(navButtons, topOffset: 8)
 
-        let topButtonBottom = navButtons.map { $0.frame.maxY }.max()
+        let topButtonBottom = navButtons.map(\.frame.maxY).max()
             ?? (view.safeAreaInsets.top + 42)
 
         let sortTop = topButtonBottom + 8
@@ -204,7 +209,7 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
             guard let self else { return }
 
             do {
-                let imgData = try await self.appServices.images.getData(urlString: data.moviePicture, realmCache: true)
+                let imgData = try await appServices.images.getData(urlString: data.moviePicture, realmCache: true)
                 let image = UIImage(data: imgData)
                 if let updatedCell = tableView.cellForRow(at: indexPath) as? PurchaseRowCell {
                     updatedCell.movieImageView.image = image
@@ -251,8 +256,8 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
                 guard let self else { return }
                 do {
                     if try await viewModel.refund(at: indexPath.section) {
-                        self.updateRefundBubble()
-                        self.tableView.reloadData()
+                        updateRefundBubble()
+                        tableView.reloadData()
                     }
                 } catch {
                     NSLog("delete purchase: %@", error.localizedDescription)
@@ -281,7 +286,7 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
                 try await viewModel.load()
             } catch {
                 NSLog("addPurchasesData: %@", error.localizedDescription)
-                self.presentAlert(withTitle: "Error", message: error.localizedDescription)
+                presentAlert(withTitle: "Error", message: error.localizedDescription)
             }
         }
     }
@@ -298,8 +303,13 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
     private let refreshControl = UIRefreshControl()
     private var navButtons: [UIButton] = []
     private var sortButtons: [UIButton] = []
-    private var refundArmedSection: Int? { viewModel.state.refundArmedSection }
-    private var refundedEntries: [String] { viewModel.state.refundedEntries }
+    private var refundArmedSection: Int? {
+        viewModel.state.refundArmedSection
+    }
+
+    private var refundedEntries: [String] {
+        viewModel.state.refundedEntries
+    }
 
     private lazy var purchaseDeletedToastLabel: UILabel = {
         let label = UILabel()

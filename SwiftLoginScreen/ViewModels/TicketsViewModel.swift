@@ -9,14 +9,26 @@ final class TicketsViewModel {
         var isLoading = false
         var error: Error?
     }
+
     private let checkout: CheckoutDataManager
     private(set) var state = State()
     var onStateChange: ((State) -> Void)?
 
-    init(checkout: CheckoutDataManager) { self.checkout = checkout }
-    var resolvedPurchaseId: String? { state.purchaseId ?? checkout.selectedPurchaseId }
-    func setPurchaseId(_ id: String?) { state.purchaseId = id }
-    func armDelete(at index: Int) { state.deleteArmedTicketIndex = index }
+    init(checkout: CheckoutDataManager) {
+        self.checkout = checkout
+    }
+
+    var resolvedPurchaseId: String? {
+        state.purchaseId ?? checkout.selectedPurchaseId
+    }
+
+    func setPurchaseId(_ id: String?) {
+        state.purchaseId = id
+    }
+
+    func armDelete(at index: Int) {
+        state.deleteArmedTicketIndex = index
+    }
 
     func load(purchaseId: String) async {
         state.isLoading = true

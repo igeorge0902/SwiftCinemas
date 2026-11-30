@@ -8,12 +8,14 @@ final class VenueForMoviesViewModel {
         var isLoading = false
         var error: Error?
     }
+
     struct DisplayRow {
         let title: String
         let imagePath: String
         let categoryText: String
         let screeningDateText: String
     }
+
     private let venues: VenuesDataManager
     private let movies: MoviesDataManager
     private let locations: LocationsDataManager
@@ -25,9 +27,18 @@ final class VenueForMoviesViewModel {
         self.movies = movies
         self.locations = locations
     }
-    var selectedLocationId: Int? { locations.selectedLocationId }
-    func setSearchResultsVisible(_ visible: Bool) { state.shouldShowSearchResults = visible }
-    func clearRows() { state.rows.removeAll() }
+
+    var selectedLocationId: Int? {
+        locations.selectedLocationId
+    }
+
+    func setSearchResultsVisible(_ visible: Bool) {
+        state.shouldShowSearchResults = visible
+    }
+
+    func clearRows() {
+        state.rows.removeAll()
+    }
 
     func load(locationId: Int) async {
         state.isLoading = true

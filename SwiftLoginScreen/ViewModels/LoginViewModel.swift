@@ -6,17 +6,21 @@ final class LoginViewModel {
         var isSubmitting = false
         var succeeded = false
     }
+
     struct Failure {
         let title: String
         let message: String
     }
+
     private let auth: AuthDataManager
     private(set) var state = State()
     var onStateChange: ((State) -> Void)?
 
-    init(auth: AuthDataManager) { self.auth = auth }
+    init(auth: AuthDataManager) {
+        self.auth = auth
+    }
 
-    // Hashing precedes empty-input validation, as in the existing sign-in action.
+    /// Hashing precedes empty-input validation, as in the existing sign-in action.
     func passwordHash(username: String, password: String) -> Result<String, HashFailure> {
         let hash: String
         do {
@@ -32,7 +36,9 @@ final class LoginViewModel {
 
     struct HashFailure: Error {
         let title: String
-        var message: String { ErrorHandler.message(for: AppError.decodingFailed) }
+        var message: String {
+            ErrorHandler.message(for: AppError.decodingFailed)
+        }
     }
 
     func submit(username: String, passwordHash: String, deviceId: String, systemVersion: String) async -> Failure? {
@@ -49,10 +55,9 @@ final class LoginViewModel {
             state.succeeded = true
             return nil
         } catch let error as AppError {
-            let title: String
-            switch error {
-            case .decodingFailed: title = "Error!"
-            default: title = "Sign in Failed!"
+            let title = switch error {
+            case .decodingFailed: "Error!"
+            default: "Sign in Failed!"
             }
             return Failure(title: title, message: ErrorHandler.message(for: error))
         } catch {

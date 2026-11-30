@@ -9,7 +9,15 @@ class MenuVC: UIViewController, HasAppServices {
     // MARK: Internal
 
     var appServices: AppServices!
-    private lazy var viewModel = MenuViewModel(auth: .shared, gateway: appServices.loginGateway, images: appServices.images)
+    private lazy var viewModel = MenuViewModel(
+        auth: .shared,
+        gateway: appServices.loginGateway,
+        images: appServices.images,
+        newsEvents: .shared
+    )
+
+    /// Unread News Events banner and its flows; the top inset keeps Back/Purchases tappable.
+    private lazy var newsEventsCoordinator = NewsEventsFlowCoordinator(host: self, data: .shared, placement: .top, inset: 50)
 
     lazy var session: URLSession = .sharedCustomSession
 
@@ -31,6 +39,7 @@ class MenuVC: UIViewController, HasAppServices {
         if !viewModel.hasNewsRequest {
             loadNewsScreen()
         }
+        viewModel.refreshUnreadNewsEvents()
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -68,6 +77,11 @@ class MenuVC: UIViewController, HasAppServices {
     private let screenNewsSwitch = UISwitch()
     private let screenNewsStatusLabel = UILabel()
     private lazy var screenNewsRow = createScreenNewsRow()
+    private lazy var newsEventsButton: UIButton = {
+        let button = createButton(title: "News events", action: #selector(openNewsEvents))
+        button.accessibilityIdentifier = "newsEvents.openList"
+        return button
+    }()
 
     private let url = URL(string: URLManager.login("/logout"))
     private var sessionCookieValue = ""
@@ -85,7 +99,7 @@ class MenuVC: UIViewController, HasAppServices {
         ])
 
         imageView.image = UIImage(named: "placeholder")
-        for item in [profileCard, adminButton, screenNewsRow] {
+        for item in [profileCard, adminButton, screenNewsRow, newsEventsButton] {
             item.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(item)
         }
@@ -130,6 +144,11 @@ class MenuVC: UIViewController, HasAppServices {
             screenNewsRow.topAnchor.constraint(equalTo: adminButton.bottomAnchor, constant: 18),
             screenNewsRow.leadingAnchor.constraint(equalTo: profileCard.leadingAnchor),
             screenNewsRow.trailingAnchor.constraint(equalTo: profileCard.trailingAnchor),
+
+            newsEventsButton.topAnchor.constraint(equalTo: screenNewsRow.bottomAnchor, constant: 18),
+            newsEventsButton.leadingAnchor.constraint(equalTo: profileCard.leadingAnchor),
+            newsEventsButton.trailingAnchor.constraint(equalTo: profileCard.trailingAnchor),
+            newsEventsButton.heightAnchor.constraint(equalToConstant: 42),
         ])
     }
 
@@ -172,13 +191,25 @@ class MenuVC: UIViewController, HasAppServices {
     private func bindViewModel() {
         viewModel.onStateChange = { [weak self] state in self?.render(state, animated: true) }
         viewModel.onError = { [weak self] error, title in self?.presentMenuError(error, title: title) }
+        viewModel.onUnreadNewsEventsChange = { [weak self] unread in
+            self?.newsEventsCoordinator.updateUnread(unread)
+        }
+        newsEventsCoordinator.onRefreshUnread = { [weak self] in
+            self?.viewModel.refreshUnreadNewsEvents()
+        }
         render(viewModel.state, animated: false)
     }
 
     private func render(_ state: MenuViewModel.State, animated: Bool) {
-        if let username = state.username { usernameValueLabel.text = username }
-        if let email = state.email { emailValueLabel.text = email }
-        if state.hasAvatarResult { imageView.image = state.avatarData.flatMap { UIImage(data: $0) } }
+        if let username = state.username {
+            usernameValueLabel.text = username
+        }
+        if let email = state.email {
+            emailValueLabel.text = email
+        }
+        if state.hasAvatarResult {
+            imageView.image = state.avatarData.flatMap { UIImage(data: $0) }
+        }
         screenNewsSwitch.setOn(state.confirmedNewsScreen ?? false, animated: animated && state.animateNewsChanges)
         screenNewsSwitch.isEnabled = state.isNewsScreenEnabled
         screenNewsStatusLabel.text = state.newsStatus
@@ -285,6 +316,10 @@ class MenuVC: UIViewController, HasAppServices {
         performSegue(withIdentifier: "goto_admin", sender: self)
     }
 
+    @objc private func openNewsEvents() {
+        newsEventsCoordinator.openFullList()
+    }
+
     // MARK: - Cookie Handling
 
     private func loadCookies() {
@@ -299,26 +334,27 @@ class MenuVC: UIViewController, HasAppServices {
         performLogout()
     }
 
-    private func performLogout() -> Void {
-
+    private func performLogout() {
         Task { @MainActor [weak self] in
             guard let self else { return }
             let deviceId = currentDeviceId()
             NSLog("deviceId ==> %@", deviceId)
             do {
                 try await viewModel.logout()
-                self.presentAlert(withTitle: "Logout Successful", message: "Bye!")
-                self.clearCookies()
-               // self.dismiss(animated: true, completion: nil)
+                presentAlert(withTitle: "Logout Successful", message: "Bye!")
+                clearCookies()
+                // self.dismiss(animated: true, completion: nil)
             } catch let err as AppError {
-                self.presentAlert(withTitle: "Error!", message: ErrorHandler.message(for: AppError.networkFailure(underlying: err))
-                )
+                self.presentAlert(withTitle: "Error!", message: ErrorHandler.message(for: AppError.networkFailure(underlying: err)))
             }
         }
     }
 
     private func clearCookies() {
         viewModel.clearNewsScreen()
+        // Logout cancels both News Events flows and the banner (no banner refresh).
+        viewModel.clearUnreadNewsEvents()
+        newsEventsCoordinator.cancelAll()
 
         let cookieStorage = HTTPCookieStorage.shared
         cookieStorage.cookies?.forEach { cookieStorage.deleteCookie($0) }

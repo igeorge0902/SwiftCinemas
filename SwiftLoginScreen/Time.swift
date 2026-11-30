@@ -10,7 +10,7 @@ typealias emptyString = String
 
 extension Int64 {
     func getCurrentMillis() -> Int64 {
-        return Int64(Date().timeIntervalSince1970 * 1000)
+        Int64(Date().timeIntervalSince1970 * 1000)
     }
 }
 

@@ -20,6 +20,7 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
         injectAppServicesIfNeeded()
         return VenuesViewModel(venues: .shared, locations: .shared)
     }()
+
     var movieId: Int!
     var movieName: String!
     var selectLarge_picture: String!
@@ -33,7 +34,9 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
         set { viewModel.setOpenedFromMapFlow(newValue) }
     }
 
-    var tableData: [VenueModel] { viewModel.state.rows }
+    var tableData: [VenueModel] {
+        viewModel.state.rows
+    }
 
     var mapView: MKMapView?
     var handleMapSearchDelegate: HandleMapSearch?
@@ -115,7 +118,7 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
     func addData() {
         Task { @MainActor [weak self] in
             guard let self else { return }
-            await viewModel.load(movieId: self.movieId ?? 0)
+            await viewModel.load(movieId: movieId ?? 0)
         }
     }
 
@@ -197,7 +200,7 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 do {
-                    let imgData = try await self.appServices.images.getData(urlString: urlString, realmCache: true)
+                    let imgData = try await appServices.images.getData(urlString: urlString, realmCache: true)
                     let image = UIImage(data: imgData)
                     if let updatedCell = tableView.cellForRow(at: indexPath) {
                         guard updatedCell.tag == indexPath.row else { return }
@@ -274,9 +277,18 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
     private let standardVenueRowHeight: CGFloat = 94
 
     private var backButton: UIButton!
-    private var selectedVenueIndex: Int? { viewModel.state.selectedVenueIndex }
-    private var adminSelectedVenueTitle: String? { viewModel.state.adminSelectedVenueTitle }
-    private var expandedAdminVenueIds: Set<Int> { viewModel.state.expandedAdminVenueIds }
+    private var selectedVenueIndex: Int? {
+        viewModel.state.selectedVenueIndex
+    }
+
+    private var adminSelectedVenueTitle: String? {
+        viewModel.state.adminSelectedVenueTitle
+    }
+
+    private var expandedAdminVenueIds: Set<Int> {
+        viewModel.state.expandedAdminVenueIds
+    }
+
     private var hasConfiguredStaticUI = false
 
     private var isMapFlow: Bool {
@@ -359,7 +371,7 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
 
     private func layoutStaticUI() {
         let safeBottom = max(view.safeAreaInsets.bottom, 12)
-        layoutTopNavigationButtons([backButton].compactMap { $0 }, topOffset: 12)
+        layoutTopNavigationButtons([backButton].compactMap(\.self), topOffset: 12)
 
         let detailsHeight: CGFloat = (adminPage || isMapFlow) ? 0 : 170
         if detailsHeight > 0 {

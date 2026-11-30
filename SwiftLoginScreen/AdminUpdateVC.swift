@@ -26,40 +26,49 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
         injectAppServicesIfNeeded()
         return AdminUpdateViewModel(admin: .shared, locations: .shared)
     }()
+
     var movieSelected: Bool {
         get { viewModel.state.context.movieSelected }
         set { viewModel.updateInput { $0.movieSelected = newValue } }
     }
+
     // var originalVenueName: NSAttributedString!
 
     var addMovie: String {
         get { viewModel.state.context.addMovie }
         set { viewModel.updateInput { $0.addMovie = newValue } }
     }
+
     var addMovieId: String {
         get { viewModel.state.context.addMovieId }
         set { viewModel.updateInput { $0.addMovieId = newValue } }
     }
+
     var addVenueId: String {
         get { viewModel.state.context.addVenueId }
         set { viewModel.updateInput { $0.addVenueId = newValue } }
     }
+
     var addVenue: String {
         get { viewModel.state.context.addVenue }
         set { viewModel.updateInput { $0.addVenue = newValue } }
     }
+
     var addScreeningID: String {
         get { viewModel.state.context.addScreeningID }
         set { viewModel.updateInput { $0.addScreeningID = newValue } }
     }
+
     var addScreeningDate: String {
         get { viewModel.state.context.addScreeningDate }
         set { viewModel.updateInput { $0.addScreeningDate = newValue } }
     }
+
     var addScreeningDateId: String {
         get { viewModel.state.context.addScreeningDateId }
         set { viewModel.updateInput { $0.addScreeningDateId = newValue } }
     }
+
     var addCategory: String {
         get { viewModel.state.context.addCategory }
         set { viewModel.updateInput { $0.addCategory = newValue } }
@@ -278,7 +287,7 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
         Task { @MainActor [weak self] in
             guard let self else { return }
             if let notice = await viewModel.update(body: testdata, screeningId: screeningId) {
-                self.presentAlert(withTitle: notice.title, message: notice.message)
+                presentAlert(withTitle: notice.title, message: notice.message)
             }
         }
     }
@@ -289,8 +298,10 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
         Task { @MainActor [weak self] in
             guard let self else { return }
             if let notice = await viewModel.delete(body: testdata) {
-                self.presentAlert(withTitle: notice.title, message: notice.message)
-                if notice.deleted { viewModel.clear() }
+                presentAlert(withTitle: notice.title, message: notice.message)
+                if notice.deleted {
+                    viewModel.clear()
+                }
             }
         }
     }
@@ -312,7 +323,10 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
     private var saveButtonHeightConstraint: NSLayoutConstraint?
     private var deleteButtonHeightConstraint: NSLayoutConstraint?
     private var hasBottomButtonConstraints = false
-    private var originalVenueTitle: String { viewModel.state.context.originalVenueTitle }
+    private var originalVenueTitle: String {
+        viewModel.state.context.originalVenueTitle
+    }
+
     private var didConfigureScrollLayout = false
     private var didBuildCardLayout = false
     private weak var movieSelectButton: UIButton?
@@ -391,7 +405,7 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
     }
 
     private func styleSelectButtons() {
-        [movieSelectButton, venueSelectButton].compactMap { $0 }.forEach { styleSelectButton($0) }
+        [movieSelectButton, venueSelectButton].compactMap(\.self).forEach { styleSelectButton($0) }
     }
 
     private func stylePrimaryButton(_ button: UIButton, fontSize: CGFloat) {
@@ -555,7 +569,9 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
 
     private func collectButtons(in root: UIView) -> [UIButton] {
         var result = [UIButton]()
-        if let b = root as? UIButton { result.append(b) }
+        if let b = root as? UIButton {
+            result.append(b)
+        }
         for child in root.subviews {
             result.append(contentsOf: collectButtons(in: child))
         }

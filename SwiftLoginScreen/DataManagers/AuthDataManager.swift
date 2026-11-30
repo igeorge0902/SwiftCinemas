@@ -39,7 +39,7 @@ final class AuthDataManager: SharedDataManager, HasAppServices {
             throw handleError(error)
         }
     }
-    
+
     func logOut() async throws -> [String: Any] {
         do {
             let data = try await loginGateway.logOut()

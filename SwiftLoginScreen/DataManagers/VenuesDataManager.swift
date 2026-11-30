@@ -222,7 +222,7 @@ final class VenuesDataManager: SharedDataManager, HasAppServices {
         }
 
         let fromArray = json["categories"].arrayValue
-            .compactMap { $0.string }
+            .compactMap(\.string)
             .first
         if let fromArray, !fromArray.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return fromArray

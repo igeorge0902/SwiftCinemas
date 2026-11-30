@@ -1,6 +1,6 @@
 import Foundation
-import XCTest
 @testable import SwiftCinemas
+import XCTest
 
 @MainActor
 final class VenueForMoviesIntegrationTests: XCTestCase {
@@ -70,7 +70,7 @@ final class VenueForMoviesIntegrationTests: XCTestCase {
         XCTAssertEqual(request.httpMethod, "GET")
         XCTAssertEqual(request.url?.path, "/mbooks-1/rest/book/movies/search")
 
-        let queryItems = URLComponents(url: try XCTUnwrap(request.url), resolvingAgainstBaseURL: false)?.queryItems
+        let queryItems = try URLComponents(url: XCTUnwrap(request.url), resolvingAgainstBaseURL: false)?.queryItems
         let movieName = queryItems?.first(where: { $0.name == "movie_name" })?.value
         XCTAssertEqual(movieName, "Mock")
     }

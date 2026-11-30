@@ -6,29 +6,43 @@ final class SignupViewModel {
         var isSubmitting = false
         var succeeded = false
     }
+
     struct Failure: Error {
         let title: String
         let message: String
     }
+
     struct Submission {
         let username: String
         let voucher: String
         let email: String
         let passwordHash: String
     }
+
     private let auth: AuthDataManager
     private(set) var state = State()
     var onStateChange: ((State) -> Void)?
 
-    init(auth: AuthDataManager) { self.auth = auth }
+    init(auth: AuthDataManager) {
+        self.auth = auth
+    }
 
     func prepare(username: String, password: String, confirmPassword: String, voucher: String,
-                 email: String) -> Result<Submission, Failure> {
+                 email: String) -> Result<Submission, Failure>
+    {
         var missingFields = [String]()
-        if username.isEmpty { missingFields.append("Username") }
-        if password.isEmpty { missingFields.append("Password") }
-        if email.isEmpty { missingFields.append("Email") }
-        if voucher.isEmpty { missingFields.append("Voucher") }
+        if username.isEmpty {
+            missingFields.append("Username")
+        }
+        if password.isEmpty {
+            missingFields.append("Password")
+        }
+        if email.isEmpty {
+            missingFields.append("Email")
+        }
+        if voucher.isEmpty {
+            missingFields.append("Voucher")
+        }
         guard missingFields.isEmpty else {
             return .failure(Failure(title: "SignUp Failed!", message: "Please enter \(missingFields.minimalDescrption)!"))
         }

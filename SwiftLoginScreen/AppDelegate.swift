@@ -20,6 +20,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, @MainActor CLLocationMana
     var locationManager: CLLocationManager?
     var contactStore: CNContactStore?
     var socketManager: WebSocketManager?
+    let screenEventPresenter = AppWideScreenEventPresenter()
 
     /// Shared networking stack: ``RealmResponseCache`` + ``SessionHeaderProvider`` + typed services (``MbooksService``, ``LoginGatewayService``, ``ImageResourceService``, ``RapidMovieDatabaseService``).
     lazy var services: AppServices = {
@@ -105,18 +106,23 @@ class AppDelegate: UIResponder, UIApplicationDelegate, @MainActor CLLocationMana
         let urls = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)
         print("dB location: \(urls[urls.count - 1] as URL)")
 
-        socketManager = WebSocketManager()
-        socketManager!.connect()
-
+        socketManager = WebSocketManager.shared
+        socketManager?.onScreenEvent = { [weak self] event in
+            self?.screenEventPresenter.show(event)
+        }
+        socketManager?.connect()
+        
         return true
     }
 
     func applicationWillResignActive(_: UIApplication) {
+        screenEventPresenter.deactivate()
         // Sent when the application is about to move from active to inactive state. This can occur for certain types of temporary interruptions (such as an incoming phone call or SMS message) or when the user quits the application and it begins the transition to the background state.
         // Use this method to pause ongoing tasks, disable timers, and throttle down OpenGL ES frame rates. Games should use this method to pause the game.
     }
 
     func applicationDidEnterBackground(_: UIApplication) {
+        screenEventPresenter.deactivate()
         // Use this method to release shared resources, save user data, invalidate timers, and store enough application state information to restore your application to its current state in case it is terminated later.
         // If your application supports background execution, this method is called instead of applicationWillTerminate: when the user quits.
     }
@@ -126,6 +132,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, @MainActor CLLocationMana
     }
 
     func applicationDidBecomeActive(_: UIApplication) {
+        screenEventPresenter.activate(in: window)
         // Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
     }
 
@@ -216,21 +223,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate, @MainActor CLLocationMana
         let p = NSPredicate(format: "url == %@", argumentArray: [URLManager.mbooks("/movies/paging")])
 
         // Query
-        if let results = CachedResponse.objects(with: p) as AnyObject? {
-            if results.count > 0 {
-                for _ in 0 ..< results.count {
-                    let data = results.object(at: 0) as? CachedResponse
-                    if (data?.timestamp.addingTimeInterval(3600))! < Date() {
-                        let realm = RLMRealm.default()
-                        realm.beginWriteTransaction()
-                        realm.delete(results.object(at: 0) as! RLMObject)
+        if let results = CachedResponse.objects(with: p) as AnyObject?, results.count > 0 {
+            for _ in 0 ..< results.count {
+                let data = results.object(at: 0) as? CachedResponse
+                if (data?.timestamp.addingTimeInterval(3600))! < Date() {
+                    let realm = RLMRealm.default()
+                    realm.beginWriteTransaction()
+                    realm.delete(results.object(at: 0) as! RLMObject)
 
-                        do {
-                            try realm.commitWriteTransaction()
+                    do {
+                        try realm.commitWriteTransaction()
 
-                        } catch {
-                            print("Something went wrong!")
-                        }
+                    } catch {
+                        print("Something went wrong!")
                     }
                 }
             }
@@ -294,6 +299,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, @MainActor CLLocationMana
         CheckoutDataManager.shared.inject(appServices: container)
         BasketDataManager.shared.inject(appServices: container)
         AdminDataManager.shared.inject(appServices: container)
+        NewsEventsDataManager.shared.inject(appServices: container)
     }
 }
 

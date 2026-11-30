@@ -193,7 +193,6 @@ final class LoginGatewayService {
             passwordHash: passwordHash
         )
 
-
         let endpoint = Endpoint(
             path: loginPath("HelloWorld"),
             method: "POST",
@@ -250,7 +249,7 @@ final class LoginGatewayService {
             throw AppError.decodingFailed
         }
     }
-    
+
     func logOut() async throws -> Data {
         let endpoint = Endpoint(path: logoutPath("logout"), method: "GET", query: nil, body: nil, cacheKey: nil, absoluteURL: nil)
         return try await apiClient.requestData(endpoint, headers: session)
@@ -273,6 +272,46 @@ final class LoginGatewayService {
         let endpoint = Endpoint(path: loginPath("admin/newsSettings/screen"), method: "PUT", query: nil, body: body, cacheKey: nil, absoluteURL: nil)
         let data = try await apiClient.requestData(endpoint, headers: headers)
         return try decodeNewsScreen(from: data)
+    }
+
+    // MARK: News Events
+
+    /// `GET /login/admin/news-events/summary`; sends `includeRead=true` only when requested.
+    func getNewsEventsSummary(includeRead: Bool) async throws -> NewsEventsSummaryResponse {
+        let query = includeRead ? [URLQueryItem(name: "includeRead", value: "true")] : nil
+        let endpoint = Endpoint(path: loginPath("admin/news-events/summary"), method: "GET", query: query, body: nil, cacheKey: nil, absoluteURL: nil)
+        let data = try await apiClient.requestData(endpoint, headers: session)
+        return try decodeNewsEvents(NewsEventsSummaryResponse.self, from: data)
+    }
+
+    /// `POST /login/admin/news-events/details` `{"eventIds":[…]}`; the gateway streams NDJSON lines.
+    func newsEventsDetailLines(eventIds: [Int]) async throws -> HTTPLineStream {
+        let body = try JSONEncoder().encode(NewsEventIDsRequest(eventIds: eventIds))
+        let headers = MergedHeaderProvider(base: session, extra: ["Content-Type": "application/json"])
+        let endpoint = Endpoint(path: loginPath("admin/news-events/details"), method: "POST", query: nil, body: body, cacheKey: nil, absoluteURL: nil)
+        return try await apiClient.requestLines(endpoint, headers: headers)
+    }
+
+    /// `POST /login/admin/news-events/mark-read` `{"eventIds":[…]}` → `{"markedReadCount":n}`.
+    func markNewsEventsRead(eventIds: [Int]) async throws -> MarkReadResponse {
+        let body = try JSONEncoder().encode(NewsEventIDsRequest(eventIds: eventIds))
+        let headers = MergedHeaderProvider(base: session, extra: ["Content-Type": "application/json"])
+        let endpoint = Endpoint(path: loginPath("admin/news-events/mark-read"), method: "POST", query: nil, body: body, cacheKey: nil, absoluteURL: nil)
+        let data = try await apiClient.requestData(endpoint, headers: headers)
+        return try decodeNewsEvents(MarkReadResponse.self, from: data)
+    }
+
+    /// `DELETE /login/admin/news-events?eventId=<id>`; success is a bodyless `204` (status only).
+    func deleteNewsEventMessage(_ eventId: Int) async throws {
+        let endpoint = Endpoint(
+            path: loginPath("admin/news-events"),
+            method: "DELETE",
+            query: [URLQueryItem(name: "eventId", value: String(eventId))],
+            body: nil,
+            cacheKey: nil,
+            absoluteURL: nil
+        )
+        _ = try await apiClient.requestData(endpoint, headers: session)
     }
 
     func getCheckOut() async throws -> Data {
@@ -354,11 +393,19 @@ final class LoginGatewayService {
         }
     }
 
+    private func decodeNewsEvents<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
+        do {
+            return try JSONDecoder().decode(type, from: data)
+        } catch {
+            throw AppError.decodingFailed
+        }
+    }
+
     private func loginPath(_ url: String) -> String {
         let s = url.hasPrefix("/") ? String(url.dropFirst()) : url
         return "login/\(s)"
     }
-    
+
     private func logoutPath(_ url: String) -> String {
         let s = url.hasPrefix("/") ? String(url.dropFirst()) : url
         return "login/\(s)"

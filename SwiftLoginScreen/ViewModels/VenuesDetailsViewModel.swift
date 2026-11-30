@@ -15,12 +15,14 @@ final class VenuesDetailsViewModel {
         var locationId: Int?
         var iMDB: String?
     }
+
     struct State {
         var context = Context()
         var isLoadingDates = false
         var isLoadingSeats = false
         var error: Error?
     }
+
     private let dates: DatesDataManager
     private let seats: SeatsDataManager
     private let movies: MoviesDataManager
@@ -30,7 +32,8 @@ final class VenuesDetailsViewModel {
     var onStateChange: ((State) -> Void)?
 
     init(dates: DatesDataManager, seats: SeatsDataManager, movies: MoviesDataManager,
-         venues: VenuesDataManager, locations: LocationsDataManager) {
+         venues: VenuesDataManager, locations: LocationsDataManager)
+    {
         self.dates = dates
         self.seats = seats
         self.movies = movies
@@ -38,10 +41,19 @@ final class VenuesDetailsViewModel {
         self.locations = locations
     }
 
-    // Existing public controller inputs feed this single context before lifecycle resolution.
-    func updateInput(_ update: (inout Context) -> Void) { update(&state.context) }
-    var hasSelectedDate: Bool { dates.selectedScreeningDateId != nil }
-    var hasDates: Bool { !dates.availableDates.isEmpty }
+    /// Existing public controller inputs feed this single context before lifecycle resolution.
+    func updateInput(_ update: (inout Context) -> Void) {
+        update(&state.context)
+    }
+
+    var hasSelectedDate: Bool {
+        dates.selectedScreeningDateId != nil
+    }
+
+    var hasDates: Bool {
+        !dates.availableDates.isEmpty
+    }
+
     var resolvedScreenId: String? {
         let id = state.context.screenScreenId ?? venues.selectedVenue?.screenId
         guard let id, !id.isEmpty else { return nil }
@@ -63,12 +75,14 @@ final class VenuesDetailsViewModel {
         context.locationId = context.locationId ?? venues.selectedVenue?.locationId ?? locations.selectedLocationId
         state.context = context
         if let id = context.movieId, let name = context.movieName, let details = context.movieDetails,
-           let picture = context.selectLargePicture, let imdb = context.iMDB {
+           let picture = context.selectLargePicture, let imdb = context.iMDB
+        {
             movies.selectedMovie = Movie(movieId: id, movieIdString: String(id), name: name,
                                          detail: details, largePicture: picture, imdbUrl: imdb)
         }
         if let id = context.selectVenueId, let name = context.venueName, let address = context.selectAddress,
-           let screen = context.screenScreenId, let location = context.locationId {
+           let screen = context.screenScreenId, let location = context.locationId
+        {
             venues.selectedVenue = Venue(venuesId: id, name: name, address: address,
                                          venuesPicture: context.selectVenuesPicture ?? "", screenId: screen,
                                          locationId: location)
@@ -77,7 +91,9 @@ final class VenuesDetailsViewModel {
     }
 
     func loadDates() async throws -> Bool {
-        if state.isLoadingDates { return hasDates }
+        if state.isLoadingDates {
+            return hasDates
+        }
         state.isLoadingDates = true
         state.error = nil
         defer { state.isLoadingDates = false }
@@ -103,12 +119,16 @@ final class VenuesDetailsViewModel {
         }
     }
 
-    func finishSeatPresentation() { state.isLoadingSeats = false }
+    func finishSeatPresentation() {
+        state.isLoadingSeats = false
+    }
+
     func selectMap() {
         locations.selectedLocationId = state.context.locationId
         locations.selectedVenueId = state.context.selectVenueId
         locations.isMapFromVenueDetails = true
     }
+
     func leave() {
         dates.resetNavigationContext()
         locations.activeMapView = nil

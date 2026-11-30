@@ -55,7 +55,7 @@ class WebViewController: UIViewController, WKUIDelegate, WKNavigationDelegate {
         webView.reload()
     }
 
-    func webView(_ webView: WKWebView, didFinish _: WKNavigation!) {
+    func webView(_: WKWebView, didFinish _: WKNavigation!) {
         startAuthPolling()
     }
 
@@ -68,12 +68,13 @@ class WebViewController: UIViewController, WKUIDelegate, WKNavigationDelegate {
     }
 
     private func checkAuthStateAndDismiss() {
-        if didHandleLogin { return }
+        if didHandleLogin {
+            return
+        }
 
         let script = "JSON.stringify({hash: window.location.hash || '', user: localStorage.filmReviewUser || ''})"
         webView.evaluateJavaScript(script) { [weak self] result, _ in
-            guard let self else { return }
-            guard let jsonString = result as? String,
+            guard let self, let jsonString = result as? String,
                   let data = jsonString.data(using: .utf8),
                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: String]
             else { return }
@@ -82,7 +83,7 @@ class WebViewController: UIViewController, WKUIDelegate, WKNavigationDelegate {
             let localUser = json["user"] ?? ""
             guard hash == "#/movies" else { return }
 
-            self.webView.configuration.websiteDataStore.httpCookieStore.getAllCookies { cookies in
+            webView.configuration.websiteDataStore.httpCookieStore.getAllCookies { cookies in
                 var cookieToken: String?
                 for cookie in cookies {
                     HTTPCookieStorage.shared.setCookie(cookie)

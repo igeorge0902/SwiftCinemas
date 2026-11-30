@@ -20,21 +20,53 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
 
     var appServices: AppServices!
     private lazy var viewModel = MoviesViewModel(movies: .shared, admin: .shared)
-    var AdminUpadteData: [AdminScreeningModel] { viewModel.state.adminRows }
-    var SearchData: [MovieDataModel] { viewModel.state.search }
-    var TableData: [MovieDataModel] { viewModel.state.browse }
-    var CategoryData: [String] { viewModel.state.categories }
+    var AdminUpadteData: [AdminScreeningModel] {
+        viewModel.state.adminRows
+    }
+
+    var SearchData: [MovieDataModel] {
+        viewModel.state.search
+    }
+
+    var TableData: [MovieDataModel] {
+        viewModel.state.browse
+    }
+
+    var CategoryData: [String] {
+        viewModel.state.categories
+    }
+
     var tableView: UITableView?
     var searchBarFrame: UIView?
     var categoryScrollView: UIScrollView?
     var categoryStack: UIStackView?
-    var section_: Int { viewModel.state.section }
-    var category_: String? { viewModel.state.category }
-    var searchString: String? { viewModel.state.searchString }
-    var categoryChips: [String] { viewModel.state.categoryChips }
-    var favoritesByMovieId: [Int: Bool] { viewModel.state.favorites }
-    var ratingsByMovieId: [Int: String] { viewModel.state.ratings }
-    var fallbackCategories: [String] { viewModel.fallbackCategories }
+    var section_: Int {
+        viewModel.state.section
+    }
+
+    var category_: String? {
+        viewModel.state.category
+    }
+
+    var searchString: String? {
+        viewModel.state.searchString
+    }
+
+    var categoryChips: [String] {
+        viewModel.state.categoryChips
+    }
+
+    var favoritesByMovieId: [Int: Bool] {
+        viewModel.state.favorites
+    }
+
+    var ratingsByMovieId: [Int: String] {
+        viewModel.state.ratings
+    }
+
+    var fallbackCategories: [String] {
+        viewModel.fallbackCategories
+    }
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         if segue.identifier == "goto_venues",
@@ -57,7 +89,9 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
 
         injectAppServicesIfNeeded()
         viewModel.onStateChange = { [weak self] state in
-            if case .movies = state.rowChange { self?.renderCategoryChips() }
+            if case .movies = state.rowChange {
+                self?.renderCategoryChips()
+            }
             self?.tableView?.reloadData()
         }
 
@@ -188,7 +222,7 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
                 if !AdminUpadteData.isEmpty {
                     NotificationCenter.default.post(name: NSNotification.Name(rawValue: "venueSelected"), object: nil)
                 }
-                self.tableView?.reloadData()
+                tableView?.reloadData()
             }
         }
     }
@@ -424,7 +458,9 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
 
     // var searchController: UISearchController?
     private let searchBar = UISearchBar()
-    private var selectedPopoverMovieRow: Int? { viewModel.state.selectedPopoverMovieRow }
+    private var selectedPopoverMovieRow: Int? {
+        viewModel.state.selectedPopoverMovieRow
+    }
 
     private func applyPopoverRowSelection(_ cell: UITableViewCell, indexPath: IndexPath) {
         cell.contentView.backgroundColor = selectedPopoverMovieRow == indexPath.row
@@ -483,8 +519,8 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
             isFavorite: isFavorite,
             onFavoriteTap: { [weak self] in
                 guard let self else { return }
-                self.viewModel.toggleFavorite(movieId: movieId)
-                self.tableView?.reloadData()
+                viewModel.toggleFavorite(movieId: movieId)
+                tableView?.reloadData()
             }
         )
 
@@ -501,17 +537,16 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
         Task { @MainActor [weak self] in
             guard let self else { return }
             do {
-                let data = try await self.appServices.images.getData(urlString: url.absoluteString, realmCache: true)
+                let data = try await appServices.images.getData(urlString: url.absoluteString, realmCache: true)
                 if let image = UIImage(data: data) {
                     cell.movieImageView.image = image
                     cell.setNeedsLayout()
                 }
             } catch {
-                let errorMsg: String
-                if let appError = error as? AppError {
-                    errorMsg = appError.userMessage
+                let errorMsg: String = if let appError = error as? AppError {
+                    appError.userMessage
                 } else {
-                    errorMsg = error.localizedDescription
+                    error.localizedDescription
                 }
                 NSLog("loadImage: %@ url=%@", errorMsg, url.absoluteString)
             }
@@ -577,7 +612,7 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
             Task { @MainActor [weak self, weak cell] in
                 guard let self, let cell else { return }
                 do {
-                    let imgData = try await self.appServices.images.getData(urlString: urlString, realmCache: true)
+                    let imgData = try await appServices.images.getData(urlString: urlString, realmCache: true)
                     if let image = UIImage(data: imgData) {
                         thumb.image = image
                         cell.setNeedsLayout()
@@ -686,5 +721,4 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
         addData(category: category_ ?? "nil")
         renderCategoryChips()
     }
-
 }

@@ -5,19 +5,19 @@ enum ErrorHandler {
     static func message(for error: AppError) -> String {
         switch error {
         case .networkFailure:
-            return "No internet connection"
+            "No internet connection"
 
         case .authRequired:
-            return "Session expired"
+            "Session expired"
 
         case .activationRequired:
-            return "Activation required"
+            "Activation required"
 
         case let .httpError(_, message):
-            return message.isEmpty ? "Server error" : message
+            message.isEmpty ? "Server error" : message
 
         case .decodingFailed:
-            return "Invalid data received"
+            "Invalid data received"
         }
     }
 }

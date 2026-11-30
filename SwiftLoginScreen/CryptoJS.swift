@@ -8,18 +8,16 @@
 import CryptoSwift
 import Foundation
 
-
 /// Native crypto primitives that preserve the existing wire-contract outputs.
 enum NativeCrypto {
     /// CryptoJS.SHA3 actually uses Keccak padding (legacy behavior), not NIST SHA3.
     /// We intentionally use Keccak variants for wire/db compatibility.
     static func sha3Hex(_ input: String, outputLength: Int = 512) throws -> String {
-        let variant: SHA3.Variant
-        switch outputLength {
-        case 224: variant = .keccak224
-        case 256: variant = .keccak256
-        case 384: variant = .keccak384
-        default: variant = .keccak512
+        let variant: SHA3.Variant = switch outputLength {
+        case 224: .keccak224
+        case 256: .keccak256
+        case 384: .keccak384
+        default: .keccak512
         }
         return try input.bytes.sha3(variant).toHexString()
     }
@@ -45,7 +43,7 @@ enum NativeCrypto {
         let keyLength = max(16, keySizeBits / 8)
         let keyDerivation = try PKCS5.PBKDF2(
             password: passPhrase.bytes,
-            salt: Array<UInt8>(hex: saltHex),
+            salt: [UInt8](hex: saltHex),
             iterations: iterationCount,
             keyLength: keyLength,
             variant: .sha1
@@ -53,7 +51,7 @@ enum NativeCrypto {
         let key = try keyDerivation.calculate()
         let aes = try AES(
             key: key,
-            blockMode: CBC(iv: Array<UInt8>(hex: ivHex)),
+            blockMode: CBC(iv: [UInt8](hex: ivHex)),
             padding: .pkcs7
         )
         let encrypted = try aes.encrypt(plainText.bytes)
@@ -65,5 +63,3 @@ enum NativeCrypto {
         return try hmacSHA512Base64(message: postPathAndBody, secret: hmacSecret)
     }
 }
-
-

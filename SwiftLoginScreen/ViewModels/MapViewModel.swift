@@ -8,17 +8,39 @@ final class MapViewModel {
         var isLoading = false
         var error: Error?
     }
+
     private let locations: LocationsDataManager
     private(set) var state = State()
     var onStateChange: ((State) -> Void)?
 
-    init(locations: LocationsDataManager) { self.locations = locations }
-    var rows: [Location] { locations.locationsToDisplay }
-    var isFromVenueDetails: Bool { locations.isMapFromVenueDetails }
-    func setVenueInput(_ id: Int?) { state.selectVenueId = id }
-    func setLocationInput(_ id: Int?) { state.locationId = id }
-    func enterMapFlow() { locations.isVenuesFromMapFlow = true }
-    func selectLocation(id: Int?) { locations.selectedLocationId = id }
+    init(locations: LocationsDataManager) {
+        self.locations = locations
+    }
+
+    var rows: [Location] {
+        locations.locationsToDisplay
+    }
+
+    var isFromVenueDetails: Bool {
+        locations.isMapFromVenueDetails
+    }
+
+    func setVenueInput(_ id: Int?) {
+        state.selectVenueId = id
+    }
+
+    func setLocationInput(_ id: Int?) {
+        state.locationId = id
+    }
+
+    func enterMapFlow() {
+        locations.isVenuesFromMapFlow = true
+    }
+
+    func selectLocation(id: Int?) {
+        locations.selectedLocationId = id
+    }
+
     func leaveParent() {
         locations.isVenuesFromMapFlow = false
         locations.locationsToDisplay = []
@@ -36,7 +58,7 @@ final class MapViewModel {
                 locations.locationsForMapPicker = locations.locationsToDisplay
             }
             if locations.isMapFromVenueDetails, let id = state.selectVenueId ?? locations.selectedVenueId {
-                locations.locationsToDisplay = try [await locations.fetchLocationForVenue(venuesId: String(id))]
+                locations.locationsToDisplay = try await [locations.fetchLocationForVenue(venuesId: String(id))]
             }
             state.isLoading = false
             onStateChange?(state)

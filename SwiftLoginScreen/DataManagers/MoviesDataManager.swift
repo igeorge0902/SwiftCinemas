@@ -107,7 +107,7 @@ final class MoviesDataManager: SharedDataManager, HasAppServices {
     func preloadImages(for movies: [MovieDataModel]) {
         Task {
             for movie in movies {
-                let fullURL = URLManager.image(movie.largePicture)
+                let fullURL = movie.largePicture
                 _ = try? await images.getData(urlString: fullURL, realmCache: true)
             }
         }
@@ -122,11 +122,10 @@ final class MoviesDataManager: SharedDataManager, HasAppServices {
 
     func fetchMovieMetadata(imdbURL: String) async throws -> MovieMetadata {
         do {
-            let imdbId: String
-            if let range = imdbURL.range(of: "tt") {
-                imdbId = String(imdbURL[range.lowerBound...])
+            let imdbId: String = if let range = imdbURL.range(of: "tt") {
+                String(imdbURL[range.lowerBound...])
             } else {
-                imdbId = imdbURL
+                imdbURL
             }
 
             let data = try await rapidMovieDatabase.imdbTitle(imdbId: imdbId, realmCache: true)

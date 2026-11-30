@@ -25,6 +25,7 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
         injectAppServicesIfNeeded()
         return VenuesDetailsViewModel(dates: .shared, seats: .shared, movies: .shared, venues: .shared, locations: .shared)
     }()
+
     lazy var noPicture: [String: String] = [:]
 
     var nameTextView: UITextView?
@@ -32,42 +33,52 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
         get { viewModel.state.context.selectVenuesPicture }
         set { viewModel.updateInput { $0.selectVenuesPicture = newValue } }
     }
+
     var selectLargePicture: String? {
         get { viewModel.state.context.selectLargePicture }
         set { viewModel.updateInput { $0.selectLargePicture = newValue } }
     }
+
     var selectVenueId: Int? {
         get { viewModel.state.context.selectVenueId }
         set { viewModel.updateInput { $0.selectVenueId = newValue } }
     }
+
     var venueName: String? {
         get { viewModel.state.context.venueName }
         set { viewModel.updateInput { $0.venueName = newValue } }
     }
+
     var selectAddress: String? {
         get { viewModel.state.context.selectAddress }
         set { viewModel.updateInput { $0.selectAddress = newValue } }
     }
+
     var movieId: Int! {
         get { viewModel.state.context.movieId }
         set { viewModel.updateInput { $0.movieId = newValue } }
     }
+
     var movieName: String? {
         get { viewModel.state.context.movieName }
         set { viewModel.updateInput { $0.movieName = newValue } }
     }
+
     var movieDetails: String? {
         get { viewModel.state.context.movieDetails }
         set { viewModel.updateInput { $0.movieDetails = newValue } }
     }
+
     var screenScreenId: String? {
         get { viewModel.state.context.screenScreenId }
         set { viewModel.updateInput { $0.screenScreenId = newValue } }
     }
+
     var locationId: Int! {
         get { viewModel.state.context.locationId }
         set { viewModel.updateInput { $0.locationId = newValue } }
     }
+
     var iMDB: String? {
         get { viewModel.state.context.iMDB }
         set { viewModel.updateInput { $0.iMDB = newValue } }
@@ -188,22 +199,22 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
 
                     let popOver = PopOver()
                     popOver.modalPresentationStyle = UIModalPresentationStyle.popover
-                    popOver.preferredContentSize = CGSize(width: self.view.frame.width * 0.90, height: self.view.frame.height / 2)
+                    popOver.preferredContentSize = CGSize(width: view.frame.width * 0.90, height: view.frame.height / 2)
 
                     let popoverMenuViewController = popOver.popoverPresentationController
                     popoverMenuViewController?.permittedArrowDirections = UIPopoverArrowDirection(rawValue: 0)
                     popoverMenuViewController?.delegate = self
-                    popoverMenuViewController?.sourceView = self.view
+                    popoverMenuViewController?.sourceView = view
                     popoverMenuViewController!.sourceRect = CGRect(
-                        x: self.view.frame.width * 0.50,
-                        y: self.popOverY,
+                        x: view.frame.width * 0.50,
+                        y: popOverY,
                         width: 0,
                         height: 0
                     )
 
-                    self.present(popOver, animated: true)
+                    present(popOver, animated: true)
                 } catch {
-                    self.presentAlert(withTitle: "Error", message: error.userMessage)
+                    presentAlert(withTitle: "Error", message: error.userMessage)
                 }
             }
         }
@@ -226,35 +237,35 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
             guard let self else { return }
             if !viewModel.hasDates {
                 do {
-                    _ = try await self.loadDatesData()
+                    _ = try await loadDatesData()
                 } catch {
-                    self.presentAlert(withTitle: "Error", message: error.localizedDescription)
+                    presentAlert(withTitle: "Error", message: error.localizedDescription)
                     return
                 }
             }
 
             guard viewModel.hasDates else {
-                self.presentAlert(withTitle: "Info", message: "No dates available for this venue.")
+                presentAlert(withTitle: "Info", message: "No dates available for this venue.")
                 return
             }
 
             let popOver = PopOverDates()
             popOver.modalPresentationStyle = UIModalPresentationStyle.popover
-            popOver.preferredContentSize = CGSize(width: self.view.frame.width * 0.90, height: self.view.frame.height / 5)
+            popOver.preferredContentSize = CGSize(width: view.frame.width * 0.90, height: view.frame.height / 5)
 
             let popoverMenuViewController = popOver.popoverPresentationController
             popoverMenuViewController?.permittedArrowDirections = UIPopoverArrowDirection(rawValue: 0)
 
             popoverMenuViewController?.delegate = self
-            popoverMenuViewController?.sourceView = self.view
+            popoverMenuViewController?.sourceView = view
             popoverMenuViewController!.sourceRect = CGRect(
-                x: self.view.frame.width * 0.50,
-                y: self.popOverY,
+                x: view.frame.width * 0.50,
+                y: popOverY,
                 width: 0,
                 height: 0
             )
 
-            self.present(
+            present(
                 popOver,
                 animated: true,
                 completion: nil
@@ -311,7 +322,7 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
         Task { @MainActor [weak self] in
             guard let self else { return }
             do {
-                _ = try await self.loadDatesData()
+                _ = try await loadDatesData()
             } catch {
                 NSLog("addDatesData: %@", error.localizedDescription)
             }
@@ -379,7 +390,10 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
     private let playerContainerView = UIView()
     private let heroGradientLayer = CAGradientLayer()
 
-    private var isLoadingSeats: Bool { viewModel.state.isLoadingSeats }
+    private var isLoadingSeats: Bool {
+        viewModel.state.isLoadingSeats
+    }
+
     private var hasSetupUI = false
     private var playerViewController: AVPlayerViewController?
     private var hasInitializedPlayer = false
@@ -464,15 +478,15 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
     }
 
     private func loadMovieImage() {
-        guard let selectLargePicture = selectLargePicture else { return }
+        guard let selectLargePicture else { return }
 
         Task { @MainActor [weak self] in
             guard let self else { return }
             do {
-                let data = try await self.appServices.images.getData(urlString: selectLargePicture, realmCache: true)
+                let data = try await appServices.images.getData(urlString: selectLargePicture, realmCache: true)
                 guard let image = UIImage(data: data) else { return }
-                self.moviePicture = image
-                self.setupMovieImageView()
+                moviePicture = image
+                setupMovieImageView()
             } catch {
                 NSLog("loadMovieImage: %@", error.localizedDescription)
             }
@@ -480,15 +494,14 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
     }
 
     private func loadVenueImage() {
-        if let selectVenuesPicture = selectVenuesPicture, !selectVenuesPicture.isEmpty {
-
+        if let selectVenuesPicture, !selectVenuesPicture.isEmpty {
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 do {
-                    let data = try await self.appServices.images.getData(urlString: selectVenuesPicture, realmCache: true)
+                    let data = try await appServices.images.getData(urlString: selectVenuesPicture, realmCache: true)
                     guard let image = UIImage(data: data) else { return }
-                    self.venuePicture = image
-                    self.setupVenueImageView()
+                    venuePicture = image
+                    setupVenueImageView()
                 } catch {
                     NSLog("loadVenueImage: %@", error.localizedDescription)
                 }

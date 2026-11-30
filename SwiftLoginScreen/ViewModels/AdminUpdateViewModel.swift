@@ -14,6 +14,7 @@ final class AdminUpdateViewModel {
         var addCategory = ""
         var originalVenueTitle = ""
     }
+
     struct Form {
         var movie = ""
         var venue = ""
@@ -21,6 +22,7 @@ final class AdminUpdateViewModel {
         var date = ""
         var category = ""
     }
+
     struct State {
         var context = Context()
         var form = Form()
@@ -28,11 +30,13 @@ final class AdminUpdateViewModel {
         var result: ScreenMutationResultModel?
         var error: Error?
     }
+
     struct Notice {
         let title: String
         let message: String
         var deleted = false
     }
+
     private let admin: AdminDataManager
     private let locations: LocationsDataManager
     private(set) var state = State()
@@ -42,9 +46,18 @@ final class AdminUpdateViewModel {
         self.admin = admin
         self.locations = locations
     }
-    func updateInput(_ edit: (inout Context) -> Void) { edit(&state.context) }
-    func editForm(_ edit: (inout Form) -> Void) { edit(&state.form) }
-    func leave() { admin.screeningsForAdminUpdate = [] }
+
+    func updateInput(_ edit: (inout Context) -> Void) {
+        edit(&state.context)
+    }
+
+    func editForm(_ edit: (inout Form) -> Void) {
+        edit(&state.form)
+    }
+
+    func leave() {
+        admin.screeningsForAdminUpdate = []
+    }
 
     func prefill() {
         let selected = admin.selectedScreen
@@ -90,6 +103,7 @@ final class AdminUpdateViewModel {
         formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
         state.form.date = formatter.string(from: date)
     }
+
     func validateCategory() -> Bool {
         let valid = ["Action", "Drama", "Crime", "Romance", "Troll"]
         if !valid.contains(state.form.category), state.form.category != "" {
@@ -98,12 +112,16 @@ final class AdminUpdateViewModel {
         }
         return true
     }
+
     func updateBody() -> [String: Any] {
         ["venue": state.form.venue, "venueId": state.context.addVenueId, "movieId": state.context.addMovieId,
          "date": state.form.date, "ScreeningDatesId": state.context.addScreeningDateId,
          "screenId": state.form.screeningId, "category": state.form.category]
     }
-    func deleteBody() -> [String: Any] { ["ScreeningDatesId": state.context.addScreeningDateId as Any] }
+
+    func deleteBody() -> [String: Any] {
+        ["ScreeningDatesId": state.context.addScreeningDateId as Any]
+    }
 
     func update(body: [String: Any], screeningId: String) async -> Notice? {
         state.isSubmitting = true
@@ -122,6 +140,7 @@ final class AdminUpdateViewModel {
             return nil
         }
     }
+
     func delete(body: [String: Any]) async -> Notice? {
         state.isSubmitting = true
         state.error = nil

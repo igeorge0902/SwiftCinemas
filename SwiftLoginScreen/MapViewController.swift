@@ -6,24 +6,25 @@ import UIKit
 
 class MapViewController: UIViewController, MKMapViewDelegate, UIViewControllerTransitioningDelegate, UIPopoverPresentationControllerDelegate, HasAppServices {
     // MARK: Lifecycle
-    
+
     deinit {
         print(#function, "\(self)")
     }
-    
+
     // MARK: Internal
-    
+
     class HalfSizePresentationController: UIPresentationController {
         override var frameOfPresentedViewInContainerView: CGRect {
             CGRect(x: 0, y: 200, width: containerView!.bounds.width, height: containerView!.bounds.height)
         }
     }
-    
+
     var appServices: AppServices!
     private lazy var viewModel: MapViewModel = {
         injectAppServicesIfNeeded()
         return MapViewModel(locations: .shared)
     }()
+
     var icons: [String: String] = Dictionary()
     var imageView: UIImageView!
     var locationManager: CLLocationManager!
@@ -31,34 +32,35 @@ class MapViewController: UIViewController, MKMapViewDelegate, UIViewControllerTr
         get { viewModel.state.locationId }
         set { viewModel.setLocationInput(newValue) }
     }
+
     var selectVenueId: Int! {
         get { viewModel.state.selectVenueId }
         set { viewModel.setVenueInput(newValue) }
     }
-    
+
     @IBOutlet var mapView: MKMapView!
-    
+
     let regionRadius: CLLocationDistance = 1000
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
         injectAppServicesIfNeeded()
         viewModel.onStateChange = { [weak self] _ in self?.renderLocations() }
-        
+
         if selectVenueId == nil {
             selectVenueId = VenuesDataManager.shared.selectedVenue?.venuesId
         }
-        
+
         viewModel.enterMapFlow()
         locationManager = CLLocationManager()
         locationManager.requestWhenInUseAuthorization()
         locationManager.desiredAccuracy = kCLLocationAccuracyBest
         locationManager.delegate = self
         LocationsDataManager.shared.activeMapView = mapView
-        
+
         // user activated automatic authorization info mode
         let status = CLLocationManager.authorizationStatus()
-        
+
         if status == .notDetermined || status == .denied {
             DispatchQueue.main.async { () in
                 // present an alert indicating location authorization required
@@ -66,78 +68,78 @@ class MapViewController: UIViewController, MKMapViewDelegate, UIViewControllerTr
                 self.showMessage(message)
             }
         }
-        
+
         locationManager!.startUpdatingLocation()
         locationManager!.startUpdatingHeading()
-        
+
         mapView.delegate = self
         mapView.showsUserLocation = true
         mapView.mapType = MKMapType.standard
         mapView.userTrackingMode = viewModel.isFromVenueDetails ? .none : .follow
         // mapView.userTrackingMode = MKUserTrackingMode(rawValue: 2)!
-        
+
         mapView.showsScale = true
         mapView.showsTraffic = true
         mapView.showsCompass = true
         mapView.showsBuildings = true
         mapView.showsUserLocation = true
         mapView.isScrollEnabled = true
-        
+
         let btnNav = UIButton(frame: CGRect(x: 0, y: 25, width: view.frame.width / 2, height: 20))
         btnNav.backgroundColor = UIColor.black
         btnNav.setTitle("Back", for: UIControl.State())
         btnNav.showsTouchWhenHighlighted = true
         btnNav.addTarget(self, action: #selector(MapViewController.navigateBack), for: UIControl.Event.touchUpInside)
-        
+
         let btnVen = UIButton(frame: CGRect(x: view.frame.width / 2, y: 25, width: view.frame.width / 2, height: 20))
         btnVen.backgroundColor = UIColor.black
         btnVen.setTitle("Venues", for: UIControl.State())
         btnVen.showsTouchWhenHighlighted = true
         btnVen.addTarget(self, action: #selector(MapViewController.listVenues), for: UIControl.Event.touchUpInside)
-        
+
         view.addSubview(btnVen)
         view.addSubview(btnNav)
     }
-    
+
     override func viewWillAppear(_: Bool) {
         super.viewWillAppear(true)
-        
+
         addData()
         mapView.addAnnotations(viewModel.rows)
     }
-    
+
     override func viewDidAppear(_: Bool) {
         super.viewDidAppear(true)
-        
+
         if viewModel.isFromVenueDetails {
             return
         }
-        
+
         let location = locationManager.location
         if let location {
             centerMapOnLocation(location)
             mapView.centerCoordinate = location.coordinate
         }
     }
-    
+
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        
+
         if isMovingFromParent {
             viewModel.leaveParent()
         }
     }
-    
+
     override func prepare(for segue: UIStoryboardSegue, sender _: Any?) {
         if segue.identifier == "goto_venues_for_movies" {
             viewModel.selectLocation(id: locationId_)
         }
     }
-    
+
     @objc func navigateBack() {
         dismiss(animated: true, completion: nil)
     }
-    
+
     @objc func listVenues() {
         viewModel.enterMapFlow()
         DispatchQueue.main.async {
@@ -147,7 +149,7 @@ class MapViewController: UIViewController, MKMapViewDelegate, UIViewControllerTr
             popOver.handleMapSearchDelegate = self
             popOver.modalPresentationStyle = UIModalPresentationStyle.popover
             popOver.preferredContentSize = CGSize(width: self.view.frame.width * 0.90, height: self.view.frame.height / 2)
-            
+
             let popoverMenuViewController = popOver.popoverPresentationController
             popoverMenuViewController?.permittedArrowDirections = UIPopoverArrowDirection(rawValue: 0)
             popoverMenuViewController?.delegate = self
@@ -159,7 +161,7 @@ class MapViewController: UIViewController, MKMapViewDelegate, UIViewControllerTr
                 width: 0,
                 height: 0
             )
-            
+
             self.present(
                 popOver,
                 animated: true,
@@ -167,7 +169,7 @@ class MapViewController: UIViewController, MKMapViewDelegate, UIViewControllerTr
             )
         }
     }
-    
+
     func addData() {
         Task { @MainActor [weak self] in
             guard let self else { return }
@@ -180,112 +182,110 @@ class MapViewController: UIViewController, MKMapViewDelegate, UIViewControllerTr
         mapView.addAnnotations(viewModel.rows)
         if viewModel.isFromVenueDetails, let pin = viewModel.rows.first {
             mapView.setRegion(MKCoordinateRegion(center: pin.coordinate,
-                span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)), animated: true)
+                                                 span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)), animated: true)
             mapView.selectAnnotation(pin, animated: true)
         }
     }
-    
+
     func centerMapOnLocation(_ location: CLLocation) {
         let coordinateRegion = MKCoordinateRegion(center: location.coordinate,
                                                   latitudinalMeters: regionRadius * 1.0, longitudinalMeters: regionRadius * 1.0)
         mapView.setRegion(coordinateRegion, animated: true)
     }
-    
+
     func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
         if let annotation = annotation as? Location {
             let identifier = "pin"
             var view: MKPinAnnotationView
-            
+
             if let dequeuedView = mapView.dequeueReusableAnnotationView(withIdentifier: identifier)
                 as? MKPinAnnotationView
             {
                 // 2
                 dequeuedView.annotation = annotation
                 view = dequeuedView
-                
+
             } else {
                 // 3
                 view = MKPinAnnotationView(annotation: annotation, reuseIdentifier: identifier)
                 view.canShowCallout = true
                 view.animatesDrop = true
                 view.calloutOffset = CGPoint(x: -5, y: 5)
-                
+
                 icons = ["About": "about", "CircleRight": "circled_right"]
-                
+
                 let arrowButton = UIButton() as UIView
-                
+
                 arrowButton.frame.size.width = 44
                 arrowButton.frame.size.height = 44
-                
+
                 let icon: UIImage? = UIImage(named: icons["CircleRight"]!)
                 imageView = UIImageView(frame: CGRect(x: 0, y: 10, width: icon!.size.width, height: icon!.size.height))
                 imageView.image = icon
-                
+
                 arrowButton.addSubview(imageView)
-                
+
                 view.rightCalloutAccessoryView = arrowButton
-                
+
                 /*
                  let button : UIButton = UIButton(type: .System) as UIButton
                  button.addTarget(self, action:#selector(self.showActionSheetTapped), forControlEvents: UIControlEvents.TouchUpInside)
                  */
-                
+
                 if !viewModel.isFromVenueDetails {
                     let infoButton = UIButton() as UIView
-                    
+
                     infoButton.frame.size.width = 44
                     infoButton.frame.size.height = 44
-                    
+
                     let icon_: UIImage? = UIImage(named: icons["About"]!)
                     imageView = UIImageView(frame: CGRect(x: 10, y: 10, width: icon_!.size.width, height: icon_!.size.height))
                     imageView.image = icon_
-                    
+
                     infoButton.addSubview(imageView)
-                    
+
                     view.leftCalloutAccessoryView = infoButton
                 }
             }
-            
+
             view.pinColor = annotation.pinColor()
-            
+
             return view
         }
         return nil
     }
-    
+
     func mapView(_: MKMapView, annotationView view: MKAnnotationView, calloutAccessoryControlTapped control: UIControl) {
         if #available(iOS 9.0, *) {
         } else {
             // Fallback on earlier versions
         }
-        
-        if !viewModel.isFromVenueDetails {
-            if control == view.leftCalloutAccessoryView {
-                let location = view.annotation as! Location
-                locationId_ = location.locationId
-                viewModel.selectLocation(id: location.locationId)
-                control.isHighlighted = true
-                control.isSelected = true
-                showActionSheetTapped()
-            }
+
+        if !viewModel.isFromVenueDetails, control == view.leftCalloutAccessoryView {
+            let location = view.annotation as! Location
+            locationId_ = location.locationId
+            viewModel.selectLocation(id: location.locationId)
+            control.isHighlighted = true
+            control.isSelected = true
+            showActionSheetTapped()
         }
-        
+
         if control == view.rightCalloutAccessoryView {
             let location = view.annotation as! Location
             let launchOptions = [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving]
             location.mapItem().openInMaps(launchOptions: launchOptions)
         }
     }
-    
+
     func mapView(_: MKMapView, didSelect _: MKAnnotationView) {
         //  self.showActionSheetTapped()
         print("hello")
     }
-    
+
     func mapView(_: MKMapView, didUpdate _: MKUserLocation) {
         // mapView.centerCoordinate = userLocation.location!.coordinate
     }
-    
+
     func showActionSheetTapped() {
         // Create the AlertController
         let actionSheetController = UIAlertController(title: "Action Sheet", message: "Choose an option!", preferredStyle: .actionSheet)

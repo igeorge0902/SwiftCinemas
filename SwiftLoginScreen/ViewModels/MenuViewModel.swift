@@ -16,20 +16,31 @@ final class MenuViewModel {
     private let auth: AuthDataManager
     private let gateway: LoginGatewayService
     private let images: ImageResourceService
+    private let newsEvents: NewsEventsDataManager
     private var newsScreenTask: Task<Void, Never>?
+    private var unreadNewsTask: Task<Void, Never>?
+    private var unreadNewsGeneration = 0
     private(set) var state = State()
     var onStateChange: ((State) -> Void)?
     var onError: ((Error, String) -> Void)?
+    /// Latest unread News Events summary for the banner (`summaries(includeRead: false)`).
+    var onUnreadNewsEventsChange: (([NewsEventSummary]) -> Void)?
 
-    init(auth: AuthDataManager, gateway: LoginGatewayService, images: ImageResourceService) {
+    init(auth: AuthDataManager, gateway: LoginGatewayService, images: ImageResourceService, newsEvents: NewsEventsDataManager) {
         self.auth = auth
         self.gateway = gateway
         self.images = images
+        self.newsEvents = newsEvents
     }
 
-    deinit { newsScreenTask?.cancel() }
+    deinit {
+        newsScreenTask?.cancel()
+        unreadNewsTask?.cancel()
+    }
 
-    var hasNewsRequest: Bool { newsScreenTask != nil }
+    var hasNewsRequest: Bool {
+        newsScreenTask != nil
+    }
 
     func loadProfile() async {
         do {
@@ -59,11 +70,10 @@ final class MenuViewModel {
         newsScreenTask = Task { @MainActor [weak self] in
             guard !Task.isCancelled else { return }
             do {
-                let settings: ScreenNews
-                if let enabled {
-                    settings = try await gateway.putNewsScreen(enabled: enabled)
+                let settings: ScreenNews = if let enabled {
+                    try await gateway.putNewsScreen(enabled: enabled)
                 } else {
-                    settings = try await gateway.getNewsScreen()
+                    try await gateway.getNewsScreen()
                 }
                 guard !Task.isCancelled, let self else { return }
                 newsScreenTask = nil
@@ -93,7 +103,9 @@ final class MenuViewModel {
         onStateChange?(state)
     }
 
-    func logout() async throws { _ = try await auth.logOut() }
+    func logout() async throws {
+        _ = try await auth.logOut()
+    }
 
     func clearNewsScreen() {
         newsScreenTask?.cancel()
@@ -103,6 +115,36 @@ final class MenuViewModel {
         state.newsStatus = "Unavailable"
         state.animateNewsChanges = false
         onStateChange?(state)
+    }
+
+    /// Refreshes the unread News Events banner; a newer refresh or logout supersedes it.
+    /// Failures only log: the banner keeps its last state and the screen stays usable.
+    func refreshUnreadNewsEvents() {
+        unreadNewsTask?.cancel()
+        unreadNewsGeneration += 1
+        let current = unreadNewsGeneration
+        // Capture the manager, not the VM, across suspension.
+        let newsEvents = newsEvents
+        unreadNewsTask = Task { @MainActor [weak self] in
+            do {
+                let unread = try await newsEvents.summaries()
+                guard !Task.isCancelled, let self, current == unreadNewsGeneration else { return }
+                unreadNewsTask = nil
+                onUnreadNewsEventsChange?(unread)
+            } catch {
+                guard !Task.isCancelled, let self, current == unreadNewsGeneration else { return }
+                unreadNewsTask = nil
+                NSLog("MenuVC unread news events: %@", error.localizedDescription)
+            }
+        }
+    }
+
+    /// Logout: drops any pending unread refresh and clears the banner.
+    func clearUnreadNewsEvents() {
+        unreadNewsGeneration += 1
+        unreadNewsTask?.cancel()
+        unreadNewsTask = nil
+        onUnreadNewsEventsChange?([])
     }
 
     func clearProfile() {

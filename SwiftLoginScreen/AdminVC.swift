@@ -126,7 +126,7 @@ class AdminVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate, UIVi
         Task { @MainActor [weak self] in
             guard let self else { return }
             if let notice = await viewModel.submit(body: testdata, screeningId: screeningId) {
-                self.presentAlert(withTitle: notice.title, message: notice.message)
+                presentAlert(withTitle: notice.title, message: notice.message)
             }
         }
     }
@@ -279,7 +279,7 @@ class AdminVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate, UIVi
     }
 
     private func styleSelectButtons() {
-        [movieSelectButton, venueSelectButton].compactMap { $0 }.forEach { styleSelectButton($0) }
+        [movieSelectButton, venueSelectButton].compactMap(\.self).forEach { styleSelectButton($0) }
     }
 
     private func stylePrimaryButton(_ button: UIButton, fontSize: CGFloat) {
@@ -463,7 +463,9 @@ class AdminVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate, UIVi
 
     private func collectButtons(in root: UIView) -> [UIButton] {
         var result = [UIButton]()
-        if let b = root as? UIButton { result.append(b) }
+        if let b = root as? UIButton {
+            result.append(b)
+        }
         for child in root.subviews {
             result.append(contentsOf: collectButtons(in: child))
         }

@@ -114,7 +114,7 @@ final class SeatsDataManager: SharedDataManager, HasAppServices {
 
     /// Get unique rows sorted alphabetically
     func getRows(_ seats: [SeatModel]) -> [String] {
-        Array(Set(seats.map { $0.seatRow })).sorted()
+        Array(Set(seats.map(\.seatRow))).sorted()
     }
 
     // MARK: Private

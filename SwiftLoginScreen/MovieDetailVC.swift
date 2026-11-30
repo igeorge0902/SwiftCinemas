@@ -158,7 +158,7 @@ class MovieDetailVC: UIViewController, UIViewControllerTransitioningDelegate, UI
     func addData() {
         Task { @MainActor [weak self] in
             guard let self else { return }
-            await viewModel.load(imdbURL: self.iMDB)
+            await viewModel.load(imdbURL: iMDB)
         }
     }
 

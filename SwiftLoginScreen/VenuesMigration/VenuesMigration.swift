@@ -38,11 +38,11 @@ enum VenuesFeatureFlags {
     static func shouldUseMigration() -> Bool {
         switch flowMode {
         case .legacy:
-            return false
+            false
         case .migration:
-            return true
+            true
         case .ab:
-            return abBucket
+            abBucket
         }
     }
 
@@ -72,11 +72,10 @@ struct VenuesInput {
         selectDetails: String,
         imdb: String
     ) -> VenuesInput {
-        let mode: VenuesMode
-        if LocationsDataManager.shared.isVenuesFromMapFlow {
-            mode = .map
+        let mode: VenuesMode = if LocationsDataManager.shared.isVenuesFromMapFlow {
+            .map
         } else {
-            mode = .standard
+            .standard
         }
 
         return VenuesInput(
@@ -590,7 +589,7 @@ final class VenuesMigrationHostVC: UIViewController, HasAppServices {
 
         viewModel.onNavigateToDetails = { [weak self] venue in
             guard let self else { return }
-            self.presentVenuesDetails(for: venue)
+            presentVenuesDetails(for: venue)
         }
 
         let host = UIHostingController(rootView: VenuesMigrationView(viewModel: viewModel))

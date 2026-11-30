@@ -22,7 +22,7 @@ final class MockURLProtocol: URLProtocol {
     static var capturedRequests: [URLRequest] = []
     static let queue = DispatchQueue(label: "MockURLProtocol")
 
-    override class func canInit(with request: URLRequest) -> Bool {
+    override class func canInit(with _: URLRequest) -> Bool {
         true
     }
 
@@ -62,4 +62,3 @@ final class MockURLProtocol: URLProtocol {
         capturedRequests.last
     }
 }
-

@@ -143,10 +143,18 @@ class HomeVC: UIViewController, UIViewControllerTransitioningDelegate, HasAppSer
 
     // MARK: Private
 
-    private var trendingMovies: [TrendingMovie] { viewModel.state.trendingMovies }
+    private var trendingMovies: [TrendingMovie] {
+        viewModel.state.trendingMovies
+    }
+
     private var displayMode: TrendingDisplayMode = .carousel
-    private var isLoadingTrending: Bool { viewModel.state.isLoadingTrending }
-    private var trendingErrorMessage: String? { viewModel.state.trendingErrorMessage }
+    private var isLoadingTrending: Bool {
+        viewModel.state.isLoadingTrending
+    }
+
+    private var trendingErrorMessage: String? {
+        viewModel.state.trendingErrorMessage
+    }
 
     // MARK: - Trending views
 
@@ -336,6 +344,7 @@ class HomeVC: UIViewController, UIViewControllerTransitioningDelegate, HasAppSer
         }
         updateTrendingStateUI()
     }
+
     private func updateTrendingStateUI() {
         if isLoadingTrending {
             trendingStatusLabel.text = "Loading trending movies..."
@@ -365,8 +374,8 @@ class HomeVC: UIViewController, UIViewControllerTransitioningDelegate, HasAppSer
         displayMode = mode
         let isCarousel = mode == .carousel
 
-        NSLayoutConstraint.deactivate([trendingCollapsedHeightConstraint, trendingExpandedBottomConstraint].compactMap { $0 })
-        NSLayoutConstraint.activate([isCarousel ? trendingCollapsedHeightConstraint : trendingExpandedBottomConstraint].compactMap { $0 })
+        NSLayoutConstraint.deactivate([trendingCollapsedHeightConstraint, trendingExpandedBottomConstraint].compactMap(\.self))
+        NSLayoutConstraint.activate([isCarousel ? trendingCollapsedHeightConstraint : trendingExpandedBottomConstraint].compactMap(\.self))
 
         restoreCarouselButton.isHidden = isCarousel
 
@@ -388,14 +397,15 @@ class HomeVC: UIViewController, UIViewControllerTransitioningDelegate, HasAppSer
         Task { @MainActor [weak self] in
             guard let self else { return }
             do {
-                let data = try await self.appServices.images.getData(urlString: url.absoluteString, realmCache: true)
-                if let image = UIImage(data: data) { imageView.image = image }
+                let data = try await appServices.images.getData(urlString: url.absoluteString, realmCache: true)
+                if let image = UIImage(data: data) {
+                    imageView.image = image
+                }
             } catch {
-                let errorMsg: String
-                if let appError = error as? AppError {
-                    errorMsg = appError.userMessage
+                let errorMsg: String = if let appError = error as? AppError {
+                    appError.userMessage
                 } else {
-                    errorMsg = error.localizedDescription
+                    error.localizedDescription
                 }
                 NSLog("HomeVC.loadImage: %@ url=%@", errorMsg, url.absoluteString)
             }

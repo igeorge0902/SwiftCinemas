@@ -30,7 +30,7 @@ final class BasketViewModel {
         self.dates = dates
     }
 
-    // Read the shared basket live: constructing/rendering a VM never restores an old snapshot.
+    /// Read the shared basket live: constructing/rendering a VM never restores an old snapshot.
     var values: [BasketItem] {
         basket.basketItemsBySeatId.values.sorted { $0.movieName < $1.movieName }
     }
@@ -50,8 +50,13 @@ final class BasketViewModel {
         seats.selectedSeatNumbers.removeAll { $0 == item.seatNumber }
     }
 
-    func beginCheckout() { state.isCheckoutInProgress = true }
-    func cancelCheckout() { state.isCheckoutInProgress = false }
+    func beginCheckout() {
+        state.isCheckoutInProgress = true
+    }
+
+    func cancelCheckout() {
+        state.isCheckoutInProgress = false
+    }
 
     func loadClientToken() async throws -> ClientTokenModel {
         do {
@@ -127,5 +132,7 @@ final class BasketViewModel {
         // No publication here: recursively publishing a terminal outcome would replay the alert.
     }
 
-    func finishOutcomeHandling() { state.isCheckoutInProgress = false }
+    func finishOutcomeHandling() {
+        state.isCheckoutInProgress = false
+    }
 }

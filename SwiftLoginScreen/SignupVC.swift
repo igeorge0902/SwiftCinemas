@@ -6,6 +6,7 @@ import UIKit
 class SignupVC: UIViewController, HasAppServices {
     var appServices: AppServices!
     private lazy var viewModel = SignupViewModel(auth: .shared)
+
     // MARK: Lifecycle
 
     deinit {
@@ -56,7 +57,8 @@ class SignupVC: UIViewController, HasAppServices {
         let systemVersion = UIDevice.current.systemVersion
         let submission: SignupViewModel.Submission
         switch viewModel.prepare(username: username, password: password, confirmPassword: confirmPassword,
-                                voucher: voucher, email: email) {
+                                 voucher: voucher, email: email)
+        {
         case let .success(value):
             submission = value
         case let .failure(failure):
@@ -67,9 +69,9 @@ class SignupVC: UIViewController, HasAppServices {
         Task { @MainActor [weak self] in
             guard let self else { return }
             if let failure = await viewModel.submit(submission, deviceId: currentDeviceId(), systemVersion: systemVersion) {
-                self.presentAlert(withTitle: failure.title, message: failure.message)
+                presentAlert(withTitle: failure.title, message: failure.message)
             } else {
-                self.dismiss(animated: true, completion: nil)
+                dismiss(animated: true, completion: nil)
             }
         }
     }

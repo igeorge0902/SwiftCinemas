@@ -5,6 +5,7 @@ final class MoviesViewModel {
     enum SearchAction {
         case none, delayedSearch, adminSearch, browseReload, adminReload
     }
+
     enum PagingRequest { case browse, search }
     struct State {
         enum RowChange { case movies, admin }
@@ -35,21 +36,37 @@ final class MoviesViewModel {
         self.admin = admin
     }
 
-    func setCategory(_ category: String?) { state.category = category }
-    func setSearchString(_ text: String?) { state.searchString = text }
-    func clearBrowse() { state.browse.removeAll() }
+    func setCategory(_ category: String?) {
+        state.category = category
+    }
+
+    func setSearchString(_ text: String?) {
+        state.searchString = text
+    }
+
+    func clearBrowse() {
+        state.browse.removeAll()
+    }
+
     func clearSearchAndBrowse() {
         state.search.removeAll()
         state.browse.removeAll()
     }
-    func clearAdmin() { state.adminRows.removeAll() }
+
+    func clearAdmin() {
+        state.adminRows.removeAll()
+    }
 
     func searchTextChanged(_ text: String, isAdminUpdate: Bool) -> SearchAction {
         if text.substring(from: text.startIndex).count > 2 {
             clearSearchAndBrowse()
-            if !isAdminUpdate { return .delayedSearch }
+            if !isAdminUpdate {
+                return .delayedSearch
+            }
             clearAdmin()
-            if state.section == 0 || state.section == 1 { return .adminSearch }
+            if state.section == 0 || state.section == 1 {
+                return .adminSearch
+            }
         }
         if text.substring(from: text.startIndex).count == 0 {
             clearSearchAndBrowse()
@@ -67,21 +84,23 @@ final class MoviesViewModel {
         var requests: [PagingRequest] = []
         var searchCount = state.search.count
         func appendExistingTriggers() {
-            if state.browse.count > 10 || searchCount > 10 {
-                if row == state.browse.count - 3 {
-                    if !endOfFile { requests.append(.browse) }
-                    if row == searchCount - 3, !endOfFile {
-                        requests.append(.search)
-                        // addData_ prepares its query by clearing search synchronously.
-                        // The original second admin pass therefore sees count zero.
-                        searchCount = 0
-                    }
+            if state.browse.count > 10 || searchCount > 10, row == state.browse.count - 3 {
+                if !endOfFile {
+                    requests.append(.browse)
+                }
+                if row == searchCount - 3, !endOfFile {
+                    requests.append(.search)
+                    // addData_ prepares its query by clearing search synchronously.
+                    // The original second admin pass therefore sees count zero.
+                    searchCount = 0
                 }
             }
         }
         appendExistingTriggers()
         // Preserve the existing second trigger pass in admin-update mode.
-        if isAdminUpdate { appendExistingTriggers() }
+        if isAdminUpdate {
+            appendExistingTriggers()
+        }
         return requests
     }
 
@@ -104,18 +123,27 @@ final class MoviesViewModel {
         admin.selectedScreen = nil
     }
 
-    func selectMovie(_ movie: MovieDataModel) { movies.selectedMovie = movie }
+    func selectMovie(_ movie: MovieDataModel) {
+        movies.selectedMovie = movie
+    }
+
     func selectAdminScreen(at row: Int) {
-        if !state.adminRows.isEmpty { admin.selectedScreen = state.adminRows[row] }
+        if !state.adminRows.isEmpty {
+            admin.selectedScreen = state.adminRows[row]
+        }
     }
 
     func selectedMovie(at row: Int) -> MovieDataModel? {
-        if !state.browse.isEmpty { return state.browse[row] }
-        if !state.search.isEmpty { return state.search[row] }
+        if !state.browse.isEmpty {
+            return state.browse[row]
+        }
+        if !state.search.isEmpty {
+            return state.search[row]
+        }
         return nil
     }
 
-    // These queries are prepared synchronously before the controller's existing task boundary.
+    /// These queries are prepared synchronously before the controller's existing task boundary.
     func browseQuery(category: String) -> [String: String] {
         if category != "nil" {
             return ["category": category, "setFirstResult": String(state.browse.count)]
@@ -126,7 +154,9 @@ final class MoviesViewModel {
     func searchQuery(_ match: String, category: String) -> [String: String] {
         state.search.removeAll()
         var query = ["match": match, "setFirstResult": String(state.search.count)]
-        if category != "nil" { query["category"] = category }
+        if category != "nil" {
+            query["category"] = category
+        }
         return query
     }
 
@@ -158,7 +188,9 @@ final class MoviesViewModel {
             state.adminRows = try await admin.fetchScreenings(category: category)
             state.isLoading = false
             state.rowChange = .admin
-            if publishRows { onStateChange?(state) }
+            if publishRows {
+                onStateChange?(state)
+            }
             return true
         } catch {
             fail(error, prefix: category == nil ? "addLoadMoviesonVenue: %@" : "addLoadMoviesonVenue(category): %@")
@@ -176,7 +208,7 @@ final class MoviesViewModel {
         } catch { fail(error, prefix: "addLoadMoviesonVenue(search): %@") }
     }
 
-    // No debounce cancellation or stale-result filtering: every admitted search still runs.
+    /// No debounce cancellation or stale-result filtering: every admitted search still runs.
     func delayedSearch(_ text: String) async {
         await withCheckedContinuation { continuation in
             DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(100)) {
@@ -224,11 +256,13 @@ final class MoviesViewModel {
         state.isLoading = true
         state.error = nil
     }
+
     private func finishLoading() {
         state.isLoading = false
         state.rowChange = .movies
         onStateChange?(state)
     }
+
     private func fail(_ error: Error, prefix: String) {
         state.isLoading = false
         state.error = error

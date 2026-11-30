@@ -18,7 +18,9 @@ final class HomeViewModel {
         var trendingMovies: [TrendingMovie] = []
         var trendingErrorMessage: String?
         var isLoadingTrending: Bool {
-            if case .loading = phase { return true }
+            if case .loading = phase {
+                return true
+            }
             return false
         }
     }
@@ -33,7 +35,9 @@ final class HomeViewModel {
         self.locations = locations
     }
 
-    func warmImageCache() { movies.warmImageCache() }
+    func warmImageCache() {
+        movies.warmImageCache()
+    }
 
     func selectMapFlow() {
         locations.isVenuesFromMapFlow = true

@@ -5,6 +5,7 @@ import UIKit
 
 class PopOverDates: UIViewController, UIPickerViewDelegate, UIPickerViewDataSource {
     private lazy var viewModel = ScreeningDateSelectionViewModel(dates: .shared)
+
     // MARK: Lifecycle
 
     deinit {

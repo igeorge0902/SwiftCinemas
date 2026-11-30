@@ -8,6 +8,10 @@ final class WebSocketManager: NSObject {
     // MARK: Internal
 
     var webSocketTask: URLSessionWebSocketTask?
+    static let shared = WebSocketManager()
+
+    /// Bound by AppDelegate before connecting, independently of the visible screen.
+    var onScreenEvent: ((ScreenEvent) -> Void)?
 
     func connect() {
         isStopped = false
@@ -55,29 +59,41 @@ final class WebSocketManager: NSObject {
         case failure(String)
     }
 
-    /// Decode only the additive metadata; the original payload and presentation stay unchanged.
-    private struct ScreenNewsMetadata: Decodable {
-        let eventType: String
-        let category: String
-
-        private enum CodingKeys: String, CodingKey {
-            case eventType, category
-        }
-
-        init(from decoder: Decoder) throws {
-            let values = try decoder.container(keyedBy: CodingKeys.self)
-            eventType = try values.decodeIfPresent(String.self, forKey: .eventType) ?? "created"
-            category = try values.decodeIfPresent(String.self, forKey: .category) ?? "screening"
-        }
+    private struct ScreenNewsPayload: Decodable {
+        let screeningId: String
+        let movie: String
+        let venue: String?
+        let date: String?
+        let eventType: String?
+        let category: String?
     }
 
-    private func decodeScreenNewsMetadata(from data: Data) {
+    static func decodeScreenEvent(from data: Data) throws -> ScreenEvent? {
+        let payload = try JSONDecoder().decode(ScreenNewsPayload.self, from: data)
+        guard (payload.category ?? "screening") == "screening",
+              !payload.screeningId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              !payload.movie.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        let type: ScreenEventType
+        switch payload.eventType ?? "created" {
+        case "created": type = .added
+        case "updated": type = .updated
+        case "deleted": type = .deleted
+        default: return nil
+        }
+        return ScreenEvent(id: payload.screeningId, type: type, title: payload.movie,
+                           venue: payload.venue, dateText: payload.date)
+    }
+
+    func handleScreenEventData(_ data: Data) {
         do {
-            let metadata = try JSONDecoder().decode(ScreenNewsMetadata.self, from: data)
-            print("WebSocket metadata: \(metadata.category), \(metadata.eventType)")
+            guard let event = try Self.decodeScreenEvent(from: data) else {
+                print("WebSocket: ignored unsupported screening event")
+                return
+            }
+            onScreenEvent?(event)
         } catch {
-            // Non-screen messages and non-JSON binary frames still use the legacy logging above.
-            print("WebSocket metadata not decoded: \(error.localizedDescription)")
+            // Legacy notifications and invalid/non-JSON frames must not crash the receive loop.
+            print("WebSocket: ignored invalid or non-screen payload (\(error.localizedDescription))")
         }
     }
 
@@ -111,11 +127,11 @@ final class WebSocketManager: NSObject {
             scheduleReconnect(from: generation)
         case let .text(text):
             print("Received: \(text)")
-            decodeScreenNewsMetadata(from: Data(text.utf8))
+            handleScreenEventData(Data(text.utf8))
             receiveMessage(on: task, generation: generation)
         case let .binary(data):
             print("Received binary data: \(data)")
-            decodeScreenNewsMetadata(from: data)
+            handleScreenEventData(data)
             receiveMessage(on: task, generation: generation)
         }
     }
@@ -129,11 +145,11 @@ final class WebSocketManager: NSObject {
             } catch {
                 return
             }
-            guard let self = self, !Task.isCancelled else { return }
-            self.reconnectTask = nil
-            guard !self.isStopped else { return }
+            guard let self, !Task.isCancelled else { return }
+            reconnectTask = nil
+            guard !isStopped else { return }
             print("Reconnecting WebSocket...")
-            self.connect()
+            connect()
         }
     }
 
@@ -172,7 +188,7 @@ final class WebSocketManager: NSObject {
     private func sendPing(generation: UInt64) {
         guard !isStopped, generation == connectionGeneration, let task = webSocketTask else { return }
         task.sendPing { @Sendable [weak self] error in
-            guard let error = error else { return }
+            guard let error else { return }
             let description = error.localizedDescription
             Task { @MainActor [weak self] in
                 print("WebSocket ping failed: \(description)")

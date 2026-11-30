@@ -18,18 +18,21 @@ class VenueForMoviesVC: UIViewController, UICollectionViewDataSource, UICollecti
     var venues_picture: String!
     var locationId: Int!
 
-    var tableData: [VenueMovieSelection] { viewModel.state.rows }
+    var tableData: [VenueMovieSelection] {
+        viewModel.state.rows
+    }
+
     var searchController: UISearchController!
-    var shouldShowSearchResults: Bool { viewModel.state.shouldShowSearchResults }
+    var shouldShowSearchResults: Bool {
+        viewModel.state.shouldShowSearchResults
+    }
 
     var refreshControl: UIRefreshControl!
     var collectionView: UICollectionView!
 
     override func prepare(for segue: UIStoryboardSegue, sender _: Any?) {
-        if segue.identifier == "goto_venues_details2" {
-            if let indexPath = collectionView.indexPathsForSelectedItems?.first {
-                viewModel.select(at: indexPath.row, locationId: locationId)
-            }
+        if segue.identifier == "goto_venues_details2", let indexPath = collectionView.indexPathsForSelectedItems?.first {
+            viewModel.select(at: indexPath.row, locationId: locationId)
         }
     }
 
@@ -115,7 +118,7 @@ class VenueForMoviesVC: UIViewController, UICollectionViewDataSource, UICollecti
 
         Task { @MainActor [weak self] in
             guard let self else { return }
-            await viewModel.load(locationId: self.locationId ?? 0)
+            await viewModel.load(locationId: locationId ?? 0)
         }
     }
 
@@ -174,7 +177,7 @@ class VenueForMoviesVC: UIViewController, UICollectionViewDataSource, UICollecti
         Task { @MainActor [weak self] in
             guard let self else { return }
             do {
-                let imgData = try await self.appServices.images.getData(urlString: urlString, realmCache: true)
+                let imgData = try await appServices.images.getData(urlString: urlString, realmCache: true)
                 guard let updatedCell = collectionView.cellForItem(at: indexPath) as? MovieCollectionViewCell,
                       updatedCell.representedImagePath == imagePath else { return }
                 updatedCell.imageView.image = UIImage(data: imgData)

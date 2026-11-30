@@ -11,16 +11,19 @@ final class AdminViewModel {
         var screeningId = ""
         var category = ""
     }
+
     struct State {
         var form = Form()
         var isSubmitting = false
         var result: ScreenMutationResultModel?
         var error: Error?
     }
+
     struct Notice {
         let title: String
         let message: String
     }
+
     private let admin: AdminDataManager
     private let movies: MoviesDataManager
     private let locations: LocationsDataManager
@@ -32,14 +35,25 @@ final class AdminViewModel {
         self.movies = movies
         self.locations = locations
     }
-    func editForm(_ edit: (inout Form) -> Void) { edit(&state.form) }
-    func refreshMovie() { state.form.movie = movies.selectedMovie?.name }
-    func refreshVenue() { state.form.venue = locations.selectedLocation?.title }
+
+    func editForm(_ edit: (inout Form) -> Void) {
+        edit(&state.form)
+    }
+
+    func refreshMovie() {
+        state.form.movie = movies.selectedMovie?.name
+    }
+
+    func refreshVenue() {
+        state.form.venue = locations.selectedLocation?.title
+    }
+
     func setDate(_ date: Date) {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
         state.form.date = formatter.string(from: date)
     }
+
     func validateCategory() -> Bool {
         let valid = ["Action", "Drama", "Crime", "Romance", "Troll"]
         if !valid.contains(state.form.category), state.form.category != "" {
@@ -49,7 +63,7 @@ final class AdminViewModel {
         return true
     }
 
-    // Capture the displayed strings synchronously, before the task boundary.
+    /// Capture the displayed strings synchronously, before the task boundary.
     func submissionBody() -> [String: Any] {
         ["venue": state.form.venue ?? "", "movie": state.form.movie ?? "", "date": state.form.date,
          "nrOfRows": state.form.rows, "nrOfSeatsInRow": state.form.seatsInRow,

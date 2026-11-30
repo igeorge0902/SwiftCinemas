@@ -10,15 +10,30 @@ final class PurchasesViewModel {
         var isLoading = false
         var error: Error?
     }
+
     private let checkout: CheckoutDataManager
     private(set) var state = State()
     var onStateChange: ((State) -> Void)?
 
-    init(checkout: CheckoutDataManager) { self.checkout = checkout }
-    func clearRows() { state.rows.removeAll() }
-    func setSort(_ sort: String) { state.sortBy = sort }
-    func armRefund(section: Int) { state.refundArmedSection = section }
-    func selectPurchase(at section: Int) { checkout.selectedPurchaseId = state.rows[section].purchaseId }
+    init(checkout: CheckoutDataManager) {
+        self.checkout = checkout
+    }
+
+    func clearRows() {
+        state.rows.removeAll()
+    }
+
+    func setSort(_ sort: String) {
+        state.sortBy = sort
+    }
+
+    func armRefund(section: Int) {
+        state.refundArmedSection = section
+    }
+
+    func selectPurchase(at section: Int) {
+        checkout.selectedPurchaseId = state.rows[section].purchaseId
+    }
 
     func applySorting() {
         switch state.sortBy {

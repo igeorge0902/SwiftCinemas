@@ -31,11 +31,10 @@ final class AdminDataManager: SharedDataManager, HasAppServices {
 
     func fetchScreenings(category: String? = nil) async throws -> [AdminScreeningModel] {
         do {
-            let data: Data
-            if let category, !category.isEmpty {
-                data = try await mbooks.adminMoviesOnVenuesCategorized(query: ["category": category])
+            let data: Data = if let category, !category.isEmpty {
+                try await mbooks.adminMoviesOnVenuesCategorized(query: ["category": category])
             } else {
-                data = try await mbooks.adminMoviesOnVenues()
+                try await mbooks.adminMoviesOnVenues()
             }
             let screenings = try parseScreenings(from: data)
             screeningsForAdminUpdate = screenings

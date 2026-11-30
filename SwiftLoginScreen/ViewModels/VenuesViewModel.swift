@@ -11,6 +11,7 @@ final class VenuesViewModel {
         var isLoading = false
         var error: Error?
     }
+
     private let venues: VenuesDataManager
     private let locations: LocationsDataManager
     private(set) var state = State()
@@ -21,10 +22,22 @@ final class VenuesViewModel {
         self.locations = locations
     }
 
-    var isVenuesFromMapFlow: Bool { locations.isVenuesFromMapFlow }
-    var isMapFlow: Bool { state.openedFromMapFlow || locations.isVenuesFromMapFlow }
-    func setOpenedFromMapFlow(_ value: Bool) { state.openedFromMapFlow = value }
-    var locationRows: [Location] { locations.locationsToDisplay }
+    var isVenuesFromMapFlow: Bool {
+        locations.isVenuesFromMapFlow
+    }
+
+    var isMapFlow: Bool {
+        state.openedFromMapFlow || locations.isVenuesFromMapFlow
+    }
+
+    func setOpenedFromMapFlow(_ value: Bool) {
+        state.openedFromMapFlow = value
+    }
+
+    var locationRows: [Location] {
+        locations.locationsToDisplay
+    }
+
     var mapFlowRows: [Location] {
         locations.locationsForMapPicker.isEmpty ? locations.locationsToDisplay : locations.locationsForMapPicker
     }
@@ -49,7 +62,9 @@ final class VenuesViewModel {
         do {
             let fetched = try await locations.fetchLocations()
             locations.locationsToDisplay = fetched
-            if isMapFlow { locations.locationsForMapPicker = fetched }
+            if isMapFlow {
+                locations.locationsForMapPicker = fetched
+            }
             state.isLoading = false
             onStateChange?(state)
         } catch {
@@ -70,14 +85,19 @@ final class VenuesViewModel {
             locations.locationsToDisplay.removeAll()
         }
     }
-    func resetSelection() { state.selectedVenueIndex = nil }
+
+    func resetSelection() {
+        state.selectedVenueIndex = nil
+    }
 
     func selectVenue(at row: Int) {
         venues.selectedVenue = state.rows[row]
         state.selectedVenueIndex = row
     }
 
-    func commitVenue(at row: Int) { venues.selectedVenue = state.rows[row] }
+    func commitVenue(at row: Int) {
+        venues.selectedVenue = state.rows[row]
+    }
 
     func selectAdminLocation(at row: Int) {
         let location = locationRows[row]

@@ -13,6 +13,7 @@ nonisolated(unsafe) var tickets = [String: String]()
 nonisolated(unsafe) var tableView_: UITableView?
 class PopOver: UIViewController, UITableViewDelegate, UITableViewDataSource, UIViewControllerTransitioningDelegate {
     private lazy var viewModel = SeatSelectionViewModel(seats: .shared, basket: .shared, dates: .shared, movies: .shared, venues: .shared)
+
     // MARK: Lifecycle
 
     // lazy var braintreeClient = BTAPIClient(authorization: "sandbox_dpdzm97y_j3ndqpzrhy4gp2p7")!
@@ -210,7 +211,9 @@ extension PopOver: UICollectionViewDelegate, UICollectionViewDataSource {
         guard indexPath.row < seatsForRow.count else { return }
         let selectedSeat = seatsForRow[indexPath.row]
         guard let selected = viewModel.toggle(selectedSeat) else { return }
-        if !selected { cell?.layer.borderWidth = 1 }
+        if !selected {
+            cell?.layer.borderWidth = 1
+        }
 
         print("Collection view at row \(collectionView.tag) selected index path \(indexPath), section is \(indexPath.section), \(indexPath.row)")
     }

@@ -92,14 +92,14 @@ final class LoginVC: UIViewController, UITextFieldDelegate, HasAppServices {
             let deviceId = currentDeviceId()
             NSLog("deviceId ==> %@", deviceId)
             if let failure = await viewModel.submit(
-                username: self.username! as String,
+                username: username! as String,
                 passwordHash: hash,
                 deviceId: deviceId,
                 systemVersion: systemVersion
             ) {
-                self.presentAlert(withTitle: failure.title, message: failure.message)
+                presentAlert(withTitle: failure.title, message: failure.message)
             } else {
-                self.dismiss(animated: true, completion: nil)
+                dismiss(animated: true, completion: nil)
             }
         }
     }

@@ -133,7 +133,7 @@
       <li><strong>One app-owned networking stack is shared.</strong> <code>AppDelegate.services</code> creates the client, response cache, and service wrappers, then injects the container into shared data managers.</li>
       <li><strong>The public reverse proxy is not the application gateway.</strong> Catalog and seat requests route to mbooks; checkout and purchases use dalogin, which forwards selected authenticated calls.</li>
       <li><strong>Seat selection is local until checkout.</strong> The backend checks availability under database locks. Reservation commits precede external payment; payment failure invokes compensating cancellation.</li>
-      <li><strong>Freshness and delivery have limits.</strong> GET response caching is opt-in. Incoming screen-news events are currently logged by iOS, not guaranteed to refresh a view or display an alert.</li>
+      <li><strong>Freshness and delivery have limits.</strong> GET response caching is opt-in. Supported incoming screen-news events display an app-wide foreground toast; they do not automatically refresh views or seat state.</li>
     </ul>
   </div>
   <p><strong>Scope:</strong> component ownership, representative flows, seat rendering and data lineage, headers/statuses, and simplified endpoint payloads.
@@ -699,7 +699,7 @@ ticketsToBeCancelled = {"ticketIds":[101,102]}</code></pre>
       <p>Successful screening create, update, and delete publish mbooks events through Kafka to mbook.
         Kafka's serialized Java event representation and WebSocket JSON are different contracts.</p>
       <p><code>/mbook-1/ws</code> requires a nonblank <code>deviceId</code> query parameter. Screen-news delivery resolves that device to exactly one distinct active user and checks their screen-news preference.
-        This is not a send-to-all-connected-clients rule. iOS currently logs payloads and metadata; automatic alerts or seat refresh are not established behavior.</p>
+        This is not a send-to-all-connected-clients rule. AppDelegate binds the receiving WebSocket manager to an app-wide foreground toast above navigation and modal screens. While inactive or awaiting the app window, only the latest event is retained for display on activation. Events do not automatically refresh views or seat state.</p>
     </div>
   </div>
   <div class="table-scroll">

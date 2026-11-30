@@ -20,11 +20,15 @@ class BasketVC: UIViewController, UICollectionViewDataSource, UICollectionViewDe
     var appServices: AppServices!
     var collectionView: UICollectionView!
     private lazy var viewModel = BasketViewModel(basket: .shared, checkout: .shared, seats: .shared, dates: .shared)
-    var clientToken: String? { viewModel.state.clientToken }
+    var clientToken: String? {
+        viewModel.state.clientToken
+    }
 
     /// Guards against duplicate checkout submissions: set when the checkout flow starts
     /// (client-token fetch) and cleared on cancel, error, or when the server checkout finishes.
-    var isCheckoutInProgress: Bool { viewModel.state.isCheckoutInProgress }
+    var isCheckoutInProgress: Bool {
+        viewModel.state.isCheckoutInProgress
+    }
 
     lazy var layout = UICollectionViewFlowLayout()
 
@@ -154,7 +158,7 @@ class BasketVC: UIViewController, UICollectionViewDataSource, UICollectionViewDe
         Task { @MainActor [weak self] in
             guard let self else { return }
             do {
-                let data = try await self.appServices.images.getData(urlString: urlString, realmCache: true)
+                let data = try await appServices.images.getData(urlString: urlString, realmCache: true)
                 let image = UIImage(data: data)
                 cell.profileImage?.image = image
             } catch {
@@ -193,10 +197,10 @@ class BasketVC: UIViewController, UICollectionViewDataSource, UICollectionViewDe
             guard let self else { return }
             do {
                 let token = try await viewModel.loadClientToken()
-                self.showCardFields(clientTokenOrTokenizationKey: token.clientToken)
+                showCardFields(clientTokenOrTokenizationKey: token.clientToken)
             } catch {
                 NSLog("getClientToken: %@", error.localizedDescription)
-                self.presentAlert(withTitle: "Payment error", message: error.localizedDescription)
+                presentAlert(withTitle: "Payment error", message: error.localizedDescription)
             }
         }
     }
