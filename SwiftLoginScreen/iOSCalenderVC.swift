@@ -5,7 +5,8 @@ import EventKit
 import Foundation
 import UIKit
 
-class iOSCalendarVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UIViewControllerTransitioningDelegate {
+class iOSCalendarVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
+    UIViewControllerTransitioningDelegate {
     // MARK: Lifecycle
 
     deinit {
@@ -98,7 +99,9 @@ class iOSCalendarVC: UIViewController, UITableViewDataSource, UITableViewDelegat
         } catch {
             print("An error occurred")
         }
-        showAlert(movieName, message: "Event added to calendar: ".appending(String.formatDate(date: datE)))
+        showAlert(
+            movieName, message: "Event added to calendar: ".appending(String.formatDate(date: datE))
+        )
     }
 
     /// Helper for showing an alert
@@ -118,7 +121,7 @@ class iOSCalendarVC: UIViewController, UITableViewDataSource, UITableViewDelegat
     }
 
     func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
-        if calendars_!.count > 0 {
+        if !calendars_!.isEmpty {
             return calendars_!.count
         }
         return calendars!.count
@@ -156,7 +159,12 @@ class iOSCalendarVC: UIViewController, UITableViewDataSource, UITableViewDelegat
         present(pvc, animated: true, completion: nil)
     }
 
-    func presentationController(forPresented presented: UIViewController, presenting _: UIViewController?, source _: UIViewController) -> UIPresentationController? {
-        HalfSizePresentationController(presentedViewController: presented, presenting: presentingViewController)
+    func presentationController(
+        forPresented presented: UIViewController, presenting _: UIViewController?,
+        source _: UIViewController
+    ) -> UIPresentationController? {
+        HalfSizePresentationController(
+            presentedViewController: presented, presenting: presentingViewController
+        )
     }
 }

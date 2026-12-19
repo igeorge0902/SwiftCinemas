@@ -5,7 +5,8 @@ import Foundation
 import UIKit
 
 nonisolated(unsafe) var originalVenueName: NSAttributedString!
-class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate, UIViewControllerTransitioningDelegate, UIPopoverPresentationControllerDelegate, HasAppServices {
+class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate,
+    UIViewControllerTransitioningDelegate, UIPopoverPresentationControllerDelegate, HasAppServices {
     // MARK: Lifecycle
 
     deinit {
@@ -97,7 +98,8 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
         view.addGestureRecognizer(tapGesture)
 
         // scrollView.alwaysBounceVertical = true
-        scrollView.backgroundColor = UIColor.white
+        view.backgroundColor = .systemGroupedBackground
+        scrollView.backgroundColor = .systemGroupedBackground
         configureScrollLayoutIfNeeded()
         buildCardLayoutIfNeeded()
         category.delegate = self
@@ -114,12 +116,20 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
         }
         captureForm()
 
-        NotificationCenter.default.addObserver(self, selector: #selector(AdminUpdateVC.refreshMovie), name: NSNotification.Name(rawValue: "movieSelected"), object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(AdminUpdateVC.refreshMovie),
+            name: NSNotification.Name(rawValue: "movieSelected"), object: nil
+        )
 
-        NotificationCenter.default.addObserver(self, selector: #selector(AdminUpdateVC.refreshVenue), name: NSNotification.Name(rawValue: "newScreenVenueSelected"), object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(AdminUpdateVC.refreshVenue),
+            name: NSNotification.Name(rawValue: "newScreenVenueSelected"), object: nil
+        )
 
-        //  NotificationCenter.default.addObserver(self, selector: #selector(keyboardwillshow), name: UIResponder.keyboardWillShowNotification, object: nil)
-        //  NotificationCenter.default.addObserver(self, selector: #selector(keyboardwillhide), name: UIResponder.keyboardWillHideNotification, object: nil)
+        //  NotificationCenter.default.addObserver(self, selector: #selector(keyboardwillshow), name:
+        //  UIResponder.keyboardWillShowNotification, object: nil)
+        //  NotificationCenter.default.addObserver(self, selector: #selector(keyboardwillhide), name:
+        //  UIResponder.keyboardWillHideNotification, object: nil)
     }
 
     override func viewWillAppear(_: Bool) {
@@ -177,7 +187,9 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
         DispatchQueue.main.async {
             let popOver = MoviesVC()
             popOver.modalPresentationStyle = UIModalPresentationStyle.popover
-            popOver.preferredContentSize = CGSize(width: self.view.frame.width * 0.90, height: self.view.frame.height * 0.48)
+            popOver.preferredContentSize = CGSize(
+                width: self.view.frame.width * 0.90, height: self.view.frame.height * 0.48
+            )
 
             let popoverMenuViewController = popOver.popoverPresentationController
             popoverMenuViewController?.permittedArrowDirections = UIPopoverArrowDirection(rawValue: 0)
@@ -204,7 +216,9 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
         DispatchQueue.main.async {
             let popOver = VenuesVC()
             popOver.modalPresentationStyle = UIModalPresentationStyle.popover
-            popOver.preferredContentSize = CGSize(width: self.view.frame.width * 0.90, height: self.view.frame.height * 0.48)
+            popOver.preferredContentSize = CGSize(
+                width: self.view.frame.width * 0.90, height: self.view.frame.height * 0.48
+            )
 
             let popoverMenuViewController = popOver.popoverPresentationController
             popoverMenuViewController?.permittedArrowDirections = UIPopoverArrowDirection(rawValue: 0)
@@ -234,9 +248,15 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
         // ToolBar
         let toolbar = UIToolbar()
         toolbar.sizeToFit()
-        let doneButton = UIBarButtonItem(title: "Done", style: .plain, target: self, action: #selector(donedatePicker))
-        let spaceButton = UIBarButtonItem(barButtonSystemItem: UIBarButtonItem.SystemItem.flexibleSpace, target: nil, action: nil)
-        let cancelButton = UIBarButtonItem(title: "Cancel", style: .plain, target: self, action: #selector(cancelDatePicker))
+        let doneButton = UIBarButtonItem(
+            title: "Done", style: .plain, target: self, action: #selector(donedatePicker)
+        )
+        let spaceButton = UIBarButtonItem(
+            barButtonSystemItem: UIBarButtonItem.SystemItem.flexibleSpace, target: nil, action: nil
+        )
+        let cancelButton = UIBarButtonItem(
+            title: "Cancel", style: .plain, target: self, action: #selector(cancelDatePicker)
+        )
 
         toolbar.setItems([doneButton, spaceButton, cancelButton], animated: false)
 
@@ -306,8 +326,13 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
         }
     }
 
-    func presentationController(forPresented presented: UIViewController, presenting _: UIViewController?, source _: UIViewController) -> UIPresentationController? {
-        HalfSizePresentationController(presentedViewController: presented, presenting: presentingViewController)
+    func presentationController(
+        forPresented presented: UIViewController, presenting _: UIViewController?,
+        source _: UIViewController
+    ) -> UIPresentationController? {
+        HalfSizePresentationController(
+            presentedViewController: presented, presenting: presentingViewController
+        )
     }
 
     func adaptivePresentationStyle(for _: UIPresentationController) -> UIModalPresentationStyle {
@@ -336,7 +361,7 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
         if saveButton == nil {
             let button = UIButton(type: .system)
             button.setTitle("Save", for: .normal)
-            stylePrimaryButton(button, fontSize: 14)
+            button.applyAdminPrimaryButtonStyle(fontSize: 14)
             button.translatesAutoresizingMaskIntoConstraints = false
             button.addTarget(self, action: #selector(AdminUpdateVC.updateScreen), for: .touchUpInside)
             view.addSubview(button)
@@ -347,7 +372,7 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
         if deleteButton == nil {
             let button = UIButton(type: .system)
             button.setTitle("Delete", for: .normal)
-            styleDestructiveButton(button, fontSize: 14)
+            button.applyAdminDestructiveButtonStyle(fontSize: 14)
             button.translatesAutoresizingMaskIntoConstraints = false
             button.addTarget(self, action: #selector(AdminUpdateVC.deleteScreen), for: .touchUpInside)
             view.addSubview(button)
@@ -361,8 +386,12 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
                 saveButton.trailingAnchor.constraint(equalTo: view.centerXAnchor, constant: -5),
                 deleteButton.leadingAnchor.constraint(equalTo: view.centerXAnchor, constant: 5),
                 deleteButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-                saveButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -10),
-                deleteButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -10),
+                saveButton.bottomAnchor.constraint(
+                    equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -10
+                ),
+                deleteButton.bottomAnchor.constraint(
+                    equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -10
+                ),
                 saveButtonHeightConstraint ?? saveButton.heightAnchor.constraint(equalToConstant: 38),
                 deleteButtonHeightConstraint ?? deleteButton.heightAnchor.constraint(equalToConstant: 38),
             ])
@@ -381,8 +410,15 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
     private func applyPrefillFromSelectionContext() {
         viewModel.prefill()
         let originalVenue = originalVenueTitle
-        let myTextAttribute = [convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont(name: "Courier New", size: 13.0)!]
-        originalVenueName = NSMutableAttributedString(string: originalVenue, attributes: convertToOptionalNSAttributedStringKeyDictionary(myTextAttribute))
+        let myTextAttribute = [
+            convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont(
+                name: "Courier New", size: 13.0
+            )!,
+        ]
+        originalVenueName = NSMutableAttributedString(
+            string: originalVenue,
+            attributes: convertToOptionalNSAttributedStringKeyDictionary(myTextAttribute)
+        )
         venueChanged.isHidden = true
     }
 
@@ -405,28 +441,9 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
     }
 
     private func styleSelectButtons() {
-        [movieSelectButton, venueSelectButton].compactMap(\.self).forEach { styleSelectButton($0) }
-    }
-
-    private func stylePrimaryButton(_ button: UIButton, fontSize: CGFloat) {
-        button.backgroundColor = .black
-        button.setTitleColor(.white, for: .normal)
-        button.titleLabel?.font = .systemFont(ofSize: fontSize, weight: .semibold)
-        button.layer.cornerRadius = 14
-    }
-
-    private func styleDestructiveButton(_ button: UIButton, fontSize: CGFloat) {
-        button.backgroundColor = UIColor(red: 215 / 255, green: 0, blue: 21 / 255, alpha: 1)
-        button.setTitleColor(.white, for: .normal)
-        button.titleLabel?.font = .systemFont(ofSize: fontSize, weight: .semibold)
-        button.layer.cornerRadius = 14
-    }
-
-    private func styleSelectButton(_ button: UIButton) {
-        button.backgroundColor = UIColor(white: 0.91, alpha: 1)
-        button.setTitleColor(UIColor(white: 0.12, alpha: 1), for: .normal)
-        button.titleLabel?.font = .systemFont(ofSize: 12, weight: .semibold)
-        button.layer.cornerRadius = 6
+        for item in [movieSelectButton, venueSelectButton].compactMap(\.self) {
+            item.applyAdminSelectButtonStyle()
+        }
     }
 
     private func configureScrollLayoutIfNeeded() {
@@ -440,7 +457,8 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
         scrollView.translatesAutoresizingMaskIntoConstraints = false
 
         let attachedConstraints = view.constraints.filter { constraint in
-            (constraint.firstItem as? UIView) === scrollView || (constraint.secondItem as? UIView) === scrollView
+            (constraint.firstItem as? UIView) === scrollView
+                || (constraint.secondItem as? UIView) === scrollView
         }
         NSLayoutConstraint.deactivate(attachedConstraints)
 
@@ -464,7 +482,10 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
 
         guard let movieSelectButton, let venueSelectButton else { return }
 
-        for item in [movieName, venueName, screeningDate, ScreeningID, category, movieSelectButton, venueSelectButton] {
+        for item in [
+            movieName, venueName, screeningDate, ScreeningID, category, movieSelectButton,
+            venueSelectButton,
+        ] {
             item!.translatesAutoresizingMaskIntoConstraints = false
             item!.removeFromSuperview()
         }
@@ -483,46 +504,73 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
         contentContainer.addSubview(contentStack)
 
         NSLayoutConstraint.activate([
-            contentContainer.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
-            contentContainer.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
+            contentContainer.leadingAnchor.constraint(
+                equalTo: scrollView.contentLayoutGuide.leadingAnchor
+            ),
+            contentContainer.trailingAnchor.constraint(
+                equalTo: scrollView.contentLayoutGuide.trailingAnchor
+            ),
             contentContainer.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
             contentContainer.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
             contentContainer.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor),
-            contentContainer.heightAnchor.constraint(greaterThanOrEqualTo: scrollView.frameLayoutGuide.heightAnchor),
+            contentContainer.heightAnchor.constraint(
+                greaterThanOrEqualTo: scrollView.frameLayoutGuide.heightAnchor
+            ),
 
             contentStack.leadingAnchor.constraint(equalTo: contentContainer.leadingAnchor, constant: 16),
-            contentStack.trailingAnchor.constraint(equalTo: contentContainer.trailingAnchor, constant: -16),
+            contentStack.trailingAnchor.constraint(
+                equalTo: contentContainer.trailingAnchor, constant: -16
+            ),
             contentStack.centerYAnchor.constraint(equalTo: contentContainer.centerYAnchor),
-            contentStack.topAnchor.constraint(greaterThanOrEqualTo: contentContainer.topAnchor, constant: 12),
-            contentStack.bottomAnchor.constraint(lessThanOrEqualTo: contentContainer.bottomAnchor, constant: -12),
+            contentStack.topAnchor.constraint(
+                greaterThanOrEqualTo: contentContainer.topAnchor, constant: 12
+            ),
+            contentStack.bottomAnchor.constraint(
+                lessThanOrEqualTo: contentContainer.bottomAnchor, constant: -12
+            ),
         ])
 
-        contentStack.addArrangedSubview(makeCard(title: "Select Movie and Venue", rows: [
-            makeLabeledInputRow(label: "Movie", input: movieName, trailingButton: movieSelectButton),
-            makeLabeledInputRow(label: "Venue", input: venueName, trailingButton: venueSelectButton),
-        ]))
+        contentStack.addArrangedSubview(
+            makeCard(
+                title: "Select Movie and Venue",
+                rows: [
+                    makeLabeledInputRow(label: "Movie", input: movieName, trailingButton: movieSelectButton),
+                    makeLabeledInputRow(label: "Venue", input: venueName, trailingButton: venueSelectButton),
+                ]
+            )
+        )
 
-        contentStack.addArrangedSubview(makeCard(title: "When to Show", rows: [
-            makeLabeledInputRow(label: "Screening Date", input: screeningDate, trailingButton: nil),
-        ]))
+        contentStack.addArrangedSubview(
+            makeCard(
+                title: "When to Show",
+                rows: [
+                    makeLabeledInputRow(label: "Screening Date", input: screeningDate, trailingButton: nil),
+                ]
+            )
+        )
 
-        contentStack.addArrangedSubview(makeCard(title: "Screen Details", rows: [
-            makeLabeledInputRow(label: "Screen ID", input: ScreeningID, trailingButton: nil),
-            makeLabeledInputRow(label: "Genre (optional)", input: category, trailingButton: nil),
-        ]))
+        contentStack.addArrangedSubview(
+            makeCard(
+                title: "Screen Details",
+                rows: [
+                    makeLabeledInputRow(label: "Screen ID", input: ScreeningID, trailingButton: nil),
+                    makeLabeledInputRow(label: "Genre (optional)", input: category, trailingButton: nil),
+                ]
+            )
+        )
     }
 
     private func makeCard(title: String, rows: [UIView]) -> UIView {
         let card = UIView()
-        card.backgroundColor = UIColor(white: 0.98, alpha: 1)
-        card.layer.cornerRadius = 10
-        card.layer.borderColor = UIColor(white: 0.9, alpha: 1).cgColor
+        card.backgroundColor = .secondarySystemGroupedBackground
+        card.layer.cornerRadius = 14
+        card.layer.borderColor = UIColor.separator.cgColor
         card.layer.borderWidth = 1
 
         let titleLabel = UILabel()
         titleLabel.text = title
         titleLabel.font = .systemFont(ofSize: 12, weight: .semibold)
-        titleLabel.textColor = UIColor(white: 0.2, alpha: 1)
+        titleLabel.textColor = .secondaryLabel
 
         let stack = UIStackView(arrangedSubviews: [titleLabel] + rows)
         stack.axis = .vertical
@@ -539,11 +587,12 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
         return card
     }
 
-    private func makeLabeledInputRow(label: String, input: UIView, trailingButton: UIButton?) -> UIView {
+    private func makeLabeledInputRow(label: String, input: UIView, trailingButton: UIButton?)
+        -> UIView {
         let labelView = UILabel()
         labelView.text = label
         labelView.font = .systemFont(ofSize: 13)
-        labelView.textColor = UIColor(white: 0.2, alpha: 1)
+        labelView.textColor = .secondaryLabel
 
         let row = UIStackView()
         row.axis = .horizontal
@@ -584,8 +633,12 @@ class AdminUpdateVC: UIViewController, UITextFieldDelegate, UIScrollViewDelegate
     }
 
     /// Helper function inserted by Swift 4.2 migrator.
-    private func convertToOptionalNSAttributedStringKeyDictionary(_ input: [String: Any]?) -> [NSAttributedString.Key: Any]? {
+    private func convertToOptionalNSAttributedStringKeyDictionary(_ input: [String: Any]?)
+        -> [NSAttributedString.Key: Any]? {
         guard let input else { return nil }
-        return Dictionary(uniqueKeysWithValues: input.map { key, value in (NSAttributedString.Key(rawValue: key), value) })
+        return Dictionary(
+            uniqueKeysWithValues: input.map { key, value in (NSAttributedString.Key(rawValue: key), value)
+            }
+        )
     }
 }

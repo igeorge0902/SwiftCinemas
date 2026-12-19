@@ -33,17 +33,18 @@ struct BasketItem {
     }
 
     init?(dictionary: [String: Any]) {
-        guard let movieName = dictionary["movie_name"] as? String,
-              let seatId = dictionary["seatId"] as? Int,
-              let seatRow = dictionary["seats_seatRow"] as? String,
-              let seatNumber = dictionary["seats_seatNumber"] as? String,
-              let price = dictionary["price"] as? Int,
-              let tax = dictionary["tax"] as? Double,
-              let screeningDateId = dictionary["screeningDateId"] as? String,
-              let moviePicture = dictionary["movie_picture"] as? String,
-              let venuePicture = dictionary["venue_picture"] as? String,
-              let venueName = dictionary["venue_name"] as? String,
-              let screeningDateText = dictionary["screening_date"] as? String
+        guard
+            let movieName = dictionary["movie_name"] as? String,
+            let seatId = dictionary["seatId"] as? Int,
+            let seatRow = dictionary["seats_seatRow"] as? String,
+            let seatNumber = dictionary["seats_seatNumber"] as? String,
+            let price = dictionary["price"] as? Int,
+            let tax = dictionary["tax"] as? Double,
+            let screeningDateId = dictionary["screeningDateId"] as? String,
+            let moviePicture = dictionary["movie_picture"] as? String,
+            let venuePicture = dictionary["venue_picture"] as? String,
+            let venueName = dictionary["venue_name"] as? String,
+            let screeningDateText = dictionary["screening_date"] as? String
         else {
             return nil
         }

@@ -31,9 +31,10 @@ final class VenuesDetailsViewModel {
     private(set) var state = State()
     var onStateChange: ((State) -> Void)?
 
-    init(dates: DatesDataManager, seats: SeatsDataManager, movies: MoviesDataManager,
-         venues: VenuesDataManager, locations: LocationsDataManager)
-    {
+    init(
+        dates: DatesDataManager, seats: SeatsDataManager, movies: MoviesDataManager,
+        venues: VenuesDataManager, locations: LocationsDataManager
+    ) {
         self.dates = dates
         self.seats = seats
         self.movies = movies
@@ -72,20 +73,26 @@ final class VenuesDetailsViewModel {
         context.selectAddress = context.selectAddress ?? venues.selectedVenue?.address
         context.selectVenuesPicture = context.selectVenuesPicture ?? venues.selectedVenue?.venuesPicture
         context.screenScreenId = context.screenScreenId ?? venues.selectedVenue?.screenId
-        context.locationId = context.locationId ?? venues.selectedVenue?.locationId ?? locations.selectedLocationId
+        context.locationId =
+            context.locationId ?? venues.selectedVenue?.locationId ?? locations.selectedLocationId
         state.context = context
-        if let id = context.movieId, let name = context.movieName, let details = context.movieDetails,
-           let picture = context.selectLargePicture, let imdb = context.iMDB
-        {
-            movies.selectedMovie = Movie(movieId: id, movieIdString: String(id), name: name,
-                                         detail: details, largePicture: picture, imdbUrl: imdb)
+        if
+            let id = context.movieId, let name = context.movieName, let details = context.movieDetails,
+            let picture = context.selectLargePicture, let imdb = context.iMDB {
+            movies.selectedMovie = Movie(
+                movieId: id, movieIdString: String(id), name: name,
+                detail: details, largePicture: picture, imdbUrl: imdb
+            )
         }
-        if let id = context.selectVenueId, let name = context.venueName, let address = context.selectAddress,
-           let screen = context.screenScreenId, let location = context.locationId
-        {
-            venues.selectedVenue = Venue(venuesId: id, name: name, address: address,
-                                         venuesPicture: context.selectVenuesPicture ?? "", screenId: screen,
-                                         locationId: location)
+        if
+            let id = context.selectVenueId, let name = context.venueName,
+            let address = context.selectAddress,
+            let screen = context.screenScreenId, let location = context.locationId {
+            venues.selectedVenue = Venue(
+                venuesId: id, name: name, address: address,
+                venuesPicture: context.selectVenuesPicture ?? "", screenId: screen,
+                locationId: location
+            )
         }
         onStateChange?(state)
     }
@@ -98,7 +105,9 @@ final class VenuesDetailsViewModel {
         state.error = nil
         defer { state.isLoadingDates = false }
         do {
-            let fetched = try await dates.fetchDates(locationId: state.context.locationId!, movieId: state.context.movieId!)
+            let fetched = try await dates.fetchDates(
+                locationId: state.context.locationId!, movieId: state.context.movieId!
+            )
             return !fetched.isEmpty
         } catch {
             state.error = error

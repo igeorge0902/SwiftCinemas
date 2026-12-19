@@ -90,12 +90,14 @@ final class AuthDataManager: SharedDataManager, HasAppServices {
 
     /// Refresh in-memory/auth context from persisted session state and validate with backend.
     func refreshToken() async throws -> SessionTokenModel {
-        let token = SecureStore.get("X-Token")
-            ?? (UserDefaults.standard.value(forKey: "X-Token") as? String)
-            ?? ""
-        let sessionId = SecureStore.get("JSESSIONID")
-            ?? (UserDefaults.standard.value(forKey: "JSESSIONID") as? String)
-            ?? ""
+        let token =
+            SecureStore.get("X-Token")
+                ?? (UserDefaults.standard.value(forKey: "X-Token") as? String)
+                ?? ""
+        let sessionId =
+            SecureStore.get("JSESSIONID")
+                ?? (UserDefaults.standard.value(forKey: "JSESSIONID") as? String)
+                ?? ""
         let storedDeviceId = UserDefaults.standard.value(forKey: "deviceId") as? String ?? ""
 
         guard !token.isEmpty, !sessionId.isEmpty else {
@@ -123,11 +125,14 @@ final class AuthDataManager: SharedDataManager, HasAppServices {
         do {
             try await validateVoucher(voucher: voucher)
 
-            let post = "user=\(username)&email=\(email)&pswrd=\(passwordHash)&deviceId=\(deviceId)&voucher_=\(voucher)&ios=\(systemVersion)" as NSString
+            let post =
+                "user=\(username)&email=\(email)&pswrd=\(passwordHash)&deviceId=\(deviceId)&voucher_=\(voucher)&ios=\(systemVersion)"
+                    as NSString
             let postData = post.data(using: String.Encoding.ascii.rawValue)!
 
             let time = zeroTime(0).getCurrentMillis()
-            let post_ = "/login/register:user=\(username)&email=\(email)&pswrd=\(passwordHash)&deviceId=\(deviceId)&voucher_=\(voucher):\(time):\(post.length)"
+            let post_ =
+                "/login/register:user=\(username)&email=\(email)&pswrd=\(passwordHash)&deviceId=\(deviceId)&voucher_=\(voucher):\(time):\(post.length)"
 
             let hmacHash = try NativeCrypto.loginHMAC(
                 postPathAndBody: post_ as String,
@@ -151,7 +156,9 @@ final class AuthDataManager: SharedDataManager, HasAppServices {
             )
 
             let data = try await apiClient.requestData(endpoint, headers: headers)
-            let json = try JSONSerialization.jsonObject(with: data, options: .mutableContainers) as? [String: Any] ?? [:]
+            let json =
+                try JSONSerialization.jsonObject(with: data, options: .mutableContainers) as? [String: Any]
+                    ?? [:]
 
             guard let success = json["success"] as? NSNumber, success.intValue == 1 else {
                 let message = json["Message"] as? String ?? "Registration failed"

@@ -13,12 +13,13 @@ enum NativeCrypto {
     /// CryptoJS.SHA3 actually uses Keccak padding (legacy behavior), not NIST SHA3.
     /// We intentionally use Keccak variants for wire/db compatibility.
     static func sha3Hex(_ input: String, outputLength: Int = 512) throws -> String {
-        let variant: SHA3.Variant = switch outputLength {
-        case 224: .keccak224
-        case 256: .keccak256
-        case 384: .keccak384
-        default: .keccak512
-        }
+        let variant: SHA3.Variant =
+            switch outputLength {
+            case 224: .keccak224
+            case 256: .keccak256
+            case 384: .keccak384
+            default: .keccak512
+            }
         return try input.bytes.sha3(variant).toHexString()
     }
 
@@ -58,7 +59,8 @@ enum NativeCrypto {
         return encrypted.toBase64()
     }
 
-    static func loginHMAC(postPathAndBody: String, username: String, passwordHash: String) throws -> String {
+    static func loginHMAC(postPathAndBody: String, username: String, passwordHash: String) throws
+        -> String {
         let hmacSecret = try hmacSHA512Base64(message: username, secret: passwordHash)
         return try hmacSHA512Base64(message: postPathAndBody, secret: hmacSecret)
     }

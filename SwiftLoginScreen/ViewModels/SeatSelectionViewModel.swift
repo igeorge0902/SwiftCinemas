@@ -8,9 +8,10 @@ final class SeatSelectionViewModel {
     private let movies: MoviesDataManager
     private let venues: VenuesDataManager
 
-    init(seats: SeatsDataManager, basket: BasketDataManager, dates: DatesDataManager,
-         movies: MoviesDataManager, venues: VenuesDataManager)
-    {
+    init(
+        seats: SeatsDataManager, basket: BasketDataManager, dates: DatesDataManager,
+        movies: MoviesDataManager, venues: VenuesDataManager
+    ) {
         self.seats = seats
         self.basket = basket
         self.dates = dates
@@ -27,8 +28,8 @@ final class SeatSelectionViewModel {
     }
 
     var selectedSeatsById: [Int: String] {
-        basket.basketItemsBySeatId.reduce(into: [Int: String]()) { result, element in
-            result[element.key] = element.value.seatNumber
+        basket.basketItemsBySeatId.reduce(into: [Int: String]()) {
+            result, element in result[element.key] = element.value.seatNumber
         }
     }
 
@@ -65,11 +66,13 @@ final class SeatSelectionViewModel {
         let seatId = selectedSeat.seatId
         let seatNumber = selectedSeat.seatNumber
         if !selectedSeatsById.keys.contains(seatId), !selectedSeat.isReserved {
-            guard let id = dates.selectedScreeningDateId,
-                  let movieName = movies.selectedMovie?.name,
-                  let picture = movies.selectedMovie?.largePicture,
-                  let venueName = venues.selectedVenue?.name,
-                  let dateString = dates.selectedScreeningDateText?.split(separator: ".").first else { return nil }
+            guard
+                let id = dates.selectedScreeningDateId,
+                let movieName = movies.selectedMovie?.name,
+                let picture = movies.selectedMovie?.largePicture,
+                let venueName = venues.selectedVenue?.name,
+                let dateString = dates.selectedScreeningDateText?.split(separator: ".").first
+            else { return nil }
             let date = Date.formatDate(dateString: String(dateString))
             basket.basketItemsBySeatId[seatId] = BasketItem(
                 movieName: movieName, seatId: seatId, seatRow: selectedSeat.seatRow,

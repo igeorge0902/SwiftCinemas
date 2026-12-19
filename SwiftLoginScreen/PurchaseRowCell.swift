@@ -18,12 +18,14 @@ final class PurchaseRowCell: UITableViewCell {
         backgroundColor = .clear
         contentView.backgroundColor = .clear
         selectionStyle = .none
+        isAccessibilityElement = true
         clipsToBounds = false
         contentView.clipsToBounds = false
 
         buildHierarchy()
         configureStacks()
         buildConstraints()
+        setRefundArmed(false)
     }
 
     @available(*, unavailable)
@@ -45,11 +47,14 @@ final class PurchaseRowCell: UITableViewCell {
 
     let titleText: UILabel = {
         let label = UILabel()
-        label.font = .monospacedSystemFont(ofSize: 12, weight: .medium)
+        label.font = UIFontMetrics(forTextStyle: .subheadline).scaledFont(
+            for: .monospacedSystemFont(ofSize: 14, weight: .semibold)
+        )
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = .label
         label.textAlignment = .left
         label.isUserInteractionEnabled = false
-        label.numberOfLines = 1
+        label.numberOfLines = 0
         label.lineBreakMode = .byTruncatingTail
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -57,33 +62,31 @@ final class PurchaseRowCell: UITableViewCell {
 
     let subtitleLabel: UILabel = {
         let subtitleLabel = UILabel()
-        subtitleLabel.font = .systemFont(ofSize: 11)
+        subtitleLabel.font = .preferredFont(forTextStyle: .caption1)
+        subtitleLabel.adjustsFontForContentSizeCategory = true
+        subtitleLabel.textColor = .secondaryLabel
+        subtitleLabel.numberOfLines = 0
         subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
         return subtitleLabel
     }()
 
     let refundLabel: UILabel = {
         let refundLabel = UILabel()
-        refundLabel.font = .systemFont(ofSize: 10)
+        refundLabel.font = .preferredFont(forTextStyle: .caption1)
+        refundLabel.adjustsFontForContentSizeCategory = true
+        refundLabel.numberOfLines = 0
         return refundLabel
     }()
 
     let pillLabel: UILabel = {
         let pillLabel = UILabel()
-        pillLabel.font = .systemFont(ofSize: 11)
-        pillLabel.textAlignment = .center
-        pillLabel.textColor = .black
-        pillLabel.backgroundColor = UIColor(
-            white: 0.96,
-            alpha: 1
+        pillLabel.font = UIFontMetrics(forTextStyle: .caption2).scaledFont(
+            for: .monospacedSystemFont(ofSize: 11, weight: .semibold)
         )
-
-        pillLabel.layer.cornerRadius = 999
+        pillLabel.adjustsFontForContentSizeCategory = true
+        pillLabel.textAlignment = .center
+        pillLabel.layer.cornerRadius = 8
         pillLabel.layer.borderWidth = 1
-        pillLabel.layer.borderColor = UIColor(
-            white: 0.85,
-            alpha: 1
-        ).cgColor
 
         pillLabel.clipsToBounds = true
         pillLabel.setContentCompressionResistancePriority(
@@ -99,8 +102,37 @@ final class PurchaseRowCell: UITableViewCell {
         titleText.text = title
     }
 
+    /// Arming is distinct from ordinary table selection and never initiates a refund.
+    func setRefundArmed(_ armed: Bool) {
+        isRefundArmed = armed
+        refundLabel.textColor = armed ? .label : .secondaryLabel
+        pillLabel.textColor = armed ? .systemBackground : .secondaryLabel
+        pillLabel.backgroundColor = armed ? .label : .tertiarySystemFill
+        cardView.backgroundColor =
+            armed ? .tertiarySystemGroupedBackground : .secondarySystemGroupedBackground
+        cardView.layer.borderWidth = armed ? 2 : 1
+        updateBorders()
+        if armed {
+            accessibilityTraits.insert(.selected)
+        } else {
+            accessibilityTraits.remove(.selected)
+        }
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        movieImageView.image = nil
+        setRefundArmed(false)
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        updateBorders()
+    }
+
     // MARK: Private
 
+    private var isRefundArmed = false
     private let textStack = UIStackView()
     private let leftStack = UIStackView()
 
@@ -108,16 +140,17 @@ final class PurchaseRowCell: UITableViewCell {
         let cardView = UIView()
         cardView.layer.cornerRadius = 10
         cardView.layer.borderWidth = 1
-        cardView.layer.borderColor = UIColor(
-            red: 229 / 255,
-            green: 229 / 255,
-            blue: 232 / 255,
-            alpha: 1
-        ).cgColor
         cardView.translatesAutoresizingMaskIntoConstraints = false
-        cardView.backgroundColor = .white
+        cardView.backgroundColor = .secondarySystemGroupedBackground
         return cardView
     }()
+
+    private func updateBorders() {
+        cardView.layer.borderColor =
+            (isRefundArmed ? UIColor.label : .separator)
+                .resolvedColor(with: traitCollection).cgColor
+        pillLabel.layer.borderColor = UIColor.separator.resolvedColor(with: traitCollection).cgColor
+    }
 
     private func buildHierarchy() {
         contentView.addSubview(cardView)
@@ -140,7 +173,7 @@ final class PurchaseRowCell: UITableViewCell {
         leftStack.translatesAutoresizingMaskIntoConstraints = false
 
         textStack.axis = .vertical
-        textStack.spacing = 2
+        textStack.spacing = 4
         textStack.translatesAutoresizingMaskIntoConstraints = false
     }
 
@@ -153,9 +186,15 @@ final class PurchaseRowCell: UITableViewCell {
 
             leftStack.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 10),
             leftStack.centerYAnchor.constraint(equalTo: cardView.centerYAnchor),
+            leftStack.topAnchor.constraint(greaterThanOrEqualTo: cardView.topAnchor, constant: 12),
+            leftStack.bottomAnchor.constraint(lessThanOrEqualTo: cardView.bottomAnchor, constant: -12),
 
             pillLabel.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -10),
             pillLabel.centerYAnchor.constraint(equalTo: cardView.centerYAnchor),
+            pillLabel.topAnchor.constraint(greaterThanOrEqualTo: cardView.topAnchor, constant: 12),
+            pillLabel.bottomAnchor.constraint(lessThanOrEqualTo: cardView.bottomAnchor, constant: -12),
+            pillLabel.heightAnchor.constraint(greaterThanOrEqualToConstant: 28),
+            pillLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: 62),
 
             leftStack.trailingAnchor.constraint(lessThanOrEqualTo: pillLabel.leadingAnchor, constant: -8),
 

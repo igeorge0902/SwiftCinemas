@@ -30,7 +30,9 @@ class SignupVC: UIViewController, HasAppServices {
 
         backgroundDict = ["Signup": "signup"]
 
-        let contentView = UIView(frame: CGRect(x: 0, y: 0, width: view.frame.size.width, height: view.frame.size.height))
+        let contentView = UIView(
+            frame: CGRect(x: 0, y: 0, width: view.frame.size.width, height: view.frame.size.height)
+        )
         view.addSubview(contentView)
         view.sendSubviewToBack(contentView)
 
@@ -56,9 +58,10 @@ class SignupVC: UIViewController, HasAppServices {
         let email = txtEmail.text ?? ""
         let systemVersion = UIDevice.current.systemVersion
         let submission: SignupViewModel.Submission
-        switch viewModel.prepare(username: username, password: password, confirmPassword: confirmPassword,
-                                 voucher: voucher, email: email)
-        {
+        switch viewModel.prepare(
+            username: username, password: password, confirmPassword: confirmPassword,
+            voucher: voucher, email: email
+        ) {
         case let .success(value):
             submission = value
         case let .failure(failure):
@@ -68,7 +71,9 @@ class SignupVC: UIViewController, HasAppServices {
 
         Task { @MainActor [weak self] in
             guard let self else { return }
-            if let failure = await viewModel.submit(submission, deviceId: currentDeviceId(), systemVersion: systemVersion) {
+            if let failure = await viewModel.submit(
+                submission, deviceId: currentDeviceId(), systemVersion: systemVersion
+            ) {
                 presentAlert(withTitle: failure.title, message: failure.message)
             } else {
                 dismiss(animated: true, completion: nil)

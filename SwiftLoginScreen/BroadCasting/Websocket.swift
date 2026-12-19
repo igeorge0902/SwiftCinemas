@@ -70,9 +70,11 @@ final class WebSocketManager: NSObject {
 
     static func decodeScreenEvent(from data: Data) throws -> ScreenEvent? {
         let payload = try JSONDecoder().decode(ScreenNewsPayload.self, from: data)
-        guard (payload.category ?? "screening") == "screening",
-              !payload.screeningId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              !payload.movie.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        guard
+            (payload.category ?? "screening") == "screening",
+            !payload.screeningId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+            !payload.movie.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        else { return nil }
         let type: ScreenEventType
         switch payload.eventType ?? "created" {
         case "created": type = .added
@@ -80,8 +82,10 @@ final class WebSocketManager: NSObject {
         case "deleted": type = .deleted
         default: return nil
         }
-        return ScreenEvent(id: payload.screeningId, type: type, title: payload.movie,
-                           venue: payload.venue, dateText: payload.date)
+        return ScreenEvent(
+            id: payload.screeningId, type: type, title: payload.movie,
+            venue: payload.venue, dateText: payload.date
+        )
     }
 
     func handleScreenEventData(_ data: Data) {
@@ -199,10 +203,15 @@ final class WebSocketManager: NSObject {
 }
 
 extension WebSocketManager: URLSessionWebSocketDelegate {
-    nonisolated func urlSession(_: URLSession, webSocketTask closedTask: URLSessionWebSocketTask, didCloseWith closeCode: URLSessionWebSocketTask.CloseCode, reason _: Data?) {
+    nonisolated func urlSession(
+        _: URLSession, webSocketTask closedTask: URLSessionWebSocketTask,
+        didCloseWith closeCode: URLSessionWebSocketTask.CloseCode, reason _: Data?
+    ) {
         print("WebSocket closed: \(closeCode)")
-        guard let description = closedTask.taskDescription,
-              let generation = UInt64(description) else { return }
+        guard
+            let description = closedTask.taskDescription,
+            let generation = UInt64(description)
+        else { return }
         Task { @MainActor [weak self] in
             self?.scheduleReconnect(from: generation)
         }

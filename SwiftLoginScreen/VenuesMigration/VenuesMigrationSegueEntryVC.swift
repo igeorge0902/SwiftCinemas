@@ -11,11 +11,11 @@ final class VenuesMigrationSegueEntryVC: UIViewController, HasAppServices {
     var appServices: AppServices!
 
     // Properties set by prepare(for:sender:) from source ViewController
-    var movieId: Int = 0
-    var movieName: String = ""
-    var selectLargePicture: String = ""
-    var selectDetails: String = ""
-    var imdb: String = ""
+    var movieId = 0
+    var movieName = ""
+    var selectLargePicture = ""
+    var selectDetails = ""
+    var imdb = ""
 
     override func viewDidLoad() {
         super.viewDidLoad()

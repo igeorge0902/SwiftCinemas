@@ -37,7 +37,8 @@ final class ScreenEventsViewController: UITableViewController {
         return "\(group.type.displayTitle) (\(group.events.count))"
     }
 
-    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath)
+        -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "ScreenEventCell", for: indexPath)
         let group = summary.groupedEvents[indexPath.section]
         let event = group.events[indexPath.row]

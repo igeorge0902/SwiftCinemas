@@ -41,7 +41,8 @@ final class LoginViewModel {
         }
     }
 
-    func submit(username: String, passwordHash: String, deviceId: String, systemVersion: String) async -> Failure? {
+    func submit(username: String, passwordHash: String, deviceId: String, systemVersion: String) async
+        -> Failure? {
         state.isSubmitting = true
         state.succeeded = false
         onStateChange?(state)
@@ -50,18 +51,24 @@ final class LoginViewModel {
             onStateChange?(state)
         }
         do {
-            try await auth.signIn(username: username, passwordHash: passwordHash,
-                                  deviceId: deviceId, systemVersion: systemVersion)
+            try await auth.signIn(
+                username: username, passwordHash: passwordHash,
+                deviceId: deviceId, systemVersion: systemVersion
+            )
             state.succeeded = true
             return nil
         } catch let error as AppError {
-            let title = switch error {
-            case .decodingFailed: "Error!"
-            default: "Sign in Failed!"
-            }
+            let title =
+                switch error {
+                case .decodingFailed: "Error!"
+                default: "Sign in Failed!"
+                }
             return Failure(title: title, message: ErrorHandler.message(for: error))
         } catch {
-            return Failure(title: "Sign in Failed!", message: ErrorHandler.message(for: AppError.networkFailure(underlying: error)))
+            return Failure(
+                title: "Sign in Failed!",
+                message: ErrorHandler.message(for: AppError.networkFailure(underlying: error))
+            )
         }
     }
 }

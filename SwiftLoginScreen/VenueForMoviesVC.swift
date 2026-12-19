@@ -3,7 +3,8 @@
 
 import UIKit
 
-class VenueForMoviesVC: UIViewController, UICollectionViewDataSource, UICollectionViewDelegate, UICollectionViewDelegateFlowLayout, UISearchResultsUpdating, UISearchBarDelegate, HasAppServices {
+class VenueForMoviesVC: UIViewController, UICollectionViewDataSource, UICollectionViewDelegate,
+    UICollectionViewDelegateFlowLayout, UISearchResultsUpdating, UISearchBarDelegate, HasAppServices {
     // MARK: Lifecycle
 
     deinit {
@@ -13,25 +14,27 @@ class VenueForMoviesVC: UIViewController, UICollectionViewDataSource, UICollecti
     // MARK: Internal
 
     var appServices: AppServices!
-    private lazy var viewModel = VenueForMoviesViewModel(venues: .shared, movies: .shared, locations: .shared)
+    private lazy var viewModel = VenueForMoviesViewModel(
+        venues: .shared, movies: .shared, locations: .shared
+    )
     var venuesId: Int!
     var venues_picture: String!
     var locationId: Int!
 
     var tableData: [VenueMovieSelection] {
-        viewModel.state.rows
+        viewModel.visibleRows
     }
 
     var searchController: UISearchController!
-    var shouldShowSearchResults: Bool {
-        viewModel.state.shouldShowSearchResults
-    }
 
     var refreshControl: UIRefreshControl!
     var collectionView: UICollectionView!
 
     override func prepare(for segue: UIStoryboardSegue, sender _: Any?) {
-        if segue.identifier == "goto_venues_details2", let indexPath = collectionView.indexPathsForSelectedItems?.first {
+        if
+            segue.identifier == "goto_venues_details2",
+            let indexPath = collectionView.indexPathsForSelectedItems?.first,
+            tableData.indices.contains(indexPath.row) {
             viewModel.select(at: indexPath.row, locationId: locationId)
         }
     }
@@ -40,25 +43,30 @@ class VenueForMoviesVC: UIViewController, UICollectionViewDataSource, UICollecti
         super.viewDidLoad()
 
         injectAppServicesIfNeeded()
-        view.backgroundColor = .white
+        view.backgroundColor = .systemGroupedBackground
+        view.accessibilityIdentifier = "venueScreenings.screen"
 
-        backButton = makeTopNavigationButton(title: "‹ Back", action: #selector(VenueForMoviesVC.navigateBack))
+        backButton = makeTopNavigationButton(
+            title: "‹ Back", action: #selector(VenueForMoviesVC.navigateBack)
+        )
+        backButton.accessibilityIdentifier = "venueScreenings.back"
         view.addSubview(backButton)
 
         // Initialize and set up the search controller
         searchController = UISearchController(searchResultsController: nil)
         searchController.searchResultsUpdater = self
         searchController.searchBar.delegate = self
-        searchController.dimsBackgroundDuringPresentation = false
+        searchController.obscuresBackgroundDuringPresentation = false
         searchController.searchBar.placeholder = "Search in Title and Description..."
+        searchController.searchBar.accessibilityIdentifier = "venueScreenings.search"
         searchController.searchBar.autocapitalizationType = .none
         searchController.searchBar.searchBarStyle = .minimal
-        searchController.searchBar.backgroundColor = .white
+        searchController.searchBar.backgroundColor = .systemGroupedBackground
         definesPresentationContext = true
         searchController.searchBar.sizeToFit()
 
         let searchBarFrame = UIView(frame: .zero)
-        searchBarFrame.backgroundColor = .white
+        searchBarFrame.backgroundColor = .systemGroupedBackground
         searchBarFrame.translatesAutoresizingMaskIntoConstraints = false
         searchBarFrame.addSubview(searchController.searchBar)
         view.addSubview(searchBarFrame)
@@ -71,8 +79,16 @@ class VenueForMoviesVC: UIViewController, UICollectionViewDataSource, UICollecti
         collectionView.delegate = self
         collectionView.dataSource = self
         collectionView.register(MovieCollectionViewCell.self, forCellWithReuseIdentifier: "CELL")
-        collectionView.backgroundColor = .white
+        collectionView.backgroundColor = .clear
         collectionView.alwaysBounceVertical = true
+        collectionView.keyboardDismissMode = .onDrag
+        collectionView.accessibilityIdentifier = "venueScreenings.list"
+        emptyLabel.font = .preferredFont(forTextStyle: .body)
+        emptyLabel.adjustsFontForContentSizeCategory = true
+        emptyLabel.textColor = .secondaryLabel
+        emptyLabel.textAlignment = .center
+        emptyLabel.numberOfLines = 0
+        emptyLabel.accessibilityIdentifier = "venueScreenings.status"
 
         view.addSubview(collectionView)
         backButton.translatesAutoresizingMaskIntoConstraints = false
@@ -81,6 +97,8 @@ class VenueForMoviesVC: UIViewController, UICollectionViewDataSource, UICollecti
         NSLayoutConstraint.activate([
             backButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             backButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
+            backButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 120),
+            backButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 34),
 
             searchBarFrame.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             searchBarFrame.trailingAnchor.constraint(equalTo: view.trailingAnchor),
@@ -97,11 +115,12 @@ class VenueForMoviesVC: UIViewController, UICollectionViewDataSource, UICollecti
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
-        viewModel.onStateChange = { [weak self] _ in self?.collectionView.reloadData() }
-        collectionView.reloadData()
+        viewModel.onStateChange = { [weak self] state in self?.render(state) }
+        render(viewModel.state)
     }
 
-    override func viewWillAppear(_: Bool) {
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
         if locationId == nil {
             locationId = viewModel.selectedLocationId
         }
@@ -122,36 +141,27 @@ class VenueForMoviesVC: UIViewController, UICollectionViewDataSource, UICollecti
         }
     }
 
-    func searchBarTextDidBeginEditing(_: UISearchBar) {
-        viewModel.setSearchResultsVisible(true)
-        collectionView.reloadData()
-    }
-
-    func searchBarCancelButtonClicked(_: UISearchBar) {
-        viewModel.setSearchResultsVisible(false)
-        collectionView.reloadData()
+    func searchBarCancelButtonClicked(_ searchBar: UISearchBar) {
+        searchBar.text = ""
+        viewModel.setSearchText("")
     }
 
     func searchBarSearchButtonClicked(_: UISearchBar) {
-        if !shouldShowSearchResults {
-            viewModel.setSearchResultsVisible(true)
-            collectionView.reloadData()
-        }
-
         searchController.searchBar.resignFirstResponder()
     }
 
     func updateSearchResults(for searchController: UISearchController) {
-        _ = searchController.searchBar.text
-
-        // TODO: call API for fulltextSearch
+        viewModel.setSearchText(searchController.searchBar.text ?? "")
     }
 
     func collectionView(_: UICollectionView, numberOfItemsInSection _: Int) -> Int {
         tableData.count
     }
 
-    func collectionView(_: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt _: IndexPath) -> CGSize {
+    func collectionView(
+        _: UICollectionView, layout collectionViewLayout: UICollectionViewLayout,
+        sizeForItemAt _: IndexPath
+    ) -> CGSize {
         guard let layout = collectionViewLayout as? UICollectionViewFlowLayout else {
             return CGSize(width: view.bounds.width - 24, height: 92)
         }
@@ -159,8 +169,11 @@ class VenueForMoviesVC: UIViewController, UICollectionViewDataSource, UICollecti
         return CGSize(width: max(0, collectionView.bounds.width - horizontalInsets), height: 92)
     }
 
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "CELL", for: indexPath) as! MovieCollectionViewCell
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath)
+        -> UICollectionViewCell {
+        let cell =
+            collectionView.dequeueReusableCell(withReuseIdentifier: "CELL", for: indexPath)
+                as! MovieCollectionViewCell
 
         let display = viewModel.displayRow(from: tableData[indexPath.row])
         cell.configureRedesign(
@@ -178,8 +191,10 @@ class VenueForMoviesVC: UIViewController, UICollectionViewDataSource, UICollecti
             guard let self else { return }
             do {
                 let imgData = try await appServices.images.getData(urlString: urlString, realmCache: true)
-                guard let updatedCell = collectionView.cellForItem(at: indexPath) as? MovieCollectionViewCell,
-                      updatedCell.representedImagePath == imagePath else { return }
+                guard
+                    let updatedCell = collectionView.cellForItem(at: indexPath) as? MovieCollectionViewCell,
+                    updatedCell.representedImagePath == imagePath
+                else { return }
                 updatedCell.imageView.image = UIImage(data: imgData)
             } catch {
                 NSLog("VenueForMoviesVC image: %@", error.localizedDescription)
@@ -196,4 +211,23 @@ class VenueForMoviesVC: UIViewController, UICollectionViewDataSource, UICollecti
     // MARK: Private
 
     private var backButton: UIButton!
+    private let emptyLabel = UILabel()
+
+    private func render(_ state: VenueForMoviesViewModel.State) {
+        collectionView.reloadData()
+        guard tableData.isEmpty else {
+            collectionView.backgroundView = nil
+            return
+        }
+        if state.isLoading {
+            emptyLabel.text = "Loading screenings…"
+        } else if state.error != nil {
+            emptyLabel.text = "Unable to load screenings."
+        } else if !state.searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            emptyLabel.text = "No matching screenings."
+        } else {
+            emptyLabel.text = "No screenings available."
+        }
+        collectionView.backgroundView = emptyLabel
+    }
 }

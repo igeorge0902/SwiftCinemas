@@ -5,7 +5,8 @@ import AVKit
 import EventKit
 import UIKit
 
-class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresentationControllerDelegate, UIViewControllerTransitioningDelegate, HasAppServices {
+class VenuesDetailsVC: UIViewController, UIScrollViewDelegate,
+    UIPopoverPresentationControllerDelegate, UIViewControllerTransitioningDelegate, HasAppServices {
     // MARK: Lifecycle
 
     deinit {
@@ -23,7 +24,9 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
     var appServices: AppServices!
     private lazy var viewModel: VenuesDetailsViewModel = {
         injectAppServicesIfNeeded()
-        return VenuesDetailsViewModel(dates: .shared, seats: .shared, movies: .shared, venues: .shared, locations: .shared)
+        return VenuesDetailsViewModel(
+            dates: .shared, seats: .shared, movies: .shared, venues: .shared, locations: .shared
+        )
     }()
 
     lazy var noPicture: [String: String] = [:]
@@ -127,7 +130,9 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
         super.viewWillDisappear(animated)
 
         viewModel.leave()
-        NotificationCenter.default.post(name: NSNotification.Name(rawValue: "navigateBack"), object: nil)
+        NotificationCenter.default.post(
+            name: NSNotification.Name(rawValue: "navigateBack"), object: nil
+        )
     }
 
     override func prepare(for segue: UIStoryboardSegue, sender _: Any?) {
@@ -199,7 +204,9 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
 
                     let popOver = PopOver()
                     popOver.modalPresentationStyle = UIModalPresentationStyle.popover
-                    popOver.preferredContentSize = CGSize(width: view.frame.width * 0.90, height: view.frame.height / 2)
+                    popOver.preferredContentSize = CGSize(
+                        width: view.frame.width * 0.90, height: view.frame.height / 2
+                    )
 
                     let popoverMenuViewController = popOver.popoverPresentationController
                     popoverMenuViewController?.permittedArrowDirections = UIPopoverArrowDirection(rawValue: 0)
@@ -251,7 +258,9 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
 
             let popOver = PopOverDates()
             popOver.modalPresentationStyle = UIModalPresentationStyle.popover
-            popOver.preferredContentSize = CGSize(width: view.frame.width * 0.90, height: view.frame.height / 5)
+            popOver.preferredContentSize = CGSize(
+                width: view.frame.width * 0.90, height: view.frame.height / 5
+            )
 
             let popoverMenuViewController = popOver.popoverPresentationController
             popoverMenuViewController?.permittedArrowDirections = UIPopoverArrowDirection(rawValue: 0)
@@ -285,10 +294,14 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
                     DispatchQueue.main.async {
                         let popOver = iOSCalendarVC()
                         popOver.modalPresentationStyle = UIModalPresentationStyle.popover
-                        popOver.preferredContentSize = CGSize(width: self.view.frame.width * 0.90, height: self.view.frame.height / 4)
+                        popOver.preferredContentSize = CGSize(
+                            width: self.view.frame.width * 0.90, height: self.view.frame.height / 4
+                        )
 
                         let popoverMenuViewController = popOver.popoverPresentationController
-                        popoverMenuViewController?.permittedArrowDirections = UIPopoverArrowDirection(rawValue: 0)
+                        popoverMenuViewController?.permittedArrowDirections = UIPopoverArrowDirection(
+                            rawValue: 0
+                        )
                         popoverMenuViewController?.delegate = self
                         popoverMenuViewController?.sourceView = self.view
                         popoverMenuViewController!.sourceRect = CGRect(
@@ -309,8 +322,13 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
         }
     }
 
-    func presentationController(forPresented presented: UIViewController, presenting _: UIViewController?, source _: UIViewController) -> UIPresentationController? {
-        HalfSizePresentationController(presentedViewController: presented, presenting: presentingViewController)
+    func presentationController(
+        forPresented presented: UIViewController, presenting _: UIViewController?,
+        source _: UIViewController
+    ) -> UIPresentationController? {
+        HalfSizePresentationController(
+            presentedViewController: presented, presenting: presentingViewController
+        )
     }
 
     func adaptivePresentationStyle(for _: UIPresentationController) -> UIModalPresentationStyle {
@@ -353,10 +371,14 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
                     DispatchQueue.main.async {
                         let popOver = iOSCalendarVC()
                         popOver.modalPresentationStyle = UIModalPresentationStyle.popover
-                        popOver.preferredContentSize = CGSize(width: self.view.frame.width * 0.90, height: self.view.frame.height / 4)
+                        popOver.preferredContentSize = CGSize(
+                            width: self.view.frame.width * 0.90, height: self.view.frame.height / 4
+                        )
 
                         let popoverMenuViewController = popOver.popoverPresentationController
-                        popoverMenuViewController?.permittedArrowDirections = UIPopoverArrowDirection(rawValue: 0)
+                        popoverMenuViewController?.permittedArrowDirections = UIPopoverArrowDirection(
+                            rawValue: 0
+                        )
                         popoverMenuViewController?.delegate = self
                         popoverMenuViewController?.sourceView = self.view
                         popoverMenuViewController!.sourceRect = CGRect(
@@ -403,8 +425,7 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
     private let maxHeroDimAlpha: CGFloat = 0.80
     private let actionButtonHeight: CGFloat = 50
     private let actionButtonSpacing: CGFloat = 12
-    private let actionButtonFontName = "HelveticaNeue-Medium"
-    private let actionButtonFontSize: CGFloat = 16
+    private let actionButtonFontSize: CGFloat = 14
 
     private var resolvedScreenId: String? {
         viewModel.resolvedScreenId
@@ -417,7 +438,7 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
     // MARK: - Setup Methods
 
     private func setupScrollView() {
-        view.backgroundColor = .white
+        view.backgroundColor = .systemBackground
 
         heroContainerView.frame = CGRect(x: 0, y: 0, width: view.bounds.width, height: heroHeight())
         heroContainerView.backgroundColor = UIColor(white: 0.12, alpha: 1)
@@ -437,6 +458,7 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
             UIColor.black.withAlphaComponent(0.45).cgColor,
         ]
         heroGradientLayer.locations = [0.0, 0.55, 1.0]
+        heroGradientLayer.frame = heroContainerView.bounds
         heroContainerView.layer.addSublayer(heroGradientLayer)
 
         heroBlurOverlay.frame = heroContainerView.bounds
@@ -463,7 +485,7 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
         scrollView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(scrollView)
 
-        contentCardView.backgroundColor = .white
+        contentCardView.backgroundColor = .systemBackground
         contentCardView.layer.cornerRadius = 24
         contentCardView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
         contentCardView.layer.shadowColor = UIColor.black.cgColor
@@ -483,7 +505,9 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
         Task { @MainActor [weak self] in
             guard let self else { return }
             do {
-                let data = try await appServices.images.getData(urlString: selectLargePicture, realmCache: true)
+                let data = try await appServices.images.getData(
+                    urlString: selectLargePicture, realmCache: true
+                )
                 guard let image = UIImage(data: data) else { return }
                 moviePicture = image
                 setupMovieImageView()
@@ -498,7 +522,9 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 do {
-                    let data = try await appServices.images.getData(urlString: selectVenuesPicture, realmCache: true)
+                    let data = try await appServices.images.getData(
+                        urlString: selectVenuesPicture, realmCache: true
+                    )
                     guard let image = UIImage(data: data) else { return }
                     venuePicture = image
                     setupVenueImageView()
@@ -558,11 +584,11 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
         }
 
         let actions: [(String, String, Selector)] = [
-            ("🎫", "Book", #selector(book)),
-            ("📅", "Dates", #selector(dates)),
-            ("🗺️", "Map", #selector(map)),
-            ("🎬", "Movie Detail", #selector(movieDetail)),
-            ("📆", "Calendar", #selector(selectCalendar)),
+            ("ticket", "Book", #selector(book)),
+            ("calendar", "Dates", #selector(dates)),
+            ("map", "Map", #selector(map)),
+            ("film", "Movie Detail", #selector(movieDetail)),
+            ("calendar.badge.plus", "Calendar", #selector(selectCalendar)),
         ]
 
         for (icon, title, selector) in actions {
@@ -575,15 +601,15 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
     private func setupTextView() {
         if titleLabel.superview == nil {
             titleLabel.numberOfLines = 0
-            titleLabel.textColor = .black
-            titleLabel.font = .systemFont(ofSize: 28, weight: .bold)
+            titleLabel.textColor = .label
+            titleLabel.font = .systemFont(ofSize: 24, weight: .semibold)
             contentCardView.addSubview(titleLabel)
         }
 
         if subtitleLabel.superview == nil {
             subtitleLabel.numberOfLines = 0
-            subtitleLabel.textColor = UIColor.black.withAlphaComponent(0.65)
-            subtitleLabel.font = .systemFont(ofSize: 14, weight: .medium)
+            subtitleLabel.textColor = .secondaryLabel
+            subtitleLabel.font = .systemFont(ofSize: 14)
             contentCardView.addSubview(subtitleLabel)
         }
 
@@ -593,21 +619,23 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
 
         nameTextView?.isEditable = false
         nameTextView?.isScrollEnabled = false
-        nameTextView?.textAlignment = .justified
-        nameTextView?.backgroundColor = .white
-        nameTextView?.textColor = .black
+        nameTextView?.textAlignment = .left
+        nameTextView?.backgroundColor = .secondarySystemBackground
+        nameTextView?.textColor = .label
         nameTextView?.textContainerInset = UIEdgeInsets(top: 12, left: 10, bottom: 12, right: 10)
         nameTextView?.layer.borderWidth = 1
-        nameTextView?.layer.borderColor = UIColor.black.withAlphaComponent(0.12).cgColor
+        nameTextView?.layer.borderColor = UIColor.separator.cgColor
         nameTextView?.layer.cornerRadius = 14
 
         if let movieDetails {
-            let bodyFont = UIFont(name: "Courier New", size: 13.0) ?? .monospacedSystemFont(ofSize: 13.0, weight: .regular)
+            let bodyFont = UIFont.systemFont(ofSize: 14)
             let textAttributes: [NSAttributedString.Key: Any] = [
                 .font: bodyFont,
-                .foregroundColor: UIColor.black,
+                .foregroundColor: UIColor.label,
             ]
-            nameTextView?.attributedText = NSAttributedString(string: movieDetails, attributes: textAttributes)
+            nameTextView?.attributedText = NSAttributedString(
+                string: movieDetails, attributes: textAttributes
+            )
         }
 
         if nameTextView?.superview == nil, let nameTextView {
@@ -629,7 +657,9 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
 
         // Lazy-load player: only set up once and reuse
         let url = NSURL.fileURL(withPath: fileURL)
-        let playerItem = AVPlayerItem(asset: AVAsset(url: url), automaticallyLoadedAssetKeys: ["playable"])
+        let playerItem = AVPlayerItem(
+            asset: AVAsset(url: url), automaticallyLoadedAssetKeys: ["playable"]
+        )
         let player = AVPlayer(playerItem: playerItem)
 
         let pvc = AVPlayerViewController()
@@ -654,7 +684,9 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
 
     // MARK: - Helper Methods
 
-    private func getResizedImageDimensions(for image: UIImage, startY: CGFloat) -> (CGFloat, CGFloat, CGFloat, CGFloat) {
+    private func getResizedImageDimensions(for image: UIImage, startY: CGFloat) -> (
+        CGFloat, CGFloat, CGFloat, CGFloat
+    ) {
         var width = image.size.width
         var height = image.size.height
         let aspectRatio = width / height
@@ -676,9 +708,11 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
         button.backgroundColor = UIColor { traitCollection in
             traitCollection.userInterfaceStyle == .dark ? .white : .black
         }
-        button.setTitleColor(UIColor { traitCollection in
-            traitCollection.userInterfaceStyle == .dark ? .black : .white
-        }, for: .normal)
+        button.setTitleColor(
+            UIColor { traitCollection in
+                traitCollection.userInterfaceStyle == .dark ? .black : .white
+            }, for: .normal
+        )
         return button
     }
 
@@ -686,19 +720,20 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
         let button = UIButton(type: .system)
         button.backgroundColor = .black
         button.layer.cornerRadius = 14
+        button.layer.cornerCurve = .continuous
         button.layer.masksToBounds = true
         button.contentHorizontalAlignment = .left
         button.contentEdgeInsets = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
 
-        let font = UIFont(name: actionButtonFontName, size: actionButtonFontSize) ?? .systemFont(ofSize: actionButtonFontSize, weight: .semibold)
-        let attributedTitle = NSMutableAttributedString(
-            string: "\(icon)  \(title)",
-            attributes: [
-                .font: font,
-                .foregroundColor: UIColor.white,
-            ]
+        button.titleLabel?.font = .systemFont(ofSize: actionButtonFontSize, weight: .semibold)
+        button.setTitle("  \(title)", for: .normal)
+        button.setTitleColor(.white, for: .normal)
+        button.setTitleColor(UIColor.white.withAlphaComponent(0.45), for: .disabled)
+        button.setImage(UIImage(systemName: icon), for: .normal)
+        button.setPreferredSymbolConfiguration(
+            UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold), forImageIn: .normal
         )
-        button.setAttributedTitle(attributedTitle, for: .normal)
+        button.accessibilityLabel = title
         button.tintColor = .white
         return button
     }
@@ -718,10 +753,14 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
 
         let subtitleParts = [movieName, selectAddress]
             .compactMap { value -> String? in
-                guard let value, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+                guard let value, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                    return nil
+                }
                 return value
             }
-        subtitleLabel.text = subtitleParts.isEmpty ? "Scroll up to bring actions into focus." : subtitleParts.joined(separator: "\n")
+        subtitleLabel.text =
+            subtitleParts.isEmpty
+                ? "Scroll up to bring actions into focus." : subtitleParts.joined(separator: "\n")
     }
 
     private func heroHeight() -> CGFloat {
@@ -743,8 +782,14 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
         let topInset = view.safeAreaInsets.top
         let currentHeroHeight = heroHeight() + topInset
 
-        heroContainerView.frame = CGRect(x: 0, y: 0, width: view.bounds.width, height: currentHeroHeight)
+        heroContainerView.frame = CGRect(
+            x: 0, y: 0, width: view.bounds.width, height: currentHeroHeight
+        )
+        // A standalone layer otherwise animates its bounds and position during layout.
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
         heroGradientLayer.frame = heroContainerView.bounds
+        CATransaction.commit()
         heroBlurOverlay.frame = heroContainerView.bounds
         heroDimOverlay.frame = heroContainerView.bounds
         imageView.frame = heroContainerView.bounds
@@ -777,24 +822,37 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
         titleLabel.frame.size.width = innerWidth
         currentY = titleLabel.frame.maxY + 10
 
-        let subtitleSize = subtitleLabel.sizeThatFits(CGSize(width: innerWidth, height: .greatestFiniteMagnitude))
-        subtitleLabel.frame = CGRect(x: sideInset, y: currentY, width: innerWidth, height: subtitleSize.height)
+        let subtitleSize = subtitleLabel.sizeThatFits(
+            CGSize(width: innerWidth, height: .greatestFiniteMagnitude)
+        )
+        subtitleLabel.frame = CGRect(
+            x: sideInset, y: currentY, width: innerWidth, height: subtitleSize.height
+        )
         currentY = subtitleLabel.frame.maxY + 18
 
-        let textHeight = max(130, nameTextView?.sizeThatFits(CGSize(width: innerWidth, height: .greatestFiniteMagnitude)).height ?? 130)
+        let textHeight = max(
+            130,
+            nameTextView?.sizeThatFits(CGSize(width: innerWidth, height: .greatestFiniteMagnitude)).height
+                ?? 130
+        )
         nameTextView?.frame = CGRect(x: sideInset, y: currentY, width: innerWidth, height: textHeight)
         currentY += textHeight + 20
 
         let buttonCount = CGFloat(actionStackView.arrangedSubviews.count)
-        let stackHeight = buttonCount > 0
-            ? (buttonCount * actionButtonHeight) + ((buttonCount - 1) * actionButtonSpacing)
-            : 0
-        actionStackView.frame = CGRect(x: sideInset, y: currentY, width: innerWidth, height: stackHeight)
+        let stackHeight =
+            buttonCount > 0
+                ? (buttonCount * actionButtonHeight) + ((buttonCount - 1) * actionButtonSpacing)
+                : 0
+        actionStackView.frame = CGRect(
+            x: sideInset, y: currentY, width: innerWidth, height: stackHeight
+        )
         currentY += stackHeight + 20
 
         if venuePicture.size != .zero {
             let venueHeight = min(220, max(150, innerWidth * 0.56))
-            venueImageView.frame = CGRect(x: sideInset, y: currentY, width: innerWidth, height: venueHeight)
+            venueImageView.frame = CGRect(
+                x: sideInset, y: currentY, width: innerWidth, height: venueHeight
+            )
             venueImageView.layer.cornerRadius = 16
             currentY += venueHeight + 20
         } else {
@@ -802,7 +860,9 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
         }
 
         let playerHeight: CGFloat = 220
-        playerContainerView.frame = CGRect(x: sideInset, y: currentY, width: innerWidth, height: playerHeight)
+        playerContainerView.frame = CGRect(
+            x: sideInset, y: currentY, width: innerWidth, height: playerHeight
+        )
         if let playerView = playerViewController?.view {
             playerView.frame = playerContainerView.bounds
         }
@@ -810,7 +870,9 @@ class VenuesDetailsVC: UIViewController, UIScrollViewDelegate, UIPopoverPresenta
 
         contentCardView.frame.size.height = currentY
         scrollView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 24, right: 0)
-        scrollView.contentSize = CGSize(width: view.bounds.width, height: contentCardView.frame.maxY + 24)
+        scrollView.contentSize = CGSize(
+            width: view.bounds.width, height: contentCardView.frame.maxY + 24
+        )
     }
 
     @MainActor

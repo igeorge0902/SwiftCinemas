@@ -45,7 +45,9 @@ final class NewsEventsDataManager: SharedDataManager, HasAppServices {
             let lines = try await gateway.newsEventsDetailLines(eventIds: ids)
             return try await consumeDetails(lines, onDetail: onDetail)
         } catch {
-            if Task.isCancelled { throw error }
+            if Task.isCancelled {
+                throw error
+            }
             throw handleError(error)
         }
     }
@@ -82,7 +84,9 @@ final class NewsEventsDataManager: SharedDataManager, HasAppServices {
         defer { lines.cancel() }
         let decoder = JSONDecoder()
         for try await line in lines {
-            if line.allSatisfy(\.isWhitespace) { continue }
+            if line.allSatisfy(\.isWhitespace) {
+                continue
+            }
             let frame: NewsEventDetailFrame
             do {
                 frame = try decoder.decode(NewsEventDetailFrame.self, from: Data(line.utf8))

@@ -32,23 +32,26 @@ class WV2: UIViewController, WKNavigationDelegate {
     }
 
     /** Start the network activity indicator when the web view is loading */
-    func webView(webView _: WKWebView,
-                 didStartProvisionalNavigation _: WKNavigation)
-    {
+    func webView(
+        webView _: WKWebView,
+        didStartProvisionalNavigation _: WKNavigation
+    ) {
         UIApplication.sharedApplication().networkActivityIndicatorVisible = true
     }
 
     /** Stop the network activity indicator when the loading finishes */
-    func webView(webView _: WKWebView,
-                 didFinishNavigation _: WKNavigation)
-    {
+    func webView(
+        webView _: WKWebView,
+        didFinishNavigation _: WKNavigation
+    ) {
         UIApplication.sharedApplication().networkActivityIndicatorVisible = false
     }
 
-    func webView(webView _: WKWebView,
-                 decidePolicyForNavigationResponse navigationResponse: WKNavigationResponse,
-                 decisionHandler: (WKNavigationResponsePolicy) -> Void)
-    {
+    func webView(
+        webView _: WKWebView,
+        decidePolicyForNavigationResponse navigationResponse: WKNavigationResponse,
+        decisionHandler: (WKNavigationResponsePolicy) -> Void
+    ) {
         print(navigationResponse.response.MIMEType)
 
         decisionHandler(.Allow)

@@ -53,12 +53,15 @@ final class MapViewModel {
         do {
             if locations.isVenuesFromMapFlow {
                 let all = try await locations.fetchLocations()
-                locations.locationsToDisplay = locations.isMapFromVenueDetails
-                    ? all.filter { $0.locationId == locations.selectedLocationId } : all
+                locations.locationsToDisplay =
+                    locations.isMapFromVenueDetails
+                        ? all.filter { $0.locationId == locations.selectedLocationId } : all
                 locations.locationsForMapPicker = locations.locationsToDisplay
             }
             if locations.isMapFromVenueDetails, let id = state.selectVenueId ?? locations.selectedVenueId {
-                locations.locationsToDisplay = try await [locations.fetchLocationForVenue(venuesId: String(id))]
+                locations.locationsToDisplay = try await [
+                    locations.fetchLocationForVenue(venuesId: String(id)),
+                ]
             }
             state.isLoading = false
             onStateChange?(state)

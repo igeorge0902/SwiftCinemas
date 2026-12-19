@@ -72,7 +72,9 @@ final class MbooksService {
     }
 
     func adminMoviesOnVenues() async throws -> Data {
-        try await getExpectingJSONBodyHeader(url: "/admin/moviesonvenues", query: nil, realmCache: false)
+        try await getExpectingJSONBodyHeader(
+            url: "/admin/moviesonvenues", query: nil, realmCache: false
+        )
     }
 
     func venue(movieId: String) async throws -> Data {
@@ -131,30 +133,45 @@ final class MbooksService {
 
     private func get(url: String, query: [String: String]?, realmCache: Bool) async throws -> Data {
         let items = query?.map { URLQueryItem(name: $0.key, value: $0.value) }
-        let cacheKey = realmCache ? Self.mbooksURLString(url: URLManager.mbooks(url), query: query) : nil
-        let endpoint = Endpoint(path: URLManager.mbooks(url), method: "GET", query: items, body: nil, cacheKey: cacheKey, absoluteURL: nil)
+        let cacheKey =
+            realmCache ? Self.mbooksURLString(url: URLManager.mbooks(url), query: query) : nil
+        let endpoint = Endpoint(
+            path: URLManager.mbooks(url), method: "GET", query: items, body: nil, cacheKey: cacheKey,
+            absoluteURL: nil
+        )
         return try await apiClient.requestData(endpoint, headers: session)
     }
 
     private func postJSON(url: String, body: [String: Any]) async throws -> Data {
         let data = try JSONSerialization.data(withJSONObject: body, options: [])
         let hp = MergedHeaderProvider(base: session, extra: ["Content-Type": "application/json"])
-        let endpoint = Endpoint(path: URLManager.mbooks(url), method: "POST", query: nil, body: data, cacheKey: nil, absoluteURL: nil)
+        let endpoint = Endpoint(
+            path: URLManager.mbooks(url), method: "POST", query: nil, body: data, cacheKey: nil,
+            absoluteURL: nil
+        )
         return try await apiClient.requestData(endpoint, headers: hp)
     }
 
     private func deleteJSON(url: String, body: [String: Any]) async throws -> Data {
         let data = try JSONSerialization.data(withJSONObject: body, options: [])
         let hp = MergedHeaderProvider(base: session, extra: ["Content-Type": "application/json"])
-        let endpoint = Endpoint(path: URLManager.mbooks(url), method: "DELETE", query: nil, body: data, cacheKey: nil, absoluteURL: nil)
+        let endpoint = Endpoint(
+            path: URLManager.mbooks(url), method: "DELETE", query: nil, body: data, cacheKey: nil,
+            absoluteURL: nil
+        )
         return try await apiClient.requestData(endpoint, headers: hp)
     }
 
-    private func getExpectingJSONBodyHeader(url: String, query: [String: String]?, realmCache: Bool) async throws -> Data {
+    private func getExpectingJSONBodyHeader(url: String, query: [String: String]?, realmCache: Bool)
+        async throws -> Data {
         let items = query?.map { URLQueryItem(name: $0.key, value: $0.value) }
-        let cacheKey = realmCache ? Self.mbooksURLString(url: URLManager.mbooks(url), query: query) : nil
+        let cacheKey =
+            realmCache ? Self.mbooksURLString(url: URLManager.mbooks(url), query: query) : nil
         let hp = MergedHeaderProvider(base: session, extra: ["Content-Type": "application/json"])
-        let endpoint = Endpoint(path: URLManager.mbooks(url), method: "GET", query: items, body: nil, cacheKey: cacheKey, absoluteURL: nil)
+        let endpoint = Endpoint(
+            path: URLManager.mbooks(url), method: "GET", query: items, body: nil, cacheKey: cacheKey,
+            absoluteURL: nil
+        )
         return try await apiClient.requestData(endpoint, headers: hp)
     }
 }
@@ -181,11 +198,13 @@ final class LoginGatewayService {
         deviceId: String,
         systemVersion: String
     ) async throws {
-        let post = "user=\(username)&pswrd=\(passwordHash)&deviceId=\(deviceId)&ios=\(systemVersion)" as NSString
+        let post =
+            "user=\(username)&pswrd=\(passwordHash)&deviceId=\(deviceId)&ios=\(systemVersion)" as NSString
         let postData = post.data(using: String.Encoding.ascii.rawValue)!
 
         let time = zeroTime(0).getCurrentMillis()
-        let post_ = "/login/HelloWorld:user=\(username)&pswrd=\(passwordHash)&deviceId=\(deviceId):\(time):\(post.length)"
+        let post_ =
+            "/login/HelloWorld:user=\(username)&pswrd=\(passwordHash)&deviceId=\(deviceId):\(time):\(post.length)"
 
         let hmacHash = try NativeCrypto.loginHMAC(
             postPathAndBody: post_ as String,
@@ -220,7 +239,8 @@ final class LoginGatewayService {
         }
 
         do {
-            let jsonData = try JSONSerialization.jsonObject(with: data, options: .mutableContainers) as! NSDictionary
+            let jsonData =
+                try JSONSerialization.jsonObject(with: data, options: .mutableContainers) as! NSDictionary
             let success = jsonData.value(forKey: "success") as! NSInteger
             let sessionID = jsonData.value(forKey: "JSESSIONID") as! NSString
             let xtoken = jsonData.value(forKey: "X-Token") as! NSString
@@ -251,17 +271,26 @@ final class LoginGatewayService {
     }
 
     func logOut() async throws -> Data {
-        let endpoint = Endpoint(path: logoutPath("logout"), method: "GET", query: nil, body: nil, cacheKey: nil, absoluteURL: nil)
+        let endpoint = Endpoint(
+            path: logoutPath("logout"), method: "GET", query: nil, body: nil, cacheKey: nil,
+            absoluteURL: nil
+        )
         return try await apiClient.requestData(endpoint, headers: session)
     }
 
     func getUser() async throws -> Data {
-        let endpoint = Endpoint(path: loginPath("admin"), method: "GET", query: nil, body: nil, cacheKey: nil, absoluteURL: nil)
+        let endpoint = Endpoint(
+            path: loginPath("admin"), method: "GET", query: nil, body: nil, cacheKey: nil,
+            absoluteURL: nil
+        )
         return try await apiClient.requestData(endpoint, headers: session)
     }
 
     func getNewsScreen() async throws -> ScreenNews {
-        let endpoint = Endpoint(path: loginPath("admin/newsSettings/screen"), method: "GET", query: nil, body: nil, cacheKey: nil, absoluteURL: nil)
+        let endpoint = Endpoint(
+            path: loginPath("admin/newsSettings/screen"), method: "GET", query: nil, body: nil,
+            cacheKey: nil, absoluteURL: nil
+        )
         let data = try await apiClient.requestData(endpoint, headers: session)
         return try decodeNewsScreen(from: data)
     }
@@ -269,7 +298,10 @@ final class LoginGatewayService {
     func putNewsScreen(enabled: Bool) async throws -> ScreenNews {
         let body = try JSONEncoder().encode(ScreenNews(enabled: enabled))
         let headers = MergedHeaderProvider(base: session, extra: ["Content-Type": "application/json"])
-        let endpoint = Endpoint(path: loginPath("admin/newsSettings/screen"), method: "PUT", query: nil, body: body, cacheKey: nil, absoluteURL: nil)
+        let endpoint = Endpoint(
+            path: loginPath("admin/newsSettings/screen"), method: "PUT", query: nil, body: body,
+            cacheKey: nil, absoluteURL: nil
+        )
         let data = try await apiClient.requestData(endpoint, headers: headers)
         return try decodeNewsScreen(from: data)
     }
@@ -279,7 +311,10 @@ final class LoginGatewayService {
     /// `GET /login/admin/news-events/summary`; sends `includeRead=true` only when requested.
     func getNewsEventsSummary(includeRead: Bool) async throws -> NewsEventsSummaryResponse {
         let query = includeRead ? [URLQueryItem(name: "includeRead", value: "true")] : nil
-        let endpoint = Endpoint(path: loginPath("admin/news-events/summary"), method: "GET", query: query, body: nil, cacheKey: nil, absoluteURL: nil)
+        let endpoint = Endpoint(
+            path: loginPath("admin/news-events/summary"), method: "GET", query: query, body: nil,
+            cacheKey: nil, absoluteURL: nil
+        )
         let data = try await apiClient.requestData(endpoint, headers: session)
         return try decodeNewsEvents(NewsEventsSummaryResponse.self, from: data)
     }
@@ -288,7 +323,10 @@ final class LoginGatewayService {
     func newsEventsDetailLines(eventIds: [Int]) async throws -> HTTPLineStream {
         let body = try JSONEncoder().encode(NewsEventIDsRequest(eventIds: eventIds))
         let headers = MergedHeaderProvider(base: session, extra: ["Content-Type": "application/json"])
-        let endpoint = Endpoint(path: loginPath("admin/news-events/details"), method: "POST", query: nil, body: body, cacheKey: nil, absoluteURL: nil)
+        let endpoint = Endpoint(
+            path: loginPath("admin/news-events/details"), method: "POST", query: nil, body: body,
+            cacheKey: nil, absoluteURL: nil
+        )
         return try await apiClient.requestLines(endpoint, headers: headers)
     }
 
@@ -296,7 +334,10 @@ final class LoginGatewayService {
     func markNewsEventsRead(eventIds: [Int]) async throws -> MarkReadResponse {
         let body = try JSONEncoder().encode(NewsEventIDsRequest(eventIds: eventIds))
         let headers = MergedHeaderProvider(base: session, extra: ["Content-Type": "application/json"])
-        let endpoint = Endpoint(path: loginPath("admin/news-events/mark-read"), method: "POST", query: nil, body: body, cacheKey: nil, absoluteURL: nil)
+        let endpoint = Endpoint(
+            path: loginPath("admin/news-events/mark-read"), method: "POST", query: nil, body: body,
+            cacheKey: nil, absoluteURL: nil
+        )
         let data = try await apiClient.requestData(endpoint, headers: headers)
         return try decodeNewsEvents(MarkReadResponse.self, from: data)
     }
@@ -315,16 +356,25 @@ final class LoginGatewayService {
     }
 
     func getCheckOut() async throws -> Data {
-        let endpoint = Endpoint(path: loginPath("CheckOut"), method: "GET", query: nil, body: nil, cacheKey: nil, absoluteURL: nil)
+        let endpoint = Endpoint(
+            path: loginPath("CheckOut"), method: "GET", query: nil, body: nil, cacheKey: nil,
+            absoluteURL: nil
+        )
         return try await apiClient.requestData(endpoint, headers: session)
     }
 
     func postCheckOut(body: Data) async throws -> Data {
-        let hp = MergedHeaderProvider(base: session, extra: [
-            "Content-Type": "application/x-www-form-urlencoded",
-            "Content-Length": "\(body.count)",
-        ])
-        let endpoint = Endpoint(path: loginPath("CheckOut"), method: "POST", query: nil, body: body, cacheKey: nil, absoluteURL: nil)
+        let hp = MergedHeaderProvider(
+            base: session,
+            extra: [
+                "Content-Type": "application/x-www-form-urlencoded",
+                "Content-Length": "\(body.count)",
+            ]
+        )
+        let endpoint = Endpoint(
+            path: loginPath("CheckOut"), method: "POST", query: nil, body: body, cacheKey: nil,
+            absoluteURL: nil
+        )
         return try await apiClient.requestData(endpoint, headers: hp)
     }
 
@@ -353,11 +403,17 @@ final class LoginGatewayService {
     }
 
     func postManagePurchases(body: Data) async throws -> Data {
-        let hp = MergedHeaderProvider(base: session, extra: [
-            "Content-Type": "application/x-www-form-urlencoded",
-            "Content-Length": "\(body.count)",
-        ])
-        let endpoint = Endpoint(path: loginPath("ManagePurchases"), method: "POST", query: nil, body: body, cacheKey: nil, absoluteURL: nil)
+        let hp = MergedHeaderProvider(
+            base: session,
+            extra: [
+                "Content-Type": "application/x-www-form-urlencoded",
+                "Content-Length": "\(body.count)",
+            ]
+        )
+        let endpoint = Endpoint(
+            path: loginPath("ManagePurchases"), method: "POST", query: nil, body: body, cacheKey: nil,
+            absoluteURL: nil
+        )
         return try await apiClient.requestData(endpoint, headers: hp)
     }
 
@@ -376,7 +432,10 @@ final class LoginGatewayService {
             ]
         )
 
-        let endpoint = Endpoint(path: loginPath("activation"), method: "POST", query: nil, body: body, cacheKey: nil, absoluteURL: nil)
+        let endpoint = Endpoint(
+            path: loginPath("activation"), method: "POST", query: nil, body: body, cacheKey: nil,
+            absoluteURL: nil
+        )
         return try await apiClient.requestData(endpoint, headers: hp)
     }
 
@@ -426,7 +485,10 @@ final class ImageResourceService {
 
     func getData(urlString: String, realmCache: Bool) async throws -> Data {
         let cacheKey = realmCache ? URLManager.image(urlString) : nil
-        let endpoint = Endpoint(path: URLManager.image(urlString), method: "GET", body: nil, cacheKey: cacheKey, absoluteURL: nil)
+        let endpoint = Endpoint(
+            path: URLManager.image(urlString), method: "GET", body: nil, cacheKey: cacheKey,
+            absoluteURL: nil
+        )
         return try await apiClient.requestData(endpoint, headers: MinimalGETHeaderProvider())
     }
 
@@ -452,7 +514,9 @@ final class RapidMovieDatabaseService {
         c.queryItems = [URLQueryItem(name: "i", value: imdbId)]
         guard let url = c.url else { throw AppError.decodingFailed }
         let key = realmCache ? url.absoluteString : nil
-        let endpoint = Endpoint(path: "", method: "GET", query: nil, body: nil, cacheKey: key, absoluteURL: url)
+        let endpoint = Endpoint(
+            path: "", method: "GET", query: nil, body: nil, cacheKey: key, absoluteURL: url
+        )
         return try await apiClient.requestData(endpoint, headers: RapidMovieDatabaseHeaderProvider())
     }
 

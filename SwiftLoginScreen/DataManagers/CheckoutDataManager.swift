@@ -166,7 +166,8 @@ final class CheckoutDataManager: SharedDataManager, HasAppServices {
         orderId: String,
         seatsToBeReserved: String
     ) async throws -> JSON {
-        let postBody = "payment_method_nonce=\(paymentMethodNonce)&orderId=\(orderId)&seatsToBeReserved=\(seatsToBeReserved)"
+        let postBody =
+            "payment_method_nonce=\(paymentMethodNonce)&orderId=\(orderId)&seatsToBeReserved=\(seatsToBeReserved)"
         guard let bodyData = postBody.data(using: .utf8) else {
             throw AppError.networkFailure(underlying: NSError(domain: "Checkout", code: -1))
         }
@@ -178,7 +179,8 @@ final class CheckoutDataManager: SharedDataManager, HasAppServices {
         let lowercased = (rawMessage ?? "").lowercased()
 
         if lowercased.contains("nonce") || lowercased.contains("payment method") {
-            return "Your payment method could not be verified. Please re-enter card details or try another method."
+            return
+                "Your payment method could not be verified. Please re-enter card details or try another method."
         }
         if lowercased.contains("declined") {
             return "Your bank declined the payment. Please use a different card or contact your bank."
@@ -186,7 +188,9 @@ final class CheckoutDataManager: SharedDataManager, HasAppServices {
         if lowercased.contains("insufficient") {
             return "Insufficient funds. Please use another payment method."
         }
-        if lowercased.contains("gateway") || lowercased.contains("network") || lowercased.contains("timeout") {
+        if
+            lowercased.contains("gateway") || lowercased.contains("network")
+            || lowercased.contains("timeout") {
             return "Payment service is temporarily unavailable. Please try again in a moment."
         }
         if let rawMessage, !rawMessage.isEmpty {
@@ -225,7 +229,8 @@ struct CheckoutResultModel {
         reservedSeats = json["seatsforscreen"].arrayValue.compactMap { SeatModel(json: $0) }
         tickets = json["tickets"].arrayValue.compactMap { TicketDetailModel(json: $0) }
         failedTickets = json["failedTickets"].arrayValue.compactMap { TicketDetailModel(json: $0) }
-        errorMessage = json["Error"].string ?? json["Error with Transaction"].string ?? json["message"].string
+        errorMessage =
+            json["Error"].string ?? json["Error with Transaction"].string ?? json["message"].string
         isSuccess = responseText == "hello" || status == "success"
     }
 
@@ -246,13 +251,14 @@ struct PurchaseSummaryModel {
     // MARK: Lifecycle
 
     init?(json: JSON) {
-        guard let orderId = json["orderId"].string,
-              let purchaseId = json["purchaseId"].string,
-              let movieName = json["movie_name"].string,
-              let venueName = json["venue_name"].string,
-              let moviePicture = json["movie_picture"].string,
-              let screeningDate = json["screeningDate"].string,
-              let purchaseDate = json["purchaseDate"].string
+        guard
+            let orderId = json["orderId"].string,
+            let purchaseId = json["purchaseId"].string,
+            let movieName = json["movie_name"].string,
+            let venueName = json["venue_name"].string,
+            let moviePicture = json["movie_picture"].string,
+            let screeningDate = json["screeningDate"].string,
+            let purchaseDate = json["purchaseDate"].string
         else {
             return nil
         }
@@ -281,16 +287,17 @@ struct TicketDetailModel {
     // MARK: Lifecycle
 
     init?(json: JSON) {
-        guard let movieName = json["movie_name"].string,
-              let moviePicture = json["movie_picture"].string,
-              let venueName = json["venue_name"].string,
-              let seatRow = json["seats_seatRow"].string,
-              let seatNumber = json["seats_seatNumber"].string,
-              let price = json["price"].int,
-              let tax = json["tax"].double,
-              let screenId = json["screen_screenId"].string,
-              let screeningDate = json["screening_date"].string,
-              let ticketId = json["ticketId"].int
+        guard
+            let movieName = json["movie_name"].string,
+            let moviePicture = json["movie_picture"].string,
+            let venueName = json["venue_name"].string,
+            let seatRow = json["seats_seatRow"].string,
+            let seatNumber = json["seats_seatNumber"].string,
+            let price = json["price"].int,
+            let tax = json["tax"].double,
+            let screenId = json["screen_screenId"].string,
+            let screeningDate = json["screening_date"].string,
+            let ticketId = json["ticketId"].int
         else {
             return nil
         }

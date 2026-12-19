@@ -72,11 +72,12 @@ struct VenuesInput {
         selectDetails: String,
         imdb: String
     ) -> VenuesInput {
-        let mode: VenuesMode = if LocationsDataManager.shared.isVenuesFromMapFlow {
-            .map
-        } else {
-            .standard
-        }
+        let mode: VenuesMode =
+            if LocationsDataManager.shared.isVenuesFromMapFlow {
+                .map
+            } else {
+                .standard
+            }
 
         return VenuesInput(
             movieId: movieId,
@@ -165,12 +166,15 @@ final class VenuesMigrationViewModel: ObservableObject {
             if let list = json["venues"].object as? NSArray {
                 venues = list.compactMap { block in
                     guard let dict = block as? NSDictionary else { return nil }
-                    let venuesId = dict["venuesId"] as? Int
-                        ?? (dict["venuesId"] as? String).flatMap(Int.init)
-                    let locationId = dict["locationId"] as? Int
-                        ?? (dict["locationId"] as? String).flatMap(Int.init)
-                    let screenId = dict["screen_screenId"] as? String
-                        ?? (dict["screen_screenId"] as? Int).map(String.init)
+                    let venuesId =
+                        dict["venuesId"] as? Int
+                            ?? (dict["venuesId"] as? String).flatMap(Int.init)
+                    let locationId =
+                        dict["locationId"] as? Int
+                            ?? (dict["locationId"] as? String).flatMap(Int.init)
+                    let screenId =
+                        dict["screen_screenId"] as? String
+                            ?? (dict["screen_screenId"] as? Int).map(String.init)
                     return VenuesUnifiedItem(
                         id: "venue-\(venuesId ?? -1)-\(locationId ?? -1)",
                         venuesId: venuesId,
@@ -234,9 +238,13 @@ final class VenuesMigrationViewModel: ObservableObject {
 
         guard emitNotification else { return }
         if input.mode == .admin {
-            LocationsDataManager.shared.applySelection(location, notificationName: "newScreenVenueSelected")
+            LocationsDataManager.shared.applySelection(
+                location, notificationName: "newScreenVenueSelected"
+            )
         } else if input.mode == .map {
-            LocationsDataManager.shared.applySelection(location, notificationName: "screeningVenueSelected")
+            LocationsDataManager.shared.applySelection(
+                location, notificationName: "screeningVenueSelected"
+            )
         }
     }
 
@@ -264,6 +272,8 @@ struct VenuesMigrationView: View {
                 mapModeView
             }
         }
+        .background(Color(UIColor.systemGroupedBackground))
+        .accessibilityIdentifier("venues.migration.screen")
         .task {
             await viewModel.loadInitialData()
         }
@@ -282,18 +292,19 @@ struct VenuesMigrationView: View {
             .background(Color.black)
             .foregroundColor(.white)
             .cornerRadius(14)
+            .accessibilityIdentifier("venues.migration.back")
 
             Spacer()
             Text(viewModel.input.movieName)
                 .lineLimit(1)
                 .font(.headline)
-                .foregroundColor(.black)
+                .foregroundColor(.primary)
             Spacer()
         }
         .padding(.horizontal, 16)
         .padding(.top, 12)
         .padding(.bottom, 8)
-        .background(Color.white)
+        .background(Color(UIColor.systemBackground))
     }
 
     // MARK: - Standard Mode
@@ -315,10 +326,11 @@ struct VenuesMigrationView: View {
                 .buttonStyle(.plain)
                 .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
                 .listRowSeparator(.hidden)
-                .listRowBackground(Color.white)
+                .listRowBackground(Color(UIColor.systemBackground))
             }
             .listStyle(.plain)
-            .background(Color.white)
+            .background(Color(UIColor.systemBackground))
+            .accessibilityIdentifier("venues.migration.list")
 
             Divider()
 
@@ -326,19 +338,19 @@ struct VenuesMigrationView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Selected Venue Details")
                     .font(.caption)
-                    .foregroundColor(.black.opacity(0.65))
+                    .foregroundColor(.secondary)
                 if let venue = viewModel.selectedVenue {
                     Text(venue.name)
                         .font(.headline)
-                        .foregroundColor(.black)
+                        .foregroundColor(.primary)
                         .lineLimit(1)
                     Text(venue.address)
                         .font(.caption)
-                        .foregroundColor(.black.opacity(0.7))
+                        .foregroundColor(.secondary)
                 } else {
                     Text("📍 Select a venue to see details")
                         .font(.caption)
-                        .foregroundColor(.black.opacity(0.65))
+                        .foregroundColor(.secondary)
                 }
 
                 Button {
@@ -347,20 +359,21 @@ struct VenuesMigrationView: View {
                     }
                 } label: {
                     Text("Continue to Venue Details")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.system(size: 14, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
                 }
                 .buttonStyle(.plain)
                 .background(viewModel.selectedVenue == nil ? Color.gray.opacity(0.6) : Color.black)
                 .foregroundColor(.white)
-                .cornerRadius(10)
+                .cornerRadius(14)
                 .disabled(viewModel.selectedVenue == nil)
                 .padding(.top, 6)
+                .accessibilityIdentifier("venues.migration.continue")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background(Color(UIColor(white: 0.96, alpha: 1)))
+            .padding(16)
+            .background(Color(UIColor.secondarySystemBackground))
         }
     }
 
@@ -427,8 +440,8 @@ private struct VenueListRow: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.system(size: 13, design: .monospaced))
-                    .foregroundColor(isSelected ? .red : .primary)
+                    .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
+                    .foregroundColor(.primary)
                 if !subtitle.isEmpty {
                     Text(subtitle)
                         .font(.caption)
@@ -438,7 +451,7 @@ private struct VenueListRow: View {
             Spacer()
             if isSelected {
                 Image(systemName: "checkmark")
-                    .foregroundColor(.red)
+                    .foregroundColor(.secondary)
                     .font(.caption)
             }
         }
@@ -473,26 +486,29 @@ private struct VenuePictureRow: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(venue.name)
-                    .font(.system(size: 13, design: .monospaced))
-                    .foregroundColor(.black)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(.primary)
                 if !venue.address.isEmpty {
                     Text(venue.address)
                         .font(.caption)
-                        .foregroundColor(.black.opacity(0.68))
+                        .foregroundColor(.secondary)
                         .lineLimit(2)
                 }
             }
             Spacer()
             Image(systemName: "chevron.right")
                 .font(.caption)
-                .foregroundColor(Color(red: 0.72, green: 0.75, blue: 0.82))
+                .foregroundColor(.secondary)
         }
         .padding(.vertical, 10)
         .padding(.horizontal, 10)
-        .background(isSelected ? Color.black.opacity(0.06) : Color.white)
+        .background(Color(isSelected ? UIColor.tertiarySystemFill : UIColor.systemBackground))
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .stroke(isSelected ? Color.black.opacity(0.28) : Color.black.opacity(0.1), lineWidth: 1)
+                .stroke(
+                    Color(isSelected ? UIColor.label.withAlphaComponent(0.28) : UIColor.separator),
+                    lineWidth: 1
+                )
         )
         .cornerRadius(12)
         .contentShape(Rectangle())
@@ -613,7 +629,10 @@ final class VenuesMigrationHostVC: UIViewController, HasAppServices {
 
     private func presentVenuesDetails(for venue: VenuesUnifiedItem) {
         let storyboard = UIStoryboard(name: "Storyboard", bundle: nil)
-        guard let detailsVC = storyboard.instantiateViewController(withIdentifier: "VenuesDetailsVC") as? VenuesDetailsVC else {
+        guard
+            let detailsVC = storyboard.instantiateViewController(withIdentifier: "VenuesDetailsVC")
+            as? VenuesDetailsVC
+        else {
             return
         }
         detailsVC.appServices = appServices
@@ -639,7 +658,8 @@ final class VenuesMigrationHostVC: UIViewController, HasAppServices {
 }
 
 enum VenuesMigrationFactory {
-    static func make(input: VenuesInput, mode: VenuesMode, appServices: AppServices) -> UIViewController {
+    static func make(input: VenuesInput, mode: VenuesMode, appServices: AppServices)
+        -> UIViewController {
         var configuredInput = input
         configuredInput.mode = mode
         return VenuesMigrationHostVC(input: configuredInput, appServices: appServices)

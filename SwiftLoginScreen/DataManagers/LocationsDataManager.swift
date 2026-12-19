@@ -31,7 +31,7 @@ final class LocationsDataManager: SharedDataManager, HasAppServices {
     var selectedVenueId: Int?
 
     /// True when navigating to the map from Venue Details (vs. from browse)
-    var isMapFromVenueDetails: Bool = false
+    var isMapFromVenueDetails = false
 
     /// Legacy venues list data source used by admin/location flows.
     var locationsToDisplay: [Location] = []
@@ -40,7 +40,7 @@ final class LocationsDataManager: SharedDataManager, HasAppServices {
     var locationsForMapPicker: [Location] = []
 
     /// Legacy mode flag for venue list opened from the map screen.
-    var isVenuesFromMapFlow: Bool = false
+    var isVenuesFromMapFlow = false
 
     /// Shared map instance used by legacy venue picker flow.
     weak var activeMapView: MKMapView?
@@ -83,7 +83,9 @@ final class LocationsDataManager: SharedDataManager, HasAppServices {
         }
 
         if let notificationName {
-            NotificationCenter.default.post(name: NSNotification.Name(rawValue: notificationName), object: nil)
+            NotificationCenter.default.post(
+                name: NSNotification.Name(rawValue: notificationName), object: nil
+            )
         }
     }
 
@@ -135,9 +137,9 @@ final class LocationsDataManager: SharedDataManager, HasAppServices {
             return selectedLocation.coordinate
         }
 
-        if let match = locationsToDisplay.first(where: { $0.locationId == locationId })
-            ?? locationsForMapPicker.first(where: { $0.locationId == locationId })
-        {
+        if
+            let match = locationsToDisplay.first(where: { $0.locationId == locationId })
+            ?? locationsForMapPicker.first(where: { $0.locationId == locationId }) {
             return match.coordinate
         }
 
@@ -163,10 +165,11 @@ final class Location: NSObject, MKAnnotation {
         let longitude = json["longitude"].double ?? Double(json["longitude"].string ?? "")
         let capacity = json["capacity"].int ?? Int(json["capacity"].string ?? "")
 
-        guard let id,
-              let name,
-              let latitude,
-              let longitude
+        guard
+            let id,
+            let name,
+            let latitude,
+            let longitude
         else {
             return nil
         }
@@ -201,8 +204,10 @@ final class Location: NSObject, MKAnnotation {
     }
 
     func mapItem() -> MKMapItem {
-        let placemark = MKPlacemark(coordinate: coordinate,
-                                    addressDictionary: [CNPostalAddressStreetKey: address])
+        let placemark = MKPlacemark(
+            coordinate: coordinate,
+            addressDictionary: [CNPostalAddressStreetKey: address]
+        )
         let mapItem = MKMapItem(placemark: placemark)
         mapItem.name = title
         return mapItem

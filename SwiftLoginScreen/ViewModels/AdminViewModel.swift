@@ -65,9 +65,11 @@ final class AdminViewModel {
 
     /// Capture the displayed strings synchronously, before the task boundary.
     func submissionBody() -> [String: Any] {
-        ["venue": state.form.venue ?? "", "movie": state.form.movie ?? "", "date": state.form.date,
-         "nrOfRows": state.form.rows, "nrOfSeatsInRow": state.form.seatsInRow,
-         "ScreeningId": state.form.screeningId, "category": state.form.category]
+        [
+            "venue": state.form.venue ?? "", "movie": state.form.movie ?? "", "date": state.form.date,
+            "nrOfRows": state.form.rows, "nrOfSeatsInRow": state.form.seatsInRow,
+            "ScreeningId": state.form.screeningId, "category": state.form.category,
+        ]
     }
 
     func submit(body: [String: Any], screeningId: String) async -> Notice? {

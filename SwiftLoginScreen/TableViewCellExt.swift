@@ -5,7 +5,9 @@ import Foundation
 import UIKit
 
 extension TableViewCell {
-    func setCollectionViewDataSourceDelegate(dataSourceDelegate: some UICollectionViewDataSource & UICollectionViewDelegate, forRow row: Int) {
+    func setCollectionViewDataSourceDelegate(
+        dataSourceDelegate: some UICollectionViewDataSource & UICollectionViewDelegate, forRow row: Int
+    ) {
         collectionView.delegate = dataSourceDelegate
         collectionView.dataSource = dataSourceDelegate
         collectionView.tag = row

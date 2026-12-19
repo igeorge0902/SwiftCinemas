@@ -10,9 +10,14 @@ nonisolated(unsafe) var tickets = [String: String]()
 /**
  Legacy seat selection globals were replaced by manager-owned context.
  */
+// BasketVC still reloads this table when it is dismissed.
 nonisolated(unsafe) var tableView_: UITableView?
-class PopOver: UIViewController, UITableViewDelegate, UITableViewDataSource, UIViewControllerTransitioningDelegate {
-    private lazy var viewModel = SeatSelectionViewModel(seats: .shared, basket: .shared, dates: .shared, movies: .shared, venues: .shared)
+class PopOver: UIViewController, UITableViewDelegate, UITableViewDataSource,
+    UIViewControllerTransitioningDelegate {
+    private lazy var viewModel = SeatSelectionViewModel(
+        seats: .shared, basket: .shared, dates: .shared, movies: .shared, venues: .shared
+    )
+    private let seatsTableView = UITableView(frame: .zero)
 
     // MARK: Lifecycle
 
@@ -29,48 +34,67 @@ class PopOver: UIViewController, UITableViewDelegate, UITableViewDataSource, UIV
 
     override func viewDidLoad() {
         super.viewDidLoad()
-    }
 
-    override func viewWillAppear(_: Bool) {
-        let frame2 = CGRect(x: view.frame.width * 0.10, y: 55, width: view.frame.width, height: 20)
-
-        label = UILabel(frame: frame2)
-        label.textColor = UIColor.black
+        view.backgroundColor = .systemBackground
+        label.textColor = .label
         label.textAlignment = NSTextAlignment.left
-
-        let myTextAttribute = [convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont(name: "Courier New", size: 13.0)!]
-        let detailText = NSMutableAttributedString(string: viewModel.displayDate, attributes: convertToOptionalNSAttributedStringKeyDictionary(myTextAttribute))
-
-        label.attributedText = detailText
+        label.font = .systemFont(ofSize: 13, weight: .semibold)
 
         view.addSubview(label)
-        // FIX: size
-        let frame = CGRect(x: 0, y: 90, width: view.frame.width, height: view.frame.height - 120)
-        tableView_ = UITableView(frame: frame)
-        tableView_?.delegate = self
-        tableView_?.dataSource = self
-        tableView_?.rowHeight = 75
-        // tableView_?.allowsSelection = false
+        seatsTableView.delegate = self
+        seatsTableView.dataSource = self
+        seatsTableView.rowHeight = 75
+        seatsTableView.allowsSelection = false
+        seatsTableView.accessibilityIdentifier = "seats.rows"
+        tableView_ = seatsTableView
 
-        let btnNav = UIButton(frame: CGRect(x: 0, y: 25, width: view.frame.width / 2, height: 20))
-        btnNav.backgroundColor = UIColor.black
-        btnNav.setTitle("Clear", for: UIControl.State())
+        let btnNav = UIButton(type: .system)
+        applyTopNavigationButtonStyle(btnNav, title: "Clear")
         btnNav.showsTouchWhenHighlighted = true
-        btnNav.addTarget(self, action: #selector(PopOver.clearSeatsToBeReserved), for: UIControl.Event.touchUpInside)
+        btnNav.addTarget(
+            self, action: #selector(PopOver.clearSeatsToBeReserved), for: UIControl.Event.touchUpInside
+        )
 
-        let btnData = UIButton(frame: CGRect(x: view.frame.width / 2, y: 25, width: view.frame.width / 2, height: 20))
-        btnData.backgroundColor = UIColor.black
-        btnData.setTitle("Basket", for: UIControl.State())
+        let btnData = UIButton(type: .system)
+        applyTopNavigationButtonStyle(btnData, title: "Basket")
         btnData.showsTouchWhenHighlighted = true
-        btnData.addTarget(self, action: #selector(PopOver.openBasket), for: UIControl.Event.touchUpInside)
+        btnData.addTarget(
+            self, action: #selector(PopOver.openBasket), for: UIControl.Event.touchUpInside
+        )
 
         view.addSubview(btnNav)
         view.addSubview(btnData)
 
-        tableView_!.register(TableViewCell.self, forCellReuseIdentifier: "TableViewCell")
-        // tableView_!.register(UITableViewCell.self, forCellReuseIdentifier: "NormalCell")
+        seatsTableView.register(TableViewCell.self, forCellReuseIdentifier: "TableViewCell")
+        view.addSubview(seatsTableView)
+        for subview in [label, btnNav, btnData, seatsTableView] {
+            subview.translatesAutoresizingMaskIntoConstraints = false
+        }
+        let safeArea = view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            btnNav.topAnchor.constraint(equalTo: safeArea.topAnchor, constant: 12),
+            btnNav.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor, constant: 16),
+            btnNav.heightAnchor.constraint(equalToConstant: 34),
+            btnData.topAnchor.constraint(equalTo: btnNav.topAnchor),
+            btnData.leadingAnchor.constraint(equalTo: btnNav.trailingAnchor, constant: 10),
+            btnData.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor, constant: -16),
+            btnData.widthAnchor.constraint(equalTo: btnNav.widthAnchor),
+            btnData.heightAnchor.constraint(equalTo: btnNav.heightAnchor),
+            label.topAnchor.constraint(equalTo: btnNav.bottomAnchor, constant: 9),
+            label.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor, constant: 16),
+            label.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor, constant: -16),
+            label.heightAnchor.constraint(equalToConstant: 20),
+            seatsTableView.topAnchor.constraint(equalTo: label.bottomAnchor, constant: 15),
+            seatsTableView.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor),
+            seatsTableView.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor),
+            seatsTableView.bottomAnchor.constraint(equalTo: safeArea.bottomAnchor, constant: -30),
+        ])
+    }
 
-        view.addSubview(tableView_!)
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        label.text = viewModel.displayDate
+        seatsTableView.reloadData()
     }
 
     override func viewDidAppear(_: Bool) {
@@ -101,18 +125,24 @@ class PopOver: UIViewController, UITableViewDelegate, UITableViewDataSource, UIV
     func tableView(_: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath) {
         guard let tableViewCell = cell as? TableViewCell else { return }
 
-        tableViewCell.setCollectionViewDataSourceDelegate(dataSourceDelegate: self, forRow: indexPath.row)
+        tableViewCell.setCollectionViewDataSourceDelegate(
+            dataSourceDelegate: self, forRow: indexPath.row
+        )
         tableViewCell.collectionViewOffset = storedOffsets[indexPath.row] ?? 0
     }
 
-    func tableView(_: UITableView, didEndDisplaying cell: UITableViewCell, forRowAt indexPath: IndexPath) {
+    func tableView(
+        _: UITableView, didEndDisplaying cell: UITableViewCell, forRowAt indexPath: IndexPath
+    ) {
         guard let tableViewCell = cell as? TableViewCell else { return }
 
         storedOffsets[indexPath.row] = tableViewCell.collectionViewOffset
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell: TableViewCell = tableView.dequeueReusableCell(withIdentifier: "TableViewCell", for: indexPath) as! TableViewCell
+        let cell: TableViewCell =
+            tableView.dequeueReusableCell(withIdentifier: "TableViewCell", for: indexPath)
+                as! TableViewCell
 
         cell.backgroundColor = UIColor.groupTableViewBackground
         //  self.cellDelegate = self
@@ -121,7 +151,7 @@ class PopOver: UIViewController, UITableViewDelegate, UITableViewDataSource, UIV
 
     @objc func clearSeatsToBeReserved() {
         guard viewModel.clear() else { return }
-        tableView_?.reloadData()
+        seatsTableView.reloadData()
     }
 
     @objc func openBasket() {
@@ -153,6 +183,29 @@ private extension PopOver {
     var selectedSeatsById: [Int: String] {
         viewModel.selectedSeatsById
     }
+
+    /// The basket is authoritative, including after reload, reuse and rejected selections.
+    func synchronizeSelection(
+        in collectionView: UICollectionView, at indexPath: IndexPath,
+        cell: UICollectionViewCell? = nil
+    ) {
+        let seatsForRow = seats(forRowTag: collectionView.tag)
+        guard seatsForRow.indices.contains(indexPath.item) else { return }
+        let selected = selectedSeatsById[seatsForRow[indexPath.item].seatId] != nil
+        if selected {
+            collectionView.selectItem(at: indexPath, animated: false, scrollPosition: [])
+        } else {
+            collectionView.deselectItem(at: indexPath, animated: false)
+        }
+        let visibleCell = cell ?? collectionView.cellForItem(at: indexPath)
+        visibleCell?.isSelected = selected
+        visibleCell?.layer.borderWidth = selected ? 4 : 1
+        if selected {
+            visibleCell?.accessibilityTraits.insert(.selected)
+        } else {
+            visibleCell?.accessibilityTraits.remove(.selected)
+        }
+    }
 }
 
 extension PopOver: UICollectionViewDelegate, UICollectionViewDataSource {
@@ -160,18 +213,35 @@ extension PopOver: UICollectionViewDelegate, UICollectionViewDataSource {
         seats(forRowTag: collectionView.tag).count
     }
 
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell: SeatCells = collectionView.dequeueReusableCell(withReuseIdentifier: "SeatCells", for: indexPath) as! SeatCells
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath)
+        -> UICollectionViewCell {
+        let cell: SeatCells =
+            collectionView.dequeueReusableCell(withReuseIdentifier: "SeatCells", for: indexPath)
+                as! SeatCells
         // cell.cellDelegate = self
 
         let seatsForRow = seats(forRowTag: collectionView.tag)
         guard indexPath.item < seatsForRow.count else { return cell }
         let seat = seatsForRow[indexPath.item]
         let total = Double(seat.price) * seat.tax
-        let myTextAttribute = [convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont(name: "Courier New", size: 13.0)!]
-        let detailText = NSMutableAttributedString(string: seat.seatNumber, attributes: convertToOptionalNSAttributedStringKeyDictionary(myTextAttribute))
-        let myTextAttribute_ = [convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont(name: "CourierNewPS-BoldMT", size: 11.0)!]
-        let priceTag = NSMutableAttributedString(string: String(total).appending(" Ft"), attributes: convertToOptionalNSAttributedStringKeyDictionary(myTextAttribute_))
+        let myTextAttribute = [
+            convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont.systemFont(
+                ofSize: 13, weight: .semibold
+            ),
+        ]
+        let detailText = NSMutableAttributedString(
+            string: seat.seatNumber,
+            attributes: convertToOptionalNSAttributedStringKeyDictionary(myTextAttribute)
+        )
+        let myTextAttribute_ = [
+            convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont.systemFont(
+                ofSize: 11, weight: .semibold
+            ),
+        ]
+        let priceTag = NSMutableAttributedString(
+            string: String(total).appending(" Ft"),
+            attributes: convertToOptionalNSAttributedStringKeyDictionary(myTextAttribute_)
+        )
 
         cell.textLabel.attributedText = detailText
         cell.priceLabel.attributedText = priceTag
@@ -179,67 +249,54 @@ extension PopOver: UICollectionViewDelegate, UICollectionViewDataSource {
         cell.layer.borderWidth = 1
         cell.layer.cornerRadius = 5
         cell.backgroundColor = seat.isReserved ? UIColor.darkGray : UIColor.lightGray
+        cell.isAccessibilityElement = true
+        cell.accessibilityIdentifier = "seats.seat.\(seat.seatId)"
+        cell.accessibilityLabel = "\(seat.seatNumber), \(priceTag.string)"
+        cell.accessibilityTraits = seat.isReserved ? [.button, .notEnabled] : [.button]
+        synchronizeSelection(in: collectionView, at: indexPath, cell: cell)
 
         return cell
     }
 
-    func collectionView(_ collectionView: UICollectionView, shouldHighlightItemAt indexPath: IndexPath) -> Bool {
-        collectionView.scrollToItem(at: indexPath, at: .centeredVertically, animated: true)
-
-        return true
+    func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath)
+        -> Bool {
+        let seatsForRow = seats(forRowTag: collectionView.tag)
+        return seatsForRow.indices.contains(indexPath.item) && !seatsForRow[indexPath.item].isReserved
     }
 
-    func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
-        let seatsForRow = seats(forRowTag: collectionView.tag)
-        guard indexPath.row < seatsForRow.count else { return }
-        let seatId = seatsForRow[indexPath.row].seatId
-        let seatIds = [Int](selectedSeatsById.keys.sorted(by: { $0 < $1 }))
-        if seatIds.contains(seatId) {
-            cell.layer.borderWidth = 4
-        }
+    func collectionView(
+        _ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell,
+        forItemAt indexPath: IndexPath
+    ) {
+        synchronizeSelection(in: collectionView, at: indexPath, cell: cell)
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        let cell = collectionView.cellForItem(at: indexPath) as? SeatCells
-
-        cell?.layer.borderWidth = 4
-        // cell?.layer.borderColor = UIColor.black.cgColor
-
-        collectionView.scrollToItem(at: indexPath, at: .centeredVertically, animated: true)
-
         let seatsForRow = seats(forRowTag: collectionView.tag)
-        guard indexPath.row < seatsForRow.count else { return }
-        let selectedSeat = seatsForRow[indexPath.row]
-        guard let selected = viewModel.toggle(selectedSeat) else { return }
-        if !selected {
-            cell?.layer.borderWidth = 1
+        guard seatsForRow.indices.contains(indexPath.item) else { return }
+        let selectedSeat = seatsForRow[indexPath.item]
+        if !selectedSeat.isReserved {
+            _ = viewModel.toggle(selectedSeat)
         }
-
-        print("Collection view at row \(collectionView.tag) selected index path \(indexPath), section is \(indexPath.section), \(indexPath.row)")
+        synchronizeSelection(in: collectionView, at: indexPath)
     }
 
-    func collectionView(_ collectionView: UICollectionView, shouldDeselectItemAt indexPath: IndexPath) -> Bool {
+    func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
         let seatsForRow = seats(forRowTag: collectionView.tag)
-        guard indexPath.row < seatsForRow.count else { return true }
-        let seatId = seatsForRow[indexPath.row].seatId
+        guard seatsForRow.indices.contains(indexPath.item) else { return }
+        let seatId = seatsForRow[indexPath.item].seatId
         viewModel.deselect(seatId: seatId)
-
-        return true
+        synchronizeSelection(in: collectionView, at: indexPath)
     }
 
     /// do something when user touches cell
     func collectionView(_ collectionView: UICollectionView, didHighlightItemAt indexPath: IndexPath) {
-        let cell = collectionView.cellForItem(at: indexPath)
-
-        // cell?.layer.borderColor = UIColor.black.cgColor
-        cell?.layer.borderWidth = 4
+        synchronizeSelection(in: collectionView, at: indexPath)
     }
 
     /// do something when user releases touch
     func collectionView(_ collectionView: UICollectionView, didUnhighlightItemAt indexPath: IndexPath) {
-        let cell = collectionView.cellForItem(at: indexPath)
-
-        cell?.layer.borderWidth = 1
+        synchronizeSelection(in: collectionView, at: indexPath)
     }
 }
 
@@ -249,7 +306,10 @@ private func convertFromNSAttributedStringKey(_ input: NSAttributedString.Key) -
 }
 
 /// Helper function inserted by Swift 4.2 migrator.
-private func convertToOptionalNSAttributedStringKeyDictionary(_ input: [String: Any]?) -> [NSAttributedString.Key: Any]? {
+private func convertToOptionalNSAttributedStringKeyDictionary(_ input: [String: Any]?)
+    -> [NSAttributedString.Key: Any]? {
     guard let input else { return nil }
-    return Dictionary(uniqueKeysWithValues: input.map { key, value in (NSAttributedString.Key(rawValue: key), value) })
+    return Dictionary(
+        uniqueKeysWithValues: input.map { key, value in (NSAttributedString.Key(rawValue: key), value) }
+    )
 }

@@ -54,7 +54,8 @@ final class APIClient: APIClientProtocol {
         try await requestData(endpoint, headers: headers)
     }
 
-    func requestData(_ endpoint: Endpoint, headers headerProvider: HeaderProvider) async throws -> Data {
+    func requestData(_ endpoint: Endpoint, headers headerProvider: HeaderProvider) async throws
+        -> Data {
         if let key = endpoint.cacheKey, endpoint.method.uppercased() == "GET" {
             let cached = await MainActor.run {
                 self.cache.cachedResponse(for: key)
@@ -106,7 +107,8 @@ final class APIClient: APIClientProtocol {
     /// Builds the request and maps status codes exactly like ``requestData(_:headers:)``;
     /// an error status reads its (bounded) body for the message. Never cached. Callers
     /// stop a still-open stream with ``HTTPLineStream/cancel()``.
-    func requestLines(_ endpoint: Endpoint, headers headerProvider: HeaderProvider) async throws -> HTTPLineStream {
+    func requestLines(_ endpoint: Endpoint, headers headerProvider: HeaderProvider) async throws
+        -> HTTPLineStream {
         let request = endpoint.buildRequest(baseURL: baseURL, headers: headerProvider.headers())
 
         let (bytes, response): (URLSession.AsyncBytes, URLResponse)
@@ -139,7 +141,9 @@ final class APIClient: APIClientProtocol {
             do {
                 for try await byte in bytes {
                     body.append(byte)
-                    if body.count >= 64 * 1024 { break }
+                    if body.count >= 64 * 1024 {
+                        break
+                    }
                 }
             } catch {
                 // Keep what was read; the status code is the error.
@@ -216,7 +220,9 @@ struct HTTPLineStream: AsyncSequence, Sendable {
                     throw CancellationError()
                 } catch {
                     isFinished = true
-                    if Task.isCancelled { throw CancellationError() }
+                    if Task.isCancelled {
+                        throw CancellationError()
+                    }
                     throw AppError.networkFailure(underlying: error)
                 }
                 guard let byte else {

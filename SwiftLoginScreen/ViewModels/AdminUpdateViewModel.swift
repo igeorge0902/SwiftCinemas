@@ -62,9 +62,12 @@ final class AdminUpdateViewModel {
     func prefill() {
         let selected = admin.selectedScreen
         let context = state.context
-        state.form = Form(movie: selected?.movie ?? context.addMovie, venue: selected?.venue ?? context.addVenue,
-                          screeningId: selected?.screeningId ?? context.addScreeningID,
-                          date: selected?.date ?? context.addScreeningDate, category: selected?.category ?? context.addCategory)
+        state.form = Form(
+            movie: selected?.movie ?? context.addMovie, venue: selected?.venue ?? context.addVenue,
+            screeningId: selected?.screeningId ?? context.addScreeningID,
+            date: selected?.date ?? context.addScreeningDate,
+            category: selected?.category ?? context.addCategory
+        )
         if let selected {
             state.context.addMovie = selected.movie
             state.context.addVenue = selected.venue
@@ -114,9 +117,12 @@ final class AdminUpdateViewModel {
     }
 
     func updateBody() -> [String: Any] {
-        ["venue": state.form.venue, "venueId": state.context.addVenueId, "movieId": state.context.addMovieId,
-         "date": state.form.date, "ScreeningDatesId": state.context.addScreeningDateId,
-         "screenId": state.form.screeningId, "category": state.form.category]
+        [
+            "venue": state.form.venue, "venueId": state.context.addVenueId,
+            "movieId": state.context.addMovieId,
+            "date": state.form.date, "ScreeningDatesId": state.context.addScreeningDateId,
+            "screenId": state.form.screeningId, "category": state.form.category,
+        ]
     }
 
     func deleteBody() -> [String: Any] {
@@ -147,13 +153,19 @@ final class AdminUpdateViewModel {
         defer { state.isSubmitting = false }
         do {
             if try await admin.deleteScreen(body: body) {
-                return Notice(title: "Info:", message: "Screen deleted:, ScreeningDatesId: \(state.context.addScreeningDateId)", deleted: true)
+                return Notice(
+                    title: "Info:",
+                    message: "Screen deleted:, ScreeningDatesId: \(state.context.addScreeningDateId)",
+                    deleted: true
+                )
             }
             return nil
         } catch {
             state.error = error
             NSLog("deleteScreen: %@", error.localizedDescription)
-            return Notice(title: "Error:", message: "Duplicate ScreeningDatesId: \(state.context.addScreeningDateId)")
+            return Notice(
+                title: "Error:", message: "Duplicate ScreeningDatesId: \(state.context.addScreeningDateId)"
+            )
         }
     }
 }

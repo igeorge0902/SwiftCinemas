@@ -23,7 +23,10 @@ final class BasketViewModel {
     private(set) var state = State()
     var onStateChange: ((State) -> Void)?
 
-    init(basket: BasketDataManager, checkout: CheckoutDataManager, seats: SeatsDataManager, dates: DatesDataManager) {
+    init(
+        basket: BasketDataManager, checkout: CheckoutDataManager, seats: SeatsDataManager,
+        dates: DatesDataManager
+    ) {
         self.basket = basket
         self.checkout = checkout
         self.seats = seats
@@ -81,19 +84,23 @@ final class BasketViewModel {
         do {
             let orderId = String(zeroTime(0).getCurrentMillis())
             let payload = try basket.makeSeatsToBeReservedPayload()
-            let result = try await checkout.checkout(paymentMethodNonce: nonce, orderId: orderId, seatsToBeReserved: payload)
+            let result = try await checkout.checkout(
+                paymentMethodNonce: nonce, orderId: orderId, seatsToBeReserved: payload
+            )
             seats.allSeats = result.reservedSeats
             state.result = result
             if result.isSuccess {
                 state.phase = .loaded
                 state.title = "Payment info:"
                 let summary = result.tickets.map(\.seatNumber).minimalDescrption
-                state.message = "ResponseText: \(result.responseText ?? "success"), Status: \(result.status ?? "success"), Amount: \(result.amount ?? ""), TaxAmount: \(result.taxAmount ?? ""), Seats: \(summary)"
+                state.message =
+                    "ResponseText: \(result.responseText ?? "success"), Status: \(result.status ?? "success"), Amount: \(result.amount ?? ""), TaxAmount: \(result.taxAmount ?? ""), Seats: \(summary)"
             } else {
                 state.phase = .failed
                 state.title = "Booking failed with payment info:"
                 if let failed = result.failedTickets.first {
-                    state.message = "Failed tickets for movie: \(failed.movieName), seats_seatNumber: \(failed.seatNumber), ResponseText: \(result.errorMessage ?? "Payment failed")"
+                    state.message =
+                        "Failed tickets for movie: \(failed.movieName), seats_seatNumber: \(failed.seatNumber), ResponseText: \(result.errorMessage ?? "Payment failed")"
                 } else {
                     state.message = "Payment error: \(result.errorMessage ?? "Unknown error")"
                 }
@@ -123,8 +130,10 @@ final class BasketViewModel {
     }
 
     func finalizeSuccessfulSubmission() {
-        guard case .loaded = state.phase, state.result?.isSuccess == true,
-              finalizedSubmission != state.submission else { return }
+        guard
+            case .loaded = state.phase, state.result?.isSuccess == true,
+            finalizedSubmission != state.submission
+        else { return }
         finalizedSubmission = state.submission
         basket.resetNavigationContext()
         seats.resetNavigationContext()

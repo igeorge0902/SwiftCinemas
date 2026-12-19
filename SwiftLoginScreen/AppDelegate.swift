@@ -22,7 +22,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate, @MainActor CLLocationMana
     var socketManager: WebSocketManager?
     let screenEventPresenter = AppWideScreenEventPresenter()
 
-    /// Shared networking stack: ``RealmResponseCache`` + ``SessionHeaderProvider`` + typed services (``MbooksService``, ``LoginGatewayService``, ``ImageResourceService``, ``RapidMovieDatabaseService``).
+    /// Shared networking stack: ``RealmResponseCache`` + ``SessionHeaderProvider`` + typed services (``MbooksService``,
+    /// ``LoginGatewayService``, ``ImageResourceService``, ``RapidMovieDatabaseService``).
     lazy var services: AppServices = {
         let cache = RealmResponseCache()
         let client = APIClient(
@@ -43,17 +44,22 @@ class AppDelegate: UIResponder, UIApplicationDelegate, @MainActor CLLocationMana
     // MARK: - Core Data stack
 
     lazy var applicationDocumentsDirectory: URL = {
-        // The directory the application uses to store the Core Data store file. This code uses a directory named "org.CoreData" in the application's documents Application Support directory.
+        // The directory the application uses to store the Core Data store file. This code uses a directory named
+        // "org.CoreData" in the application's documents Application Support directory.
         let urls = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)
         return urls[urls.count - 1]
     }()
 
-    func application(_: UIApplication, willFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+    func application(
+        _: UIApplication, willFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
         setenv("CFNETWORK_DIAGNOSTICS", "3", 1)
         return true
     }
 
-    func application(_: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+    func application(
+        _: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?
+    ) -> Bool {
         let navAppearance = UINavigationBarAppearance()
         navAppearance.configureWithOpaqueBackground()
         navAppearance.backgroundColor = .darkGray
@@ -111,29 +117,36 @@ class AppDelegate: UIResponder, UIApplicationDelegate, @MainActor CLLocationMana
             self?.screenEventPresenter.show(event)
         }
         socketManager?.connect()
-        
+
         return true
     }
 
     func applicationWillResignActive(_: UIApplication) {
         screenEventPresenter.deactivate()
-        // Sent when the application is about to move from active to inactive state. This can occur for certain types of temporary interruptions (such as an incoming phone call or SMS message) or when the user quits the application and it begins the transition to the background state.
-        // Use this method to pause ongoing tasks, disable timers, and throttle down OpenGL ES frame rates. Games should use this method to pause the game.
+        // Sent when the application is about to move from active to inactive state. This can occur for certain types of
+        // temporary interruptions (such as an incoming phone call or SMS message) or when the user quits the
+        // application and it begins the transition to the background state.
+        // Use this method to pause ongoing tasks, disable timers, and throttle down OpenGL ES frame rates. Games should
+        // use this method to pause the game.
     }
 
     func applicationDidEnterBackground(_: UIApplication) {
         screenEventPresenter.deactivate()
-        // Use this method to release shared resources, save user data, invalidate timers, and store enough application state information to restore your application to its current state in case it is terminated later.
-        // If your application supports background execution, this method is called instead of applicationWillTerminate: when the user quits.
+        // Use this method to release shared resources, save user data, invalidate timers, and store enough application
+        // state information to restore your application to its current state in case it is terminated later.
+        // If your application supports background execution, this method is called instead of applicationWillTerminate:
+        // when the user quits.
     }
 
     func applicationWillEnterForeground(_: UIApplication) {
-        // Called as part of the transition from the background to the inactive state; here you can undo many of the changes made on entering the background.
+        // Called as part of the transition from the background to the inactive state; here you can undo many of the
+        // changes made on entering the background.
     }
 
     func applicationDidBecomeActive(_: UIApplication) {
         screenEventPresenter.activate(in: window)
-        // Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
+        // Restart any tasks that were paused (or not yet started) while the application was inactive. If the
+        // application was previously in the background, optionally refresh the user interface.
     }
 
     /// Request notification permission
@@ -191,7 +204,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate, @MainActor CLLocationMana
         content.body = body
         content.sound = .default
 
-        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
+        let request = UNNotificationRequest(
+            identifier: UUID().uuidString, content: content, trigger: nil
+        )
         UNUserNotificationCenter.current().add(request)
     }
 
@@ -209,7 +224,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate, @MainActor CLLocationMana
                             let latitude = dataBlock["latitude"] as! Double
                             let longitude = dataBlock["longitude"] as! Double
 
-                            geofenceManager.addGeofence(latitude: latitude, longitude: longitude, radius: 500, identifier: name!)
+                            geofenceManager.addGeofence(
+                                latitude: latitude, longitude: longitude, radius: 500, identifier: name!
+                            )
                         }
                     }
                 }
@@ -247,9 +264,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate, @MainActor CLLocationMana
         //  let plistFileName = environment == "dev" ? "GoogleService-Info-Dev" : "GoogleService-Info-Prod"
 
         let plistFileName = "FireBaseGoogleService-Info"
-        if let filePath = Bundle.main.path(forResource: plistFileName, ofType: "plist"),
-           let options = FirebaseOptions(contentsOfFile: filePath)
-        {
+        if
+            let filePath = Bundle.main.path(forResource: plistFileName, ofType: "plist"),
+            let options = FirebaseOptions(contentsOfFile: filePath) {
             FirebaseApp.configure(options: options)
         } else {
             fatalError("Could not load Firebase configuration file.")
@@ -267,7 +284,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate, @MainActor CLLocationMana
         }
     }
 
-    func application(_: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+    func application(
+        _: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
+    ) {
         let token = deviceToken.map { String(format: "%02.2hhx", $0) }.joined()
         print("Device Token: \(token)") // Send this token to your server
     }
@@ -277,10 +296,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate, @MainActor CLLocationMana
     }
 
     func applicationWillTerminate(_: UIApplication) {
-        // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
+        // Called when the application is about to terminate. Save data if appropriate. See also
+        // applicationDidEnterBackground:.
     }
 
-    func application(_: UIApplication, open _: URL, sourceApplication _: String?, annotation _: Any) -> Bool {
+    func application(_: UIApplication, open _: URL, sourceApplication _: String?, annotation _: Any)
+        -> Bool {
         false
     }
 

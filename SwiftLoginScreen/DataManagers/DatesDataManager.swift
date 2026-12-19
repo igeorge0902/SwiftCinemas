@@ -59,7 +59,8 @@ final class DatesDataManager: SharedDataManager, HasAppServices {
     }
 
     func displayText(for screeningDate: ScreeningDate) -> String {
-        let normalized = screeningDate.date.split(separator: ".").first.map(String.init) ?? screeningDate.date
+        let normalized =
+            screeningDate.date.split(separator: ".").first.map(String.init) ?? screeningDate.date
         guard !normalized.isEmpty else { return screeningDate.date }
         return String.formatDate(date: Date.formatDate(dateString: normalized))
     }
@@ -90,7 +91,8 @@ struct ScreeningDate {
     // MARK: Lifecycle
 
     init?(json: JSON) {
-        guard let screeningId = json["screeningDateId"].string
+        guard
+            let screeningId = json["screeningDateId"].string
             ?? json["screeningDateId"].int.map(String.init)
             ?? json["screeningDatesId"].string
             ?? json["screeningDatesId"].int.map(String.init)
@@ -98,9 +100,10 @@ struct ScreeningDate {
             return nil
         }
 
-        let dateValue = json["date"].string
-            ?? json["screeningDate"].string
-            ?? ""
+        let dateValue =
+            json["date"].string
+                ?? json["screeningDate"].string
+                ?? ""
 
         screeningDateId = screeningId
         date = dateValue

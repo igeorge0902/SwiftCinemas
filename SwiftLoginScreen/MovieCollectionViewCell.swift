@@ -34,58 +34,72 @@ class MovieCollectionViewCell: UICollectionViewCell {
         screeningDateLabel.attributedText = nil
     }
 
-    func configureRedesign(title: String, category: String, screeningDate: String, fontName: String = "HelveticaNeue-Medium", fontSize: CGFloat = 14) {
-        let titleFont = UIFont(name: fontName, size: fontSize) ?? .systemFont(ofSize: fontSize, weight: .semibold)
-        textLabel.attributedText = NSAttributedString(string: title, attributes: [
-            .font: titleFont,
-            .foregroundColor: UIColor.black,
-        ])
+    func configureRedesign(
+        title: String, category: String, screeningDate: String, fontName: String? = nil,
+        fontSize: CGFloat = 14
+    ) {
+        let titleFont =
+            fontName.flatMap { UIFont(name: $0, size: fontSize) }
+                ?? .systemFont(ofSize: fontSize, weight: .semibold)
+        textLabel.attributedText = NSAttributedString(
+            string: title,
+            attributes: [
+                .font: titleFont,
+                .foregroundColor: UIColor.label,
+            ]
+        )
 
-        let metadataFont = UIFont(name: fontName, size: 12) ?? .systemFont(ofSize: 12, weight: .regular)
-        categoryLabel.attributedText = NSAttributedString(string: category, attributes: [
-            .font: metadataFont,
-            .foregroundColor: UIColor(white: 0.5, alpha: 1),
-        ])
-        screeningDateLabel.attributedText = NSAttributedString(string: screeningDate, attributes: [
-            .font: metadataFont,
-            .foregroundColor: UIColor(white: 0.5, alpha: 1),
-        ])
+        let metadataFont = fontName.flatMap { UIFont(name: $0, size: 12) } ?? .systemFont(ofSize: 12)
+        categoryLabel.attributedText = NSAttributedString(
+            string: category,
+            attributes: [
+                .font: metadataFont,
+                .foregroundColor: UIColor.secondaryLabel,
+            ]
+        )
+        screeningDateLabel.attributedText = NSAttributedString(
+            string: screeningDate,
+            attributes: [
+                .font: metadataFont,
+                .foregroundColor: UIColor.secondaryLabel,
+            ]
+        )
     }
 
     // MARK: Private
 
     private func setupViews() {
-        contentView.backgroundColor = .white
+        contentView.backgroundColor = .systemBackground
         contentView.layer.cornerRadius = 12
         contentView.layer.borderWidth = 1
-        contentView.layer.borderColor = UIColor.black.withAlphaComponent(0.12).cgColor
+        contentView.layer.borderColor = UIColor.separator.cgColor
         contentView.layer.masksToBounds = true
 
         imageView = UIImageView()
         imageView.contentMode = .scaleAspectFill
         imageView.clipsToBounds = true
         imageView.layer.cornerRadius = 8
-        imageView.backgroundColor = UIColor(white: 0.93, alpha: 1)
+        imageView.backgroundColor = .secondarySystemBackground
         contentView.addSubview(imageView)
 
         textLabel = UILabel()
         textLabel.numberOfLines = 1
-        textLabel.textColor = .black
+        textLabel.textColor = .label
         contentView.addSubview(textLabel)
 
         categoryLabel = UILabel()
         categoryLabel.numberOfLines = 1
-        categoryLabel.textColor = UIColor(white: 0.50, alpha: 1)
+        categoryLabel.textColor = .secondaryLabel
         contentView.addSubview(categoryLabel)
 
         screeningDateLabel = UILabel()
         screeningDateLabel.numberOfLines = 1
-        screeningDateLabel.textColor = UIColor(white: 0.50, alpha: 1)
+        screeningDateLabel.textColor = .secondaryLabel
         contentView.addSubview(screeningDateLabel)
 
         chevronLabel = UILabel()
         chevronLabel.text = "›"
-        chevronLabel.textColor = UIColor(red: 0.76, green: 0.80, blue: 0.88, alpha: 1)
+        chevronLabel.textColor = .tertiaryLabel
         chevronLabel.font = .systemFont(ofSize: 18, weight: .medium)
         contentView.addSubview(chevronLabel)
 
@@ -116,7 +130,9 @@ class MovieCollectionViewCell: UICollectionViewCell {
             screeningDateLabel.topAnchor.constraint(equalTo: categoryLabel.bottomAnchor, constant: 3),
             screeningDateLabel.leadingAnchor.constraint(equalTo: textLabel.leadingAnchor),
             screeningDateLabel.trailingAnchor.constraint(equalTo: textLabel.trailingAnchor),
-            screeningDateLabel.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor, constant: -12),
+            screeningDateLabel.bottomAnchor.constraint(
+                lessThanOrEqualTo: contentView.bottomAnchor, constant: -12
+            ),
         ])
     }
 }

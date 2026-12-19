@@ -26,7 +26,10 @@ final class MenuViewModel {
     /// Latest unread News Events summary for the banner (`summaries(includeRead: false)`).
     var onUnreadNewsEventsChange: (([NewsEventSummary]) -> Void)?
 
-    init(auth: AuthDataManager, gateway: LoginGatewayService, images: ImageResourceService, newsEvents: NewsEventsDataManager) {
+    init(
+        auth: AuthDataManager, gateway: LoginGatewayService, images: ImageResourceService,
+        newsEvents: NewsEventsDataManager
+    ) {
         self.auth = auth
         self.gateway = gateway
         self.images = images
@@ -48,7 +51,9 @@ final class MenuViewModel {
             state.username = profile.username.isEmpty ? "No logged-in user" : profile.username
             state.email = profile.email.isEmpty ? "No email" : profile.email
             onStateChange?(state)
-            state.avatarData = try await images.getData(urlString: profile.profilePicture, realmCache: true)
+            state.avatarData = try await images.getData(
+                urlString: profile.profilePicture, realmCache: true
+            )
             state.hasAvatarResult = true
             onStateChange?(state)
         } catch let error as AppError {
@@ -70,11 +75,12 @@ final class MenuViewModel {
         newsScreenTask = Task { @MainActor [weak self] in
             guard !Task.isCancelled else { return }
             do {
-                let settings: ScreenNews = if let enabled {
-                    try await gateway.putNewsScreen(enabled: enabled)
-                } else {
-                    try await gateway.getNewsScreen()
-                }
+                let settings: ScreenNews =
+                    if let enabled {
+                        try await gateway.putNewsScreen(enabled: enabled)
+                    } else {
+                        try await gateway.getNewsScreen()
+                    }
                 guard !Task.isCancelled, let self else { return }
                 newsScreenTask = nil
                 state.confirmedNewsScreen = settings.enabled

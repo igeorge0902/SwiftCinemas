@@ -42,8 +42,14 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
 
         refresh()
 
-        NotificationCenter.default.addObserver(self, selector: #selector(refresh), name: NSNotification.Name(rawValue: "newDataNotif"), object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(handlePurchaseDeletedFromTickets(_:)), name: Notifications.purchaseDeletedFromTickets, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(refresh), name: NSNotification.Name(rawValue: "newDataNotif"),
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(handlePurchaseDeletedFromTickets(_:)),
+            name: Notifications.purchaseDeletedFromTickets, object: nil
+        )
     }
 
     override func viewDidLayoutSubviews() {
@@ -51,8 +57,9 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
 
         layoutTopNavigationButtons(navButtons, topOffset: 8)
 
-        let topButtonBottom = navButtons.map(\.frame.maxY).max()
-            ?? (view.safeAreaInsets.top + 42)
+        let topButtonBottom =
+            navButtons.map(\.frame.maxY).max()
+                ?? (view.safeAreaInsets.top + 42)
 
         let sortTop = topButtonBottom + 8
 
@@ -99,6 +106,12 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
 
         tableView.frame = tableCard.bounds
 
+        // Keep the last purchase reachable above the persistent refund message.
+        let messageInset = refundBubbleLabel.isHidden ? 16 : refundBubbleLabel.bounds.height + 24
+        if tableView.contentInset.bottom != messageInset {
+            tableView.contentInset.bottom = messageInset
+            tableView.verticalScrollIndicatorInsets.bottom = messageInset
+        }
         view.bringSubviewToFront(refundBubbleLabel)
         view.bringSubviewToFront(purchaseDeletedToastLabel)
     }
@@ -157,10 +170,7 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
             weight: .semibold
         )
 
-        label.textColor = UIColor(
-            white: 0.45,
-            alpha: 1
-        )
+        label.textColor = .secondaryLabel
 
         label.text =
             sortBy == "purchase"
@@ -187,7 +197,10 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        guard let cell = tableView.dequeueReusableCell(withIdentifier: "PurchaseRowCell", for: indexPath) as? PurchaseRowCell else {
+        guard
+            let cell = tableView.dequeueReusableCell(withIdentifier: "PurchaseRowCell", for: indexPath)
+            as? PurchaseRowCell
+        else {
             return UITableViewCell()
         }
 
@@ -195,6 +208,8 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
 
         cell.titleText.text = data.movieName
         cell.subtitleLabel.text = data.screeningDate
+        cell.setRefundArmed(refundArmedSection == indexPath.section)
+        cell.accessibilityIdentifier = "purchases.cell.\(data.purchaseId)"
 
         if refundArmedSection == indexPath.section {
             cell.refundLabel.text = "Swipe left to refund"
@@ -204,12 +219,17 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
             cell.refundLabel.text = "Tickets purchased"
             cell.pillLabel.text = "PAID"
         }
+        cell.accessibilityLabel = [
+            cell.titleText.text, cell.subtitleLabel.text, cell.refundLabel.text, cell.pillLabel.text,
+        ].compactMap(\.self).joined(separator: ", ")
 
         Task { @MainActor [weak self] in
             guard let self else { return }
 
             do {
-                let imgData = try await appServices.images.getData(urlString: data.moviePicture, realmCache: true)
+                let imgData = try await appServices.images.getData(
+                    urlString: data.moviePicture, realmCache: true
+                )
                 let image = UIImage(data: imgData)
                 if let updatedCell = tableView.cellForRow(at: indexPath) as? PurchaseRowCell {
                     updatedCell.movieImageView.image = image
@@ -234,11 +254,8 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
         1
     }
 
-    func tableView(_: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        if refundArmedSection == indexPath.section {
-            return 122
-        }
-        return 82
+    func tableView(_: UITableView, heightForRowAt _: IndexPath) -> CGFloat {
+        UITableView.automaticDimension
     }
 
     func tableView(_: UITableView, didSelectRowAt indexPath: IndexPath) {
@@ -246,12 +263,14 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
         performSegue(withIdentifier: "goto_tickets", sender: self)
     }
 
-    func tableView(_: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+    func tableView(_: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath)
+        -> UISwipeActionsConfiguration? {
         guard refundArmedSection == indexPath.section else {
             return nil
         }
 
-        let confirmAction = UIContextualAction(style: .destructive, title: "Confirm") { [weak self] _, _, success in
+        let confirmAction = UIContextualAction(style: .destructive, title: "Confirm") {
+            [weak self] _, _, success in
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 do {
@@ -267,7 +286,8 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
         }
         confirmAction.backgroundColor = .systemRed
 
-        let cancelAction = UIContextualAction(style: .normal, title: "Cancel") { [weak self] _, _, success in
+        let cancelAction = UIContextualAction(style: .normal, title: "Cancel") {
+            [weak self] _, _, success in
             self?.showRefundHint(for: indexPath.section)
             self?.tableView.reloadRows(at: [indexPath], with: .none)
             success(true)
@@ -326,25 +346,24 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
     }()
 
     private lazy var refundBubbleLabel: UILabel = {
-        let view = UILabel()
+        let view = PurchaseMessageLabel()
 
         view.isHidden = true
         view.numberOfLines = 0
         view.isUserInteractionEnabled = false
 
-        view.backgroundColor = UIColor.white.withAlphaComponent(0.96)
-        view.textColor = .black
+        view.backgroundColor = .label
+        view.textColor = .systemBackground
 
-        view.font = UIFont(name: "Courier New", size: 12) ?? .monospacedSystemFont(ofSize: 12, weight: .regular)
+        view.font = UIFontMetrics(forTextStyle: .subheadline).scaledFont(
+            for: .monospacedSystemFont(ofSize: 13, weight: .medium)
+        )
+        view.adjustsFontForContentSizeCategory = true
+        view.accessibilityIdentifier = "purchases.refundMessage"
 
         view.layer.cornerRadius = 14
-        view.layer.masksToBounds = false
-
-        view.layer.shadowColor = UIColor.black.cgColor
-        view.layer.shadowOpacity = 0.12
-        view.layer.shadowRadius = 10
-        view.layer.shadowOffset = CGSize(width: 0, height: 4)
-
+        view.layer.cornerCurve = .continuous
+        view.clipsToBounds = true
         view.textAlignment = .left
         view.translatesAutoresizingMaskIntoConstraints = false
 
@@ -353,16 +372,44 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
 
     private func createTableCard() -> UIView {
         let card = UIView()
-        card.backgroundColor = .white
+        card.backgroundColor = .secondarySystemGroupedBackground
         card.layer.cornerRadius = 16
+        card.layer.cornerCurve = .continuous
         card.layer.borderWidth = 1
-        card.layer.borderColor = UIColor(white: 0.86, alpha: 1).cgColor
+        card.layer.borderColor = UIColor.separator.resolvedColor(with: traitCollection).cgColor
         card.clipsToBounds = true
+        // A quiet glass backing; rows and the refund instruction stay opaque for legibility.
+        let glass = UIVisualEffectView()
+        glass.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        glass.isUserInteractionEnabled = false
+        card.addSubview(glass)
+        updateGlassAppearance(in: card)
         return card
     }
 
+    private func updateGlassAppearance(in card: UIView) {
+        let glass = card.subviews.compactMap { $0 as? UIVisualEffectView }.first
+        glass?.effect =
+            UIAccessibility.isReduceTransparencyEnabled ? nil : UIBlurEffect(style: .systemThinMaterial)
+        card.layer.borderColor = UIColor.separator.resolvedColor(with: traitCollection).cgColor
+    }
+
+    @objc private func refreshGlassAppearance() {
+        updateGlassAppearance(in: tableCard)
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        guard isViewLoaded else { return }
+        refreshGlassAppearance()
+    }
+
     private func configureView() {
-        view.backgroundColor = UIColor(white: 0.95, alpha: 1)
+        view.backgroundColor = .systemGroupedBackground
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(refreshGlassAppearance),
+            name: UIAccessibility.reduceTransparencyStatusDidChangeNotification, object: nil
+        )
 
         view.addSubview(label)
         view.addSubview(tableCard)
@@ -405,20 +452,21 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
     }
 
     private func configureTable() {
-        tableCard.clipsToBounds = false
-
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.clipsToBounds = false
-        tableView.rowHeight = 82
+        tableView.clipsToBounds = true
+        tableView.rowHeight = UITableView.automaticDimension
+        tableView.estimatedRowHeight = 100
         tableView.separatorStyle = .none
-        tableView.backgroundColor = UIColor(white: 0.97, alpha: 1)
+        tableView.backgroundColor = .clear
         tableView.showsVerticalScrollIndicator = false
         tableView.contentInset = UIEdgeInsets(top: 6, left: 0, bottom: 16, right: 0)
         tableView.register(PurchaseRowCell.self, forCellReuseIdentifier: "PurchaseRowCell")
         tableCard.addSubview(tableView)
 
-        let longPress = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress(_:)))
+        let longPress = UILongPressGestureRecognizer(
+            target: self, action: #selector(handleLongPress(_:))
+        )
 
         tableView.addGestureRecognizer(longPress)
         tableView.refreshControl = refreshControl
@@ -448,7 +496,7 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
         sortButtons = [screeningButton, purchaseButton]
         sortButtons.forEach(view.addSubview)
 
-        label.textColor = .black
+        label.textColor = .label
         label.font = UIFont(
             name: "Courier New",
             size: 13
@@ -464,17 +512,22 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
     @objc private func handlePurchaseDeletedFromTickets(_ notification: Notification) {
         let purchaseId = notification.userInfo?["purchaseId"] as? String ?? ""
         let suffix = purchaseId.isEmpty ? "" : " #\(purchaseId)."
-        purchaseDeletedToastLabel.text = "  Purchase deleted (all tickets cancelled).\n  Navigated back from Tickets\(suffix)"
+        purchaseDeletedToastLabel.text =
+            "  Purchase deleted (all tickets cancelled).\n  Navigated back from Tickets\(suffix)"
         purchaseDeletedToastLabel.alpha = 1
         purchaseDeletedToastLabel.isHidden = false
         refresh()
 
-        UIView.animate(withDuration: 0.2, delay: 2.8, options: [.curveEaseOut], animations: {
-            self.purchaseDeletedToastLabel.alpha = 0
-        }, completion: { _ in
-            self.purchaseDeletedToastLabel.alpha = 1
-            self.purchaseDeletedToastLabel.isHidden = true
-        })
+        UIView.animate(
+            withDuration: 0.2, delay: 2.8, options: [.curveEaseOut],
+            animations: {
+                self.purchaseDeletedToastLabel.alpha = 0
+            },
+            completion: { _ in
+                self.purchaseDeletedToastLabel.alpha = 1
+                self.purchaseDeletedToastLabel.isHidden = true
+            }
+        )
     }
 
     private func makeControlButton(title: String, action: Selector) -> UIButton {
@@ -493,13 +546,17 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
     }
 
     @objc private func handleLongPress(_ gesture: UILongPressGestureRecognizer) {
-        guard gesture.state == .began, let indexPath = tableView.indexPathForRow(
-            at: gesture.location(in: tableView)
-        ) else {
+        guard
+            gesture.state == .began,
+            let indexPath = tableView.indexPathForRow(
+                at: gesture.location(in: tableView)
+            )
+        else {
             return
         }
 
         let previousSection = refundArmedSection
+        tableView.setEditing(false, animated: false)
         viewModel.armRefund(section: indexPath.section)
 
         var reloads: [IndexPath] = [indexPath]
@@ -530,10 +587,15 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
             style: .light
         ).impactOccurred()
 
-        showRefundHint(for: indexPath.section)
+        if let refundArmedSection {
+            showRefundHint(for: refundArmedSection)
+        } else {
+            updateRefundBubble()
+        }
     }
 
     private func updateRefundBubble() {
+        defer { view.setNeedsLayout() }
         guard !refundedEntries.isEmpty else {
             refundBubbleLabel.isHidden = true
             refundBubbleLabel.text = nil
@@ -549,10 +611,34 @@ class PurchasesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
     private func showRefundHint(for section: Int) {
         guard purchaseTableData.indices.contains(section) else { return }
         let purchase = purchaseTableData[section]
-        let header = "  Refund armed for #\(purchase.purchaseId) \(purchase.movieName)\n  Swipe left and tap Refund"
+        let header =
+            "  Refund armed for #\(purchase.purchaseId) \(purchase.movieName)\n  Swipe left and tap Confirm"
         let history = refundedEntries.prefix(3)
-        let historyText = history.isEmpty ? "" : "\n  \n  Refunded\n  " + history.joined(separator: "\n  ")
+        let historyText =
+            history.isEmpty ? "" : "\n  \n  Refunded\n  " + history.joined(separator: "\n  ")
         refundBubbleLabel.text = header + historyText
         refundBubbleLabel.isHidden = false
+        view.setNeedsLayout()
+    }
+}
+
+/// Real padding instead of whitespace-only insets; multiline copy remains unchanged.
+final class PurchaseMessageLabel: UILabel {
+    private let padding = UIEdgeInsets(top: 14, left: 14, bottom: 14, right: 14)
+
+    override func drawText(in rect: CGRect) {
+        super.drawText(in: rect.inset(by: padding))
+    }
+
+    override func textRect(forBounds bounds: CGRect, limitedToNumberOfLines numberOfLines: Int)
+        -> CGRect {
+        let rect = super.textRect(
+            forBounds: bounds.inset(by: padding), limitedToNumberOfLines: numberOfLines
+        )
+        return rect.inset(
+            by: UIEdgeInsets(
+                top: -padding.top, left: -padding.left, bottom: -padding.bottom, right: -padding.right
+            )
+        )
     }
 }

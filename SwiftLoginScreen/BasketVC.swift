@@ -7,7 +7,8 @@ import Foundation
 import SwiftUI
 import UIKit
 
-class BasketVC: UIViewController, UICollectionViewDataSource, UICollectionViewDelegate, UICollectionViewDelegateFlowLayout, HasAppServices {
+class BasketVC: UIViewController, UICollectionViewDataSource, UICollectionViewDelegate,
+    UICollectionViewDelegateFlowLayout, HasAppServices {
     // MARK: Lifecycle
 
     deinit {
@@ -19,7 +20,9 @@ class BasketVC: UIViewController, UICollectionViewDataSource, UICollectionViewDe
 
     var appServices: AppServices!
     var collectionView: UICollectionView!
-    private lazy var viewModel = BasketViewModel(basket: .shared, checkout: .shared, seats: .shared, dates: .shared)
+    private lazy var viewModel = BasketViewModel(
+        basket: .shared, checkout: .shared, seats: .shared, dates: .shared
+    )
     var clientToken: String? {
         viewModel.state.clientToken
     }
@@ -50,7 +53,7 @@ class BasketVC: UIViewController, UICollectionViewDataSource, UICollectionViewDe
         collectionView.dataSource = self
         collectionView.alwaysBounceVertical = true
         collectionView.register(FeedCells.self, forCellWithReuseIdentifier: "FeedCell")
-        collectionView.backgroundColor = UIColor(white: 0.95, alpha: 1)
+        collectionView.backgroundColor = .systemGroupedBackground
 
         view.addSubview(collectionView)
         view.sendSubviewToBack(collectionView)
@@ -59,24 +62,19 @@ class BasketVC: UIViewController, UICollectionViewDataSource, UICollectionViewDe
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        topNavigationButtons = addTopNavigationButtons([
-            (title: "‹ Back", action: #selector(BasketVC.navigateBack)),
-            (title: "CheckOut", action: #selector(BasketVC.book)),
-        ], topOffset: 12)
+        topNavigationButtons = addTopNavigationButtons(
+            [
+                (title: "‹ Back", action: #selector(BasketVC.navigateBack)),
+                (title: "CheckOut", action: #selector(BasketVC.book)),
+            ], topOffset: 12
+        )
+        topNavigationLayout.install(topNavigationButtons, in: view, topOffset: 12)
+        topNavigationLayout.installContent(collectionView, below: topNavigationButtons[0], in: view)
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
-        layoutTopNavigationButtons(topNavigationButtons, topOffset: 12)
-
-        let topContentY = (topNavigationButtons.first?.frame.maxY ?? (view.safeAreaInsets.top + 46)) + 10
-        collectionView.frame = CGRect(
-            x: 0,
-            y: topContentY,
-            width: view.bounds.width,
-            height: max(0, view.bounds.height - topContentY)
-        )
         layout.itemSize = CGSize(width: view.bounds.width * 0.9, height: view.bounds.width * 0.5)
     }
 
@@ -109,7 +107,9 @@ class BasketVC: UIViewController, UICollectionViewDataSource, UICollectionViewDe
         true
     }
 
-    func collectionView(_: UICollectionView, canPerformAction _: Selector, forItemAt _: IndexPath, withSender _: Any?) -> Bool {
+    func collectionView(
+        _: UICollectionView, canPerformAction _: Selector, forItemAt _: IndexPath, withSender _: Any?
+    ) -> Bool {
         true
     }
 
@@ -120,8 +120,11 @@ class BasketVC: UIViewController, UICollectionViewDataSource, UICollectionViewDe
         collectionView.reloadData()
     }
 
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "FeedCell", for: indexPath) as! FeedCells
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath)
+        -> UICollectionViewCell {
+        let cell =
+            collectionView.dequeueReusableCell(withReuseIdentifier: "FeedCell", for: indexPath)
+                as! FeedCells
 
         cell.textLabel?.text = values[indexPath.row].movieName
         cell.textLabel?.numberOfLines = 2
@@ -130,15 +133,32 @@ class BasketVC: UIViewController, UICollectionViewDataSource, UICollectionViewDe
         let paragrapStyle = NSMutableParagraphStyle()
         paragrapStyle.lineSpacing = 4
 
-        let title = NSMutableAttributedString(string: (cell.textLabel?.text!)!, attributes: convertToOptionalNSAttributedStringKeyDictionary([convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont(name: "Courier New", size: 14.0)!]))
+        let title = NSMutableAttributedString(
+            string: (cell.textLabel?.text!)!,
+            attributes: [
+                .font: UIFont.systemFont(ofSize: 14, weight: .semibold), .foregroundColor: UIColor.label,
+            ]
+        )
 
-        title.append(NSAttributedString(string: "\n\(values[indexPath.row].venueName)", attributes: convertToOptionalNSAttributedStringKeyDictionary([convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont(name: "Courier New", size: 12.0)!, convertFromNSAttributedStringKey(NSAttributedString.Key.foregroundColor): UIColor(red: 155 / 255, green: 161 / 255, blue: 171 / 255, alpha: 1)])))
+        title.append(
+            NSAttributedString(
+                string: "\n\(values[indexPath.row].venueName)",
+                attributes: [
+                    .font: UIFont.systemFont(ofSize: 12), .foregroundColor: UIColor.secondaryLabel,
+                ]
+            )
+        )
 
-        title.addAttribute(NSAttributedString.Key.paragraphStyle, value: paragrapStyle, range: NSMakeRange(0, title.string.count))
+        title.addAttribute(
+            NSAttributedString.Key.paragraphStyle, value: paragrapStyle,
+            range: NSMakeRange(0, title.string.count)
+        )
 
         // TODO: add map pointing to the venue
         let icon = NSTextAttachment()
-        icon.image = UIImage(named: "Shit Hits Fan-25")
+        icon.image = UIImage(systemName: "mappin")?.withTintColor(
+            .secondaryLabel, renderingMode: .alwaysOriginal
+        )
         icon.bounds = CGRect(x: 0, y: -2, width: 12, height: 12)
 
         title.append(NSAttributedString(attachment: icon))
@@ -166,14 +186,20 @@ class BasketVC: UIViewController, UICollectionViewDataSource, UICollectionViewDe
             }
         }
 
-        let text = NSMutableAttributedString(string: "Ticket details: \n Seat Row: \(values[indexPath.row].seatRow), \n Seat Nr: \(values[indexPath.row].seatNumber), \nDate of Screening: \n\(values[indexPath.row].screeningDateText)", attributes: convertToOptionalNSAttributedStringKeyDictionary([convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont(name: "Courier New", size: 14.0)!]))
+        let text = NSMutableAttributedString(
+            string:
+            "Ticket details: \n Seat Row: \(values[indexPath.row].seatRow), \n Seat Nr: \(values[indexPath.row].seatNumber), \nDate of Screening: \n\(values[indexPath.row].screeningDateText)",
+            attributes: [.font: UIFont.systemFont(ofSize: 13), .foregroundColor: UIColor.label]
+        )
 
         cell.statusText?.attributedText = text
 
         return cell
     }
 
-    func collectionView(_: UICollectionView, willDisplay _: UICollectionViewCell, forItemAt _: IndexPath) {}
+    func collectionView(
+        _: UICollectionView, willDisplay _: UICollectionViewCell, forItemAt _: IndexPath
+    ) {}
 
     /**
      Calls the func checkOutWithCards() to initiate the checking out process.
@@ -253,6 +279,7 @@ class BasketVC: UIViewController, UICollectionViewDataSource, UICollectionViewDe
     // MARK: Private
 
     private var topNavigationButtons: [UIButton] = []
+    private let topNavigationLayout = TopNavigationLayout()
 
     private func bindViewModel() {
         viewModel.onStateChange = { [weak self] state in
@@ -342,9 +369,12 @@ struct CardCheckoutView: View {
 }
 
 /// Helper function inserted by Swift 4.2 migrator.
-private func convertToOptionalNSAttributedStringKeyDictionary(_ input: [String: Any]?) -> [NSAttributedString.Key: Any]? {
+private func convertToOptionalNSAttributedStringKeyDictionary(_ input: [String: Any]?)
+    -> [NSAttributedString.Key: Any]? {
     guard let input else { return nil }
-    return Dictionary(uniqueKeysWithValues: input.map { key, value in (NSAttributedString.Key(rawValue: key), value) })
+    return Dictionary(
+        uniqueKeysWithValues: input.map { key, value in (NSAttributedString.Key(rawValue: key), value) }
+    )
 }
 
 /// Helper function inserted by Swift 4.2 migrator.

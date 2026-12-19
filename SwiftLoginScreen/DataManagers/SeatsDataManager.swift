@@ -65,18 +65,24 @@ final class SeatsDataManager: SharedDataManager, HasAppServices {
     func reserveSeats(screeningDateId: Int, seats: [String]) async throws -> [SeatModel] {
         do {
             let latest = try await fetchSeats(screeningDateId: screeningDateId)
-            let requested = Set(seats.map { $0.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() })
+            let requested = Set(
+                seats.map { $0.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() }
+            )
 
             guard !requested.isEmpty else {
                 return latest
             }
 
-            let unavailable = latest
-                .filter { requested.contains($0.seatNumber.uppercased()) && $0.isReserved }
-                .map(\.seatNumber)
+            let unavailable =
+                latest
+                    .filter { requested.contains($0.seatNumber.uppercased()) && $0.isReserved }
+                    .map(\.seatNumber)
 
             if !unavailable.isEmpty {
-                throw AppError.httpError(statusCode: 409, message: "Seat(s) already reserved: \(unavailable.joined(separator: ", "))")
+                throw AppError.httpError(
+                    statusCode: 409,
+                    message: "Seat(s) already reserved: \(unavailable.joined(separator: ", "))"
+                )
             }
 
             let updated = latest.map { seat -> SeatModel in
@@ -92,8 +98,12 @@ final class SeatsDataManager: SharedDataManager, HasAppServices {
             }
 
             allSeats = updated
-            selectedSeatNumbers = updated.filter { $0.isReserved && requested.contains($0.seatNumber.uppercased()) }.map(\.seatNumber)
-            selectedSeatIds = updated.filter { requested.contains($0.seatNumber.uppercased()) }.map(\.seatId)
+            selectedSeatNumbers = updated.filter {
+                $0.isReserved && requested.contains($0.seatNumber.uppercased())
+            }.map(\.seatNumber)
+            selectedSeatIds = updated.filter { requested.contains($0.seatNumber.uppercased()) }.map(
+                \.seatId
+            )
             return updated
         } catch {
             throw handleError(error)
@@ -137,12 +147,13 @@ struct Seat {
     }
 
     init?(json: JSON) {
-        guard let id = json["seatId"].int,
-              let number = json["seatNumber"].string,
-              let row = json["seatRow"].string,
-              let reserved = json["isReserved"].string,
-              let price = json["price"].int,
-              let tax = json["tax"].double
+        guard
+            let id = json["seatId"].int,
+            let number = json["seatNumber"].string,
+            let row = json["seatRow"].string,
+            let reserved = json["isReserved"].string,
+            let price = json["price"].int,
+            let tax = json["tax"].double
         else {
             return nil
         }

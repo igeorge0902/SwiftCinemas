@@ -26,9 +26,9 @@ struct Responses {
     }
 
     var responseString: String? {
-        if let data,
-           let string = NSString(data: data, encoding: String.Encoding.utf8.rawValue)
-        {
+        if
+            let data,
+            let string = NSString(data: data, encoding: String.Encoding.utf8.rawValue) {
             String(string)
         } else {
             nil

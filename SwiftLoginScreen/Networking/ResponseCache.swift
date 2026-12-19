@@ -33,9 +33,11 @@ final class RealmResponseCache: ResponseCache {
     func cachedResponse(for key: String) -> Data? {
         let p = NSPredicate(format: "url == %@", key)
         let results = CachedResponse.objects(with: p)
-        guard results.count > 0,
-              let cached = results.object(at: 0) as? CachedResponse,
-              let data = cached.data else { return nil }
+        guard
+            results.count > 0,
+            let cached = results.object(at: 0) as? CachedResponse,
+            let data = cached.data
+        else { return nil }
 
         if cached.timestamp.addingTimeInterval(ttl) > Date() {
             return data

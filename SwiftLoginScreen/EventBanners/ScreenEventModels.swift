@@ -38,9 +38,10 @@ struct ScreenEvent: Identifiable, Hashable {
     let dateText: String?
     let previousDateText: String?
 
-    init(id: String, type: ScreenEventType, title: String,
-         venue: String? = nil, dateText: String? = nil, previousDateText: String? = nil)
-    {
+    init(
+        id: String, type: ScreenEventType, title: String,
+        venue: String? = nil, dateText: String? = nil, previousDateText: String? = nil
+    ) {
         self.id = id
         self.type = type
         self.title = title
@@ -51,7 +52,9 @@ struct ScreenEvent: Identifiable, Hashable {
 
     var detailText: String {
         [venue, dateText].compactMap { value in
-            guard let value, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+            guard let value, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                return nil
+            }
             return value
         }.joined(separator: " · ")
     }

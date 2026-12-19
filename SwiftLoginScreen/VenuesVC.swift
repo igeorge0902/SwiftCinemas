@@ -28,6 +28,10 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
     var selectVenues_picture: String!
     var imdb: String!
 
+    /// Explicit movie entry takes precedence over shared admin/map picker flags.
+    /// Pickers leave this nil and retain their existing all-locations behavior.
+    var bookingMovie: MovieDataModel?
+
     /// Old flow used mapViewPage global; keep equivalent as per-instance state.
     var openedFromMapFlow: Bool {
         get { viewModel.state.openedFromMapFlow }
@@ -48,13 +52,17 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
 
     override func prepare(for segue: UIStoryboardSegue, sender _: Any?) {
         if segue.identifier == "goto_venues_details" {
+            if let bookingMovie {
+                MoviesDataManager.shared.selectedMovie = bookingMovie
+            }
             if let selectedVenueIndex, selectedVenueIndex < tableData.count {
                 viewModel.commitVenue(at: selectedVenueIndex)
-            } else if let indexPath = tableView?.indexPathForSelectedRow,
-                      indexPath.row < tableData.count
-            {
+            } else if
+                let indexPath = tableView?.indexPathForSelectedRow,
+                indexPath.row < tableData.count {
                 viewModel.commitVenue(at: indexPath.row)
             }
+            (segue.destination as? VenuesDetailsVC)?.appServices = appServices
         }
     }
 
@@ -64,10 +72,13 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
         injectAppServicesIfNeeded()
 
         configureStaticUIIfNeeded()
-        viewModel.onStateChange = { [weak self] _ in self?.tableView?.reloadData() }
-        tableView?.reloadData()
+        viewModel.onStateChange = { [weak self] state in self?.render(state) }
+        render(viewModel.state)
 
-        NotificationCenter.default.addObserver(self, selector: #selector(navigateBack), name: NSNotification.Name(rawValue: "navigateBack"), object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(navigateBack), name: NSNotification.Name(rawValue: "navigateBack"),
+            object: nil
+        )
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -76,7 +87,7 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
         // Rebuild top nav button via shared helper so style/layout stays consistent on re-entry.
         setupBackButton()
 
-        if let selectedMovie = MoviesDataManager.shared.selectedMovie {
+        if let selectedMovie = bookingMovie ?? MoviesDataManager.shared.selectedMovie {
             movieId = selectedMovie.movieId
             movieName = selectedMovie.name
             selectLarge_picture = selectedMovie.largePicture
@@ -86,7 +97,7 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
 
         resetSelectionState()
 
-        if adminPage {
+        if isAdminFlow {
             addLocation()
         } else if isMapFlow {
             addLocation()
@@ -130,24 +141,32 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: "CELL") ?? UITableViewCell(style: .subtitle, reuseIdentifier: "CELL")
+        let cell =
+            tableView.dequeueReusableCell(withIdentifier: "CELL")
+                ?? UITableViewCell(style: .subtitle, reuseIdentifier: "CELL")
         cell.selectionStyle = .none
-        cell.backgroundColor = .white
-        cell.contentView.backgroundColor = .white
+        cell.backgroundColor = VenueUIStyle.defaultRowBackground
+        cell.contentView.backgroundColor = VenueUIStyle.defaultRowBackground
         cell.contentView.layer.cornerRadius = 0
         cell.contentView.layer.masksToBounds = false
         cell.tag = indexPath.row
+        cell.accessoryView = nil
+        cell.imageView?.image = nil
+        cell.detailTextLabel?.numberOfLines = 1
+        cell.accessibilityIdentifier = "venues.row.\(indexPath.row)"
+        cell.accessibilityTraits.remove(.selected)
         cell.imageView?.layer.cornerRadius = 8
         cell.imageView?.clipsToBounds = true
 
-        if adminPage || isMapFlow {
+        if isAdminFlow || isMapFlow {
             sortVenueRowsForAdminFlows()
 
-            let data_: Location? = if isMapFlow {
-                mapFlowRows[indexPath.row]
-            } else {
-                viewModel.locationRows[indexPath.row]
-            }
+            let data_: Location? =
+                if isMapFlow {
+                    mapFlowRows[indexPath.row]
+                } else {
+                    viewModel.locationRows[indexPath.row]
+                }
 
             var s = ""
             if originalVenueName != nil {
@@ -157,15 +176,14 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
             let currentTitle = data_?.title ?? ""
             let isOriginal = currentTitle == s
             let isSelected = currentTitle == adminSelectedVenueTitle
-            let font = UIFont(name: "Courier New", size: 13.0) ?? .monospacedSystemFont(ofSize: 13, weight: .regular)
-            let selectedFont = UIFont(name: "Courier New", size: 13.0) ?? .monospacedSystemFont(ofSize: 13, weight: .semibold)
+            let font = UIFont.systemFont(ofSize: 14)
+            let selectedFont = UIFont.systemFont(ofSize: 14, weight: .semibold)
             let mutableAttributedString = NSMutableAttributedString(
                 string: currentTitle,
-                attributes: [.font: isSelected ? selectedFont : font, .foregroundColor: isSelected ? UIColor.black : UIColor.darkGray]
+                attributes: [.font: isSelected ? selectedFont : font, .foregroundColor: UIColor.label]
             )
 
             cell.textLabel?.attributedText = mutableAttributedString
-            cell.textLabel?.font = UIFont(name: "Courier New", size: 12.0) ?? .monospacedSystemFont(ofSize: 12, weight: .regular)
             let marker = isOriginal ? "(original)" : (isSelected ? "(new selection)" : "")
             let statusLine = marker.isEmpty ? "" : "\(marker) |"
             if let data_, expandedAdminVenueIds.contains(data_.locationId) {
@@ -175,25 +193,42 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
                 cell.detailTextLabel?.text = statusLine
                 cell.detailTextLabel?.numberOfLines = 1
             }
-            cell.detailTextLabel?.font = .systemFont(ofSize: 10, weight: .regular)
+            cell.detailTextLabel?.font = .systemFont(ofSize: 12)
             cell.detailTextLabel?.lineBreakMode = .byTruncatingTail
             cell.detailTextLabel?.textColor = VenueUIStyle.detailText
             // Keep selection highlight on the whole row, including accessory area.
             applyRowSelectionBackground(cell, isSelected: isSelected)
+            if isSelected {
+                cell.accessibilityTraits.insert(.selected)
+            }
             cell.accessoryType = .none
             cell.accessoryView = makeVenueAccessory(capacity: data_?.capacity, isSelected: isSelected)
 
         } else {
             // TableData.sort { ($0.title ?? "") < ($1.title ?? "")}
             let data = tableData[indexPath.row]
+            cell.imageView?.image = UIImage(systemName: "photo")
 
-            let myTextAttribute = [convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont(name: "Courier New", size: 13.0)!]
-            let detailText = NSMutableAttributedString(string: data.name, attributes: convertToOptionalNSAttributedStringKeyDictionary(myTextAttribute))
+            let myTextAttribute = [
+                convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont.systemFont(
+                    ofSize: 14, weight: .semibold
+                ),
+            ]
+            let detailText = NSMutableAttributedString(
+                string: data.name,
+                attributes: convertToOptionalNSAttributedStringKeyDictionary(myTextAttribute)
+            )
 
             cell.textLabel?.attributedText = detailText
             cell.detailTextLabel?.text = data.address
-            cell.detailTextLabel?.textColor = UIColor.black.withAlphaComponent(0.65)
+            cell.detailTextLabel?.font = .systemFont(ofSize: 12)
+            cell.detailTextLabel?.textColor = .secondaryLabel
             cell.accessoryType = .disclosureIndicator
+            let isSelected = selectedVenueIndex == indexPath.row
+            applyRowSelectionBackground(cell, isSelected: isSelected)
+            if isSelected {
+                cell.accessibilityTraits.insert(.selected)
+            }
 
             let urlString = URLManager.image(data.venuesPicture)
 
@@ -202,7 +237,10 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
                 do {
                     let imgData = try await appServices.images.getData(urlString: urlString, realmCache: true)
                     let image = UIImage(data: imgData)
-                    if let updatedCell = tableView.cellForRow(at: indexPath) {
+                    if
+                        tableData.indices.contains(indexPath.row),
+                        tableData[indexPath.row].venuesId == data.venuesId,
+                        let updatedCell = tableView.cellForRow(at: indexPath) {
                         guard updatedCell.tag == indexPath.row else { return }
                         updatedCell.imageView?.image = image
                         updatedCell.setNeedsLayout()
@@ -217,7 +255,7 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
     }
 
     func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
-        if adminPage {
+        if isAdminFlow {
             viewModel.locationRows.count
 
         } else if isMapFlow {
@@ -228,7 +266,7 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
     }
 
     func tableView(_: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        if adminPage {
+        if isAdminFlow {
             return isExpandedAdminRow(indexPath) ? expandedAdminRowHeight : compactRowHeight
         }
         if isMapFlow {
@@ -238,7 +276,7 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
     }
 
     func tableView(_: UITableView, didSelectRowAt indexPath: IndexPath) {
-        if adminPage, tableData.isEmpty {
+        if isAdminFlow, tableData.isEmpty {
             viewModel.selectAdminLocation(at: indexPath.row)
             tableView.reloadData()
 
@@ -257,19 +295,20 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
             detailsLabel.text = "📍 Venue: \(data.name)\n🏠 Address: \(data.address)"
             continueButton.isEnabled = true
             continueButton.backgroundColor = .black
+            tableView.reloadData()
         }
     }
 
     // MARK: Private
 
     private enum VenueUIStyle {
-        static let selectedRowBackground = UIColor(white: 0.95, alpha: 1)
-        static let defaultRowBackground = UIColor.white
-        static let accessoryChipBackground = UIColor(white: 0.94, alpha: 1)
-        static let accessoryChipBorder = UIColor(white: 0.85, alpha: 1)
-        static let accessoryText = UIColor(white: 0.35, alpha: 1)
-        static let detailText = UIColor(white: 0.40, alpha: 1)
-        static let disabledButtonBackground = UIColor(white: 0.70, alpha: 1)
+        static let selectedRowBackground = UIColor.tertiarySystemFill
+        static let defaultRowBackground = UIColor.secondarySystemGroupedBackground
+        static let accessoryChipBackground = UIColor.tertiarySystemFill
+        static let accessoryChipBorder = UIColor.separator
+        static let accessoryText = UIColor.secondaryLabel
+        static let detailText = UIColor.secondaryLabel
+        static let disabledButtonBackground = UIColor.systemGray
     }
 
     private let compactRowHeight: CGFloat = 60
@@ -277,6 +316,7 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
     private let standardVenueRowHeight: CGFloat = 94
 
     private var backButton: UIButton!
+    private let statusLabel = UILabel()
     private var selectedVenueIndex: Int? {
         viewModel.state.selectedVenueIndex
     }
@@ -291,8 +331,12 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
 
     private var hasConfiguredStaticUI = false
 
+    private var isAdminFlow: Bool {
+        bookingMovie == nil && adminPage
+    }
+
     private var isMapFlow: Bool {
-        viewModel.isMapFlow
+        bookingMovie == nil && viewModel.isMapFlow
     }
 
     private var mapFlowRows: [Location] {
@@ -302,16 +346,21 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
     private func configureStaticUIIfNeeded() {
         guard !hasConfiguredStaticUI else { return }
         hasConfiguredStaticUI = true
-        view.backgroundColor = .white
+        view.backgroundColor = .systemGroupedBackground
+        view.accessibilityIdentifier = "venues.list.screen"
         setupBackButton()
         setupTableView()
         setupDetailsView()
     }
 
     private func setupBackButton() {
-        backButton = addTopNavigationButtons([
-            (title: "‹ Back", action: #selector(VenuesVC.navigateBack)),
-        ], topOffset: 12).first
+        backButton =
+            addTopNavigationButtons(
+                [
+                    (title: "‹ Back", action: #selector(VenuesVC.navigateBack)),
+                ], topOffset: 12
+            ).first
+        backButton.accessibilityIdentifier = "venues.list.back"
     }
 
     private func setupTableView() {
@@ -320,23 +369,36 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
         tableView.delegate = self
         tableView.isScrollEnabled = true
         tableView.clipsToBounds = true
-        tableView.separatorStyle = .none
-        tableView.backgroundColor = .white
+        tableView.separatorStyle = .singleLine
+        tableView.tableFooterView = UIView(frame: .zero)
+        tableView.backgroundColor = .secondarySystemGroupedBackground
+        tableView.layer.cornerRadius = 14
+        tableView.accessibilityIdentifier = "venues.list.table"
         tableView.contentInset = UIEdgeInsets(top: 6, left: 0, bottom: 2, right: 0)
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = compactRowHeight
-        let longPress = UILongPressGestureRecognizer(target: self, action: #selector(handleAdminVenueLongPress(_:)))
+        statusLabel.font = .preferredFont(forTextStyle: .body)
+        statusLabel.adjustsFontForContentSizeCategory = true
+        statusLabel.textColor = .secondaryLabel
+        statusLabel.textAlignment = .center
+        statusLabel.numberOfLines = 0
+        statusLabel.accessibilityIdentifier = "venues.list.status"
+        let longPress = UILongPressGestureRecognizer(
+            target: self, action: #selector(handleAdminVenueLongPress(_:))
+        )
         longPress.minimumPressDuration = 0.35
         tableView.addGestureRecognizer(longPress)
         view.addSubview(tableView)
     }
 
     @objc private func handleAdminVenueLongPress(_ gesture: UILongPressGestureRecognizer) {
-        guard gesture.state == .began,
-              adminPage,
-              let tableView,
-              let indexPath = tableView.indexPathForRow(at: gesture.location(in: tableView)),
-              indexPath.row < viewModel.locationRows.count else { return }
+        guard
+            gesture.state == .began,
+            isAdminFlow,
+            let tableView,
+            let indexPath = tableView.indexPathForRow(at: gesture.location(in: tableView)),
+            indexPath.row < viewModel.locationRows.count
+        else { return }
         viewModel.toggleExpandedLocation(at: indexPath.row)
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         tableView.reloadRows(at: [indexPath], with: .none)
@@ -344,24 +406,26 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
 
     private func setupDetailsView() {
         detailsView = UIView(frame: .zero)
-        detailsView.backgroundColor = UIColor(white: 0.96, alpha: 1)
-        detailsView.layer.borderColor = UIColor.black.withAlphaComponent(0.08).cgColor
-        detailsView.layer.borderWidth = 1
+        detailsView.backgroundColor = .secondarySystemGroupedBackground
+        detailsView.layer.cornerRadius = 14
 
         detailsLabel = UILabel(frame: .zero)
         detailsLabel.numberOfLines = 0
         detailsLabel.textAlignment = .left
         detailsLabel.font = UIFont.systemFont(ofSize: 14, weight: .semibold)
-        detailsLabel.textColor = .black
+        detailsLabel.textColor = .label
         detailsLabel.text = "Select a venue to see details here."
+        detailsLabel.accessibilityIdentifier = "venues.list.selection"
 
         continueButton = UIButton(type: .system)
         continueButton.setTitle("Continue to Venue Details", for: .normal)
-        continueButton.titleLabel?.font = .systemFont(ofSize: 14, weight: .bold)
+        continueButton.titleLabel?.font = .systemFont(ofSize: 14, weight: .semibold)
         continueButton.setTitleColor(.white, for: .normal)
         continueButton.backgroundColor = VenueUIStyle.disabledButtonBackground
-        continueButton.layer.cornerRadius = 12
+        continueButton.layer.cornerRadius = 14
+        continueButton.contentEdgeInsets = UIEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
         continueButton.isEnabled = false
+        continueButton.accessibilityIdentifier = "venues.list.continue"
         continueButton.addTarget(self, action: #selector(continueToVenueDetails), for: .touchUpInside)
 
         detailsView.addSubview(detailsLabel)
@@ -373,33 +437,52 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
         let safeBottom = max(view.safeAreaInsets.bottom, 12)
         layoutTopNavigationButtons([backButton].compactMap(\.self), topOffset: 12)
 
-        let detailsHeight: CGFloat = (adminPage || isMapFlow) ? 0 : 170
+        let detailsHeight: CGFloat = (isAdminFlow || isMapFlow) ? 0 : 170
         if detailsHeight > 0 {
             detailsView.isHidden = false
             detailsView.frame = CGRect(
-                x: 0,
+                x: 12,
                 y: view.bounds.height - detailsHeight - safeBottom,
-                width: view.bounds.width,
+                width: max(0, view.bounds.width - 24),
                 height: detailsHeight + safeBottom
             )
             detailsLabel.frame = CGRect(x: 16, y: 14, width: detailsView.bounds.width - 32, height: 78)
-            continueButton.frame = CGRect(x: 16, y: detailsLabel.frame.maxY + 10, width: detailsView.bounds.width - 32, height: 46)
+            continueButton.frame = CGRect(
+                x: 16, y: detailsLabel.frame.maxY + 10, width: detailsView.bounds.width - 32, height: 46
+            )
         } else {
             detailsView.isHidden = true
         }
 
         let tableTop = backButton.frame.maxY + 12
-        let tableBottom = detailsView.isHidden ? (safeBottom + 8) : detailsView.frame.height
+        let tableBottom =
+            detailsView.isHidden ? (safeBottom + 8) : (view.bounds.height - detailsView.frame.minY + 10)
         tableView.frame = CGRect(
-            x: 0,
+            x: 12,
             y: tableTop,
-            width: view.bounds.width,
+            width: max(0, view.bounds.width - 24),
             height: max(0, view.bounds.height - tableTop - tableBottom)
         )
     }
 
+    private func render(_ state: VenuesViewModel.State) {
+        tableView.reloadData()
+        guard tableView.numberOfRows(inSection: 0) == 0 else {
+            tableView.backgroundView = nil
+            return
+        }
+        if state.isLoading {
+            statusLabel.text = "Loading venues…"
+        } else if state.error != nil {
+            statusLabel.text = "Unable to load venues."
+        } else {
+            statusLabel.text = "No venues available."
+        }
+        tableView.backgroundView = statusLabel
+    }
+
     private func resetSelectionState() {
-        guard !adminPage, !isMapFlow else { return }
+        guard !isAdminFlow, !isMapFlow else { return }
         viewModel.resetSelection()
         detailsLabel.text = "Select a venue to see details here."
         continueButton?.isEnabled = false
@@ -419,7 +502,7 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
     }
 
     private func isExpandedAdminRow(_ indexPath: IndexPath) -> Bool {
-        guard adminPage else { return false }
+        guard isAdminFlow else { return false }
         sortVenueRowsForAdminFlows()
         guard indexPath.row < viewModel.locationRows.count else { return false }
         let location = viewModel.locationRows[indexPath.row]
@@ -427,7 +510,8 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
     }
 
     private func applyRowSelectionBackground(_ cell: UITableViewCell, isSelected: Bool) {
-        let background = isSelected ? VenueUIStyle.selectedRowBackground : VenueUIStyle.defaultRowBackground
+        let background =
+            isSelected ? VenueUIStyle.selectedRowBackground : VenueUIStyle.defaultRowBackground
         cell.backgroundColor = background
         cell.contentView.backgroundColor = background
     }
@@ -446,7 +530,8 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
         capacityLabel.translatesAutoresizingMaskIntoConstraints = false
 
         let container = UIView(frame: CGRect(x: 0, y: 0, width: 108, height: 24))
-        container.backgroundColor = isSelected ? VenueUIStyle.selectedRowBackground : VenueUIStyle.defaultRowBackground
+        container.backgroundColor =
+            isSelected ? VenueUIStyle.selectedRowBackground : VenueUIStyle.defaultRowBackground
         container.addSubview(capacityLabel)
 
         NSLayoutConstraint.activate([
@@ -466,7 +551,10 @@ private func convertFromNSAttributedStringKey(_ input: NSAttributedString.Key) -
 }
 
 /// Helper function inserted by Swift 4.2 migrator.
-private func convertToOptionalNSAttributedStringKeyDictionary(_ input: [String: Any]?) -> [NSAttributedString.Key: Any]? {
+private func convertToOptionalNSAttributedStringKeyDictionary(_ input: [String: Any]?)
+    -> [NSAttributedString.Key: Any]? {
     guard let input else { return nil }
-    return Dictionary(uniqueKeysWithValues: input.map { key, value in (NSAttributedString.Key(rawValue: key), value) })
+    return Dictionary(
+        uniqueKeysWithValues: input.map { key, value in (NSAttributedString.Key(rawValue: key), value) }
+    )
 }

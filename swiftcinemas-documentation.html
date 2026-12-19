@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Current SwiftCinemas architecture, component interactions, seat data lineage, and selected API contracts. Source-reviewed October 22, 2026.">
+<meta name="description" content="Current SwiftCinemas architecture, navigation, event presentation, local validation pointers, and selected API contracts. Source-reviewed December 15, 2026.">
 <title>SwiftCinemas — Current Architecture &amp; Interaction Reference</title>
 <style>
   :root {
@@ -114,6 +114,7 @@
   <p class="section-title">Boundaries &amp; evidence</p>
   <ul>
     <li><a href="#operational-dependencies">Operational dependencies</a></li>
+    <li><a href="#development">Local setup &amp; validation</a></li>
     <li><a href="#evidence-scope">Evidence &amp; limitations</a></li>
   </ul>
 </nav>
@@ -124,7 +125,7 @@
   <span class="badge badge-blue">Architecture explanation + selected reference</span>
   <span class="badge badge-green">Source-reviewed</span>
   <span class="badge badge-orange">Not a live-deployment audit</span>
-  <p><strong>Revision:</strong> <time datetime="2026-10-22">October 22, 2026</time>.
+  <p><strong>Revision:</strong> <time datetime="2026-12-15">December 15, 2026</time>.
     Written for product and architecture stakeholders; the reference sections support developers reviewing client/backend interactions.</p>
   <div class="card">
     <h3>The current system in five points</h3>
@@ -136,8 +137,9 @@
       <li><strong>Freshness and delivery have limits.</strong> GET response caching is opt-in. Supported incoming screen-news events display an app-wide foreground toast; they do not automatically refresh views or seat state.</li>
     </ul>
   </div>
-  <p><strong>Scope:</strong> component ownership, representative flows, seat rendering and data lineage, headers/statuses, and simplified endpoint payloads.
-    Installation steps, project history, exhaustive file inventories, future roadmaps, and step-by-step admin procedures are intentionally outside this page.</p>
+  <p><strong>Scope:</strong> component ownership, navigation and representative flows, event presentation, seat rendering and data lineage, headers/statuses,
+    selected endpoint payloads, and pointers to the existing local build/test workflow. Detailed dependency installation, project history,
+    exhaustive file inventories, future roadmaps, and step-by-step admin procedures remain outside this page.</p>
 </section>
 
 <section id="system-context">
@@ -229,13 +231,19 @@
         <tr><td><code>/login</code><br><code>LoginGatewayService</code></td><td>Servlet-based authentication/session gateway; forwards selected checkout, purchase, and admin requests.</td><td>Yes.</td></tr>
         <tr><td><code>/mbooks-1/rest/book</code><br><code>MbooksService</code></td><td>Movie/Venue controllers and services; Checkout/Purchase controllers own downstream booking/payment APIs.</td><td>No for direct catalog, seat, and screening-admin calls. Checkout/purchase calls from iOS use the login gateway.</td></tr>
         <tr><td><code>/mbook-1/ws</code><br><code>WebSocketManager</code></td><td>Device-addressed WebSocket connections and screen-news delivery. mbook also owns account/news REST APIs.</td><td>No for the WebSocket connection.</td></tr>
-        <tr><td><code>/simple-service-webapp/webapi/myresource</code><br><code>ImageResourceService</code></td><td>Image resources, including movie, venue, and profile image routes.</td><td>No for image GETs.</td></tr>
+        <tr><td><code>/simple-service-webapp/webapi/myresource</code><br><code>ImageResourceService</code></td><td>Image GET API for movie, venue, general, and profile image routes.</td><td>No for image GETs.</td></tr>
         <tr><td><code>movie-database-imdb-alternative.p.rapidapi.com</code><br><code>RapidMovieDatabaseService</code></td><td>External metadata API, requested with an absolute URL.</td><td>No; outside the Cinemas reverse-proxy path.</td></tr>
       </tbody>
     </table>
   </div>
+  <p><strong>Image boundary:</strong> <code>k8infra/pictures/</code> contains host-side image assets; the image service reads a filesystem directory that is
+    mounted as <code>/pictures</code> in Kubernetes. These are filesystem paths; the client-facing profile-image API is a GET under
+    <code>/simple-service-webapp/webapi/myresource/images/profiles/{image}</code>. The profile-picture upload/OpenCV-JNI work is proposed in
+    <code>.ai/specs/features/System/speckit.system.profile-picture-upload-opencv-jni.specify</code> and tracked in
+    <code>.ai/specs/features/System/speckit.system.profile-picture-upload-opencv-jni.tasks</code>; it is not verified current integration.</p>
   <p class="evidence">Evidence: <code>Networking/URLManager.swift</code>, <code>Networking/BackendServices.swift</code>;
-    repository-root <code>k8infra/quarkus-backend.yaml</code> (Apache ProxyPass rules, service ports, NGINX ingress).
+    <code>simple-service-webapp-quarkus/src/main/java/com/example/rest/ImageResource.java</code> and its <code>README.md</code>,
+    repository-root <code>k8infra/quarkus-backend.yaml</code> (Apache ProxyPass rules, service ports, NGINX ingress and pictures mount).
     Configuration establishes intended routing, not the state of a running deployment.</p>
 </section>
 
@@ -243,6 +251,10 @@
   <h2>2. iOS component responsibilities</h2>
   <p>The app combines UIKit/storyboard navigation, incremental MVVM, shared data managers, and selected SwiftUI hosts.
     The common chain is useful for understanding the system, but it is not a rule followed by every screen.</p>
+  <p><strong>The storyboard remains the primary navigation composition.</strong> The main browse-to-book path moves from movie browsing through venue/date selection and seat selection
+    into <code>BasketVC</code>. The venues migration hosts a SwiftUI selection flow, then returns selected context and <code>AppServices</code> to storyboard
+    <code>VenuesDetailsVC</code>. SwiftUI is also used for Braintree <code>CardFields</code> within <code>BasketVC</code>. <code>HomeVC</code> exposes
+    basket and nearby-venue actions; <code>MenuVC</code> provides account, purchases, admin, screen-news settings, and News Events entry points.</p>
   <pre><code>Common UIKit flow:
 View controller → view model → shared data manager
   → service wrapper → Endpoint → APIClient → URLSession.data(for:)
@@ -695,11 +707,16 @@ ticketsToBeCancelled = {"ticketIds":[101,102]}</code></pre>
         Local display is not an availability guarantee; checkout must recheck under backend locks.</p>
     </div>
     <div class="card">
-      <h3>Screen events are selective delivery</h3>
+      <h3>Live screen events and News Events are separate flows</h3>
       <p>Successful screening create, update, and delete publish mbooks events through Kafka to mbook.
         Kafka's serialized Java event representation and WebSocket JSON are different contracts.</p>
       <p><code>/mbook-1/ws</code> requires a nonblank <code>deviceId</code> query parameter. Screen-news delivery resolves that device to exactly one distinct active user and checks their screen-news preference.
-        This is not a send-to-all-connected-clients rule. AppDelegate binds the receiving WebSocket manager to an app-wide foreground toast above navigation and modal screens. While inactive or awaiting the app window, only the latest event is retained for display on activation. Events do not automatically refresh views or seat state.</p>
+        This is not a send-to-all-connected-clients rule. AppDelegate connects received events to an app-wide foreground toast above navigation and modal screens.
+        Only the latest undismissed event is retained while inactive or before a usable window is available; it is shown on activation for four seconds.
+        Tapping the live toast currently dismisses it—the event-to-screen navigation is not implemented. Events do not automatically refresh views or seat state.</p>
+      <p>This live toast is separate from the account <strong>News Events</strong> inbox. <code>MenuVC</code> refreshes unread summaries through the login gateway;
+        the unread banner opens a compact type summary and a details/list flow, while the separate full-list action includes read and unread messages.
+        Mark-read and delete operations use gateway endpoints. These inbox summaries are not the WebSocket toast buffer.</p>
     </div>
   </div>
   <div class="table-scroll">
@@ -719,8 +736,8 @@ ticketsToBeCancelled = {"ticketIds":[101,102]}</code></pre>
           An in-progress UI guard is not proof of distributed idempotency or atomic payment/reservation recovery.</td></tr>
         <tr><td>Events</td><td>Kafka producer/consumer compatibility, active-session lookup, stored preference, WebSocket route/device ID, and a connected client are dependencies for screen-news delivery.
           Static wiring does not establish end-to-end delivery or UI reaction.</td></tr>
-        <tr><td>Images / external metadata</td><td>The image service needs its picture files and correct path composition. RapidAPI uses a separate absolute host and provider credentials.
-          Neither remote availability nor credential validity was tested; credentials must not be copied into documentation.</td></tr>
+        <tr><td>Images / external metadata</td><td><code>k8infra/pictures/</code> is the host-side asset source; the image service reads the mounted runtime directory and exposes image GET routes.
+          The profile upload/OpenCV-JNI proposal is not verified implementation. RapidAPI uses a separate absolute host; remote availability was not tested.</td></tr>
       </tbody>
     </table>
   </div>
@@ -731,15 +748,33 @@ ticketsToBeCancelled = {"ticketIds":[101,102]}</code></pre>
     Cross-client safeguards and persistence ownership are also recorded in <code>.ai/constitution/constitution.md</code> and <code>.ai/agents/AGENTS.md</code>.</p>
 </section>
 
+<section id="development">
+  <h2>10. Local setup &amp; validation pointers</h2>
+  <p>Use the shared Xcode workspace and scheme for app work; the repository provides a focused REST contract-test script rather than a separate root-level setup guide.</p>
+  <ul>
+    <li><strong>Open and build:</strong> open <code>SwiftCinemas.xcworkspace</code> in Xcode and select the shared <code>SwiftCinemas</code> scheme.
+      Choose an installed simulator destination. The scheme's test action uses <code>SwiftCinemasTests/SwiftCinemas.xctestplan</code>.</li>
+    <li><strong>Focused mocked contract tests:</strong> from the module root, run <code>scripts/run-rest-test.sh mocked</code>.
+      Mocked mode is the default. The script's default destination is iPhone 17 / iOS 26.1; set <code>IOS_SIM_DESTINATION</code> to a destination available locally when needed.</li>
+    <li><strong>Opt-in live smoke test:</strong> <code>scripts/run-rest-test.sh real SwiftCinemasTests/VenueForMoviesIntegrationTests/testLocations_LiveSmokeWhenRealBackendEnabled</code>
+      makes a real backend request and requires that configured service to be reachable. Running it against the service is required to establish live endpoint behavior; it was not run for this documentation update.</li>
+    <li><strong>Coverage details:</strong> see <code>SwiftCinemasTests/README.md</code> for backend modes, test coverage, and the runner behavior.
+      It describes selected location/search contract tests, not comprehensive app, payment, or event-flow coverage.</li>
+  </ul>
+  <p class="evidence">Evidence: <code>SwiftCinemas.xcodeproj/xcshareddata/xcschemes/SwiftCinemas.xcscheme</code>,
+    <code>SwiftCinemasTests/README.md</code>, and <code>scripts/run-rest-test.sh</code>. No build, test, simulator, or live-service validation was run for this documentation-only change.</p>
+</section>
+
 <section id="evidence-scope">
-  <h2>10. Evidence, assumptions &amp; verification limits</h2>
+  <h2>11. Evidence, assumptions &amp; verification limits</h2>
   <p><strong>Reading the source references:</strong> unqualified Swift paths are relative to <code>SwiftCinemas/SwiftLoginScreen/</code>.
     Java paths after a service name are relative to that module's <code>src/main/java/com/dalogin/</code>, <code>com/jeet/</code>,
     or (for images) <code>com/example/</code>. Infrastructure and <code>.ai/</code> paths are repository-root relative.</p>
   <ul>
     <li><strong>Current-state basis:</strong> local source and configuration inspected for this revision. Older documentation and migration plans provide context, not authority over current implementation.</li>
-    <li><strong>Existing artifacts consulted:</strong> <code>.ai/specs/legacy-specify/features/SwiftUI_migration/speckit.migration.mvvm.implementation-plan.md</code>
-      records the scoped extraction and retained caches. The historical <code>api-to-datamanager-mapping.md</code> includes superseded names;
+    <li><strong>Existing artifacts consulted:</strong> <code>.ai/specs/legacy-specify/features/SwiftUI_migration/speckit.migration.mvvm.implementation-plan.md</code>,
+      the shared Xcode scheme, <code>SwiftCinemasTests/README.md</code>, and <code>scripts/run-rest-test.sh</code>.
+      The migration plan records the scoped extraction and retained caches. The historical <code>api-to-datamanager-mapping.md</code> includes superseded names;
       this page uses the current Swift properties instead.</li>
     <li><strong>Illustrative data:</strong> examples describe shapes, not real catalogue records, valid credentials, approved prices, or operational test fixtures. Array order and omitted fields are not newly specified business rules.</li>
     <li><strong>One-argument dates helper:</strong> the Swift wrapper still exposes <code>dates(screenId:)</code>, and a manager helper calls it.
@@ -767,14 +802,14 @@ ticketsToBeCancelled = {"ticketIds":[101,102]}</code></pre>
           <tr><td>Simplified endpoint payloads</td><td>Keep: supplies concrete, non-sensitive wire examples supporting the interactions described.</td></tr>
           <tr><td>Caching, payments, screen-news</td><td>Condense: directly affects freshness, booking outcome, and event expectations.</td></tr>
           <tr><td>Admin details</td><td>Keep only mutation shapes and event linkage; remove procedural walkthroughs and broad cascade claims.</td></tr>
-          <tr><td>Build/setup, dependency inventory, project history, exhaustive source list, roadmap and speculative integrations</td><td>Remove from this page: not required to explain current architecture; historical or future claims must not masquerade as current functionality.</td></tr>
+          <tr><td>Detailed setup, dependency inventory, project history, exhaustive source list, and roadmap</td><td>Keep concise local build/test pointers; leave lengthy setup and historical material to their owning files. Do not present proposals as current functionality.</td></tr>
         </tbody>
       </table>
     </div>
   </details>
 </section>
 <footer>
-  <p>SwiftCinemas architecture and selected interaction reference · Revised October 22, 2026.
+  <p>SwiftCinemas architecture and selected interaction reference · Revised December 15, 2026.
     Repository source/configuration is the basis; live behavior must be validated separately.</p>
   <p><a href="#overview">Back to overview</a></p>
 </footer>

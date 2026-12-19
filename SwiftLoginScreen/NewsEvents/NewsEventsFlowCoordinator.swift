@@ -90,7 +90,8 @@ final class NewsEventsFlowCoordinator: NSObject, UIAdaptivePresentationControlle
 
     func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
         // Interactive (swipe) dismissal of the full list closes that whole flow.
-        guard let flow = fullListFlow, presentationController.presentedViewController === flow.nav else { return }
+        guard let flow = fullListFlow, presentationController.presentedViewController === flow.nav
+        else { return }
         closeFullList()
     }
 
@@ -186,10 +187,12 @@ final class NewsEventsFlowCoordinator: NSObject, UIAdaptivePresentationControlle
         panel.view.translatesAutoresizingMaskIntoConstraints = false
         host.view.addSubview(panel.view)
         let guide = host.view.safeAreaLayoutGuide
-        let vertical = switch placement {
-        case .top: panel.view.topAnchor.constraint(equalTo: guide.topAnchor, constant: inset)
-        case .bottom: panel.view.bottomAnchor.constraint(equalTo: guide.bottomAnchor, constant: -inset)
-        }
+        let vertical =
+            switch placement {
+            case .top: panel.view.topAnchor.constraint(equalTo: guide.topAnchor, constant: inset)
+            case .bottom:
+                panel.view.bottomAnchor.constraint(equalTo: guide.bottomAnchor, constant: -inset)
+            }
         NSLayoutConstraint.activate([
             panel.view.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 14),
             panel.view.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -14),
@@ -225,7 +228,9 @@ final class NewsEventsFlowCoordinator: NSObject, UIAdaptivePresentationControlle
 
     // MARK: Shared navigation
 
-    private func configureList(_ list: NewsEventsListViewController, nav: UINavigationController, in flow: Flow) {
+    private func configureList(
+        _ list: NewsEventsListViewController, nav: UINavigationController, in flow: Flow
+    ) {
         list.onSelectEvent = { [weak self, weak flow, weak nav] eventId in
             guard let self, let flow, let nav else { return }
             openEvent(eventId, in: flow, nav: nav)
@@ -243,7 +248,9 @@ final class NewsEventsFlowCoordinator: NSObject, UIAdaptivePresentationControlle
         if let top = nav.topViewController as? NewsEventDetailViewController, top.eventId == eventId {
             return
         }
-        let detail = NewsEventDetailViewController(item: item, detailsStatus: flow.viewModel.state.detailsStatus)
+        let detail = NewsEventDetailViewController(
+            item: item, detailsStatus: flow.viewModel.state.detailsStatus
+        )
         detail.onDelete = { [weak self, weak flow, weak detail] id in
             guard let self, let flow else { return }
             detail?.setDeleting(true)
@@ -279,10 +286,10 @@ final class NewsEventsFlowCoordinator: NSObject, UIAdaptivePresentationControlle
             defer { completion?() }
             do {
                 try await viewModel.deleteMessage(eventId)
-                if let nav = flow.nav,
-                   let detail = nav.topViewController as? NewsEventDetailViewController,
-                   detail.eventId == eventId
-                {
+                if
+                    let nav = flow.nav,
+                    let detail = nav.topViewController as? NewsEventDetailViewController,
+                    detail.eventId == eventId {
                     nav.popViewController(animated: true)
                 }
                 self?.didMutateNewsEvents()
@@ -340,10 +347,14 @@ final class NewsEventsFlowCoordinator: NSObject, UIAdaptivePresentationControlle
     private func presentError(_ error: Error, retry: (() -> Void)? = nil) {
         guard let presenter = topPresenter() else { return }
         if let appError = error as? AppError, case .activationRequired(voucherActive: false) = appError {
-            presenter.presentAlert(withTitle: "Warning!", message: error.userMessage, action: .resendActivation)
+            presenter.presentAlert(
+                withTitle: "Warning!", message: error.userMessage, action: .resendActivation
+            )
             return
         }
-        let alert = UIAlertController(title: Self.errorTitle, message: error.userMessage, preferredStyle: .alert)
+        let alert = UIAlertController(
+            title: Self.errorTitle, message: error.userMessage, preferredStyle: .alert
+        )
         if let retry {
             alert.addAction(UIAlertAction(title: "Retry", style: .default) { _ in retry() })
         }

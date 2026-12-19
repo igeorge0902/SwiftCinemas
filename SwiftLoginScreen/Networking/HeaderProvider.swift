@@ -7,12 +7,14 @@ protocol HeaderProvider: Sendable {
     func headers() -> [String: String]
 }
 
-/// Same session headers as ``GeneralRequestManager.dataTask`` for `https://…` hosts (`Ciphertext`, `X-Token`, `X-Device`).
+/// Same session headers as ``GeneralRequestManager.dataTask`` for `https://…` hosts (`Ciphertext`, `X-Token`,
+/// `X-Device`).
 final class SessionHeaderProvider: HeaderProvider {
     func headers() -> [String: String] {
-        let xtoken = SecureStore.get("X-Token")
-            ?? (UserDefaults.standard.value(forKey: "X-Token") as? String)
-            ?? ""
+        let xtoken =
+            SecureStore.get("X-Token")
+                ?? (UserDefaults.standard.value(forKey: "X-Token") as? String)
+                ?? ""
         return [
             "Ciphertext": xtoken,
             "X-Token": "client-secret",

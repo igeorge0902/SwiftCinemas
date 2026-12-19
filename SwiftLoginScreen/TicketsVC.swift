@@ -5,10 +5,9 @@ import Foundation
 import PDFKit
 import UIKit
 
-/**
- Displays ticket data for completed purchases.
- */
-class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewDelegate, UICollectionViewDelegateFlowLayout, HasAppServices {
+/// Displays ticket data for completed purchases.
+class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewDelegate,
+    UICollectionViewDelegateFlowLayout, HasAppServices {
     // MARK: Lifecycle
 
     deinit {
@@ -69,12 +68,14 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
         collectionView.dataSource = self
         collectionView.alwaysBounceVertical = true
         collectionView.register(FeedCells.self, forCellWithReuseIdentifier: "FeedCell")
-        collectionView.backgroundColor = UIColor(white: 0.95, alpha: 1)
+        collectionView.backgroundColor = .systemGroupedBackground
 
         view.addSubview(collectionView)
         view.sendSubviewToBack(collectionView)
 
-        let longPress = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress(_:)))
+        let longPress = UILongPressGestureRecognizer(
+            target: self, action: #selector(handleLongPress(_:))
+        )
         collectionView.addGestureRecognizer(longPress)
 
         configureRefreshToast()
@@ -143,7 +144,9 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
         pdfViewController.view.addSubview(shareButton)
 
         // Create Close Button
-        let closeButton = UIButton(frame: CGRect(x: view.frame.width / 2, y: 50, width: view.frame.width / 2, height: 34))
+        let closeButton = UIButton(
+            frame: CGRect(x: view.frame.width / 2, y: 50, width: view.frame.width / 2, height: 34)
+        )
         closeButton.setTitle("Close", for: UIControl.State.normal)
         stylePdfActionButton(closeButton)
         closeButton.addTarget(self, action: #selector(closePdfView), for: .touchUpInside)
@@ -157,7 +160,9 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
             presentAlert(withTitle: "Info", message: "Open PDF preview first to share.")
             return
         }
-        let activityViewController = UIActivityViewController(activityItems: [pdfURL], applicationActivities: nil)
+        let activityViewController = UIActivityViewController(
+            activityItems: [pdfURL], applicationActivities: nil
+        )
         activityViewController.completionWithItemsHandler = { [weak self] _, completed, _, _ in
             guard let self, completed else { return }
             pdfPreviewController?.dismiss(animated: true)
@@ -175,7 +180,9 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
         for i in 0 ..< collectionView.numberOfItems(inSection: 0) {
             // Create a PDF page for each cell
             UIGraphicsBeginPDFPage()
-            if let cell = collectionView.cellForItem(at: IndexPath(item: i, section: 0)), let image = cell.snapshot() {
+            if
+                let cell = collectionView.cellForItem(at: IndexPath(item: i, section: 0)),
+                let image = cell.snapshot() {
                 let pdfPageFrame = CGRect(x: 0, y: 200, width: image.size.width, height: image.size.height)
                 image.draw(in: pdfPageFrame)
             }
@@ -183,7 +190,8 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
 
         UIGraphicsEndPDFContext()
 
-        let resourceDocPath = (FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)).last! as URL
+        let resourceDocPath =
+            (FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)).last! as URL
         pdfNameFromUrl = "YourTickets-\(filename).pdf"
         let actualPath = resourceDocPath.appendingPathComponent(pdfNameFromUrl!)
         do {
@@ -247,7 +255,7 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
     }
 
     func collectionView(_: UICollectionView, numberOfItemsInSection _: Int) -> Int {
-        if collectionData.count > 0 {
+        if !collectionData.isEmpty {
             return collectionData.count
         }
 
@@ -262,14 +270,19 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
         true
     }
 
-    func collectionView(_: UICollectionView, canPerformAction _: Selector, forItemAt _: IndexPath, withSender _: Any?) -> Bool {
+    func collectionView(
+        _: UICollectionView, canPerformAction _: Selector, forItemAt _: IndexPath, withSender _: Any?
+    ) -> Bool {
         true
     }
 
     func collectionView(_: UICollectionView, didSelectItemAt _: IndexPath) {}
 
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "FeedCell", for: indexPath) as! FeedCells
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath)
+        -> UICollectionViewCell {
+        let cell =
+            collectionView.dequeueReusableCell(withReuseIdentifier: "FeedCell", for: indexPath)
+                as! FeedCells
 
         cell.textLabel?.text = collectionData[indexPath.row].movieName
         cell.textLabel?.numberOfLines = 2
@@ -278,11 +291,26 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
         let paragrapStyle = NSMutableParagraphStyle()
         paragrapStyle.lineSpacing = 4
 
-        let title = NSMutableAttributedString(string: (cell.textLabel?.text!)!, attributes: convertToOptionalNSAttributedStringKeyDictionary([convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont(name: "Courier New", size: 14.0)!]))
+        let title = NSMutableAttributedString(
+            string: (cell.textLabel?.text!)!,
+            attributes: [
+                .font: UIFont.systemFont(ofSize: 14, weight: .semibold), .foregroundColor: UIColor.label,
+            ]
+        )
 
-        title.append(NSAttributedString(string: "\n\(collectionData[indexPath.row].movieName)", attributes: convertToOptionalNSAttributedStringKeyDictionary([convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont(name: "Courier New", size: 12.0)!, convertFromNSAttributedStringKey(NSAttributedString.Key.foregroundColor): UIColor(red: 155 / 255, green: 161 / 255, blue: 171 / 255, alpha: 1)])))
+        title.append(
+            NSAttributedString(
+                string: "\n\(collectionData[indexPath.row].movieName)",
+                attributes: [
+                    .font: UIFont.systemFont(ofSize: 12), .foregroundColor: UIColor.secondaryLabel,
+                ]
+            )
+        )
 
-        title.addAttribute(NSAttributedString.Key.paragraphStyle, value: paragrapStyle, range: NSMakeRange(0, title.string.count))
+        title.addAttribute(
+            NSAttributedString.Key.paragraphStyle, value: paragrapStyle,
+            range: NSMakeRange(0, title.string.count)
+        )
         cell.textLabel?.attributedText = title
 
         let urlMovie = URLManager.image(collectionData[indexPath.row].moviePicture)
@@ -299,14 +327,14 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
             }
         }
 
-        let text = NSMutableAttributedString(string: "Ticket details: \n Seat Row: \(collectionData[indexPath.row].seatRow), \n Seat Nr: \(collectionData[indexPath.row].seatNumber), \nDate of Screening: \n\(collectionData[indexPath.row].screeningDate), \n Venue: \(collectionData[indexPath.row].venueName)", attributes: convertToOptionalNSAttributedStringKeyDictionary([convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont(name: "Courier New", size: 14.0)!]))
+        let text = NSMutableAttributedString(
+            string:
+            "Ticket details: \n Seat Row: \(collectionData[indexPath.row].seatRow), \n Seat Nr: \(collectionData[indexPath.row].seatNumber), \nDate of Screening: \n\(collectionData[indexPath.row].screeningDate), \n Venue: \(collectionData[indexPath.row].venueName)",
+            attributes: [.font: UIFont.systemFont(ofSize: 13), .foregroundColor: UIColor.label]
+        )
 
-        cell.statusText?.backgroundColor = UIColor { traitCollection in
-            traitCollection.userInterfaceStyle == .dark ? .gray : .white
-        }
-        cell.statusText?.textColor = UIColor { traitCollection in
-            traitCollection.userInterfaceStyle == .dark ? .black : .black
-        }
+        cell.statusText?.backgroundColor = .clear
+        cell.statusText?.textColor = .label
         cell.statusText?.attributedText = text
 
         cell.contentView.subviews.compactMap { $0 as? UIButton }.forEach { $0.removeFromSuperview() }
@@ -314,12 +342,17 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
         btn.frame = cell.CancelImage!.frame
         btn.addTarget(self, action: #selector(TicketsVC.cancelTicket), for: .touchUpInside)
         btn.tag = indexPath.row
-        btn.setImage(UIImage(named: "trash"), for: .normal)
+        btn.setImage(UIImage(systemName: "trash"), for: .normal)
+        btn.tintColor = .systemRed
+        btn.accessibilityLabel = "Cancel ticket"
         btn.isHidden = deleteArmedTicketIndex != indexPath.row
         cell.contentView.addSubview(btn)
 
-        guard let filter,
-              let data = collectionData[indexPath.row].seatNumber.data(using: .isoLatin1, allowLossyConversion: false)
+        guard
+            let filter,
+            let data = collectionData[indexPath.row].seatNumber.data(
+                using: .isoLatin1, allowLossyConversion: false
+            )
         else {
             return cell
         }
@@ -334,7 +367,9 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
         return cell
     }
 
-    func collectionView(_: UICollectionView, willDisplay _: UICollectionViewCell, forItemAt _: IndexPath) {}
+    func collectionView(
+        _: UICollectionView, willDisplay _: UICollectionViewCell, forItemAt _: IndexPath
+    ) {}
 
     // MARK: Private
 
@@ -366,8 +401,12 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
     private func configureRefreshToast() {
         ticketsRefreshedToast.translatesAutoresizingMaskIntoConstraints = false
         ticketsRefreshedToast.isHidden = true
-        ticketsRefreshedToast.backgroundColor = UIColor(red: 238 / 255, green: 243 / 255, blue: 1, alpha: 1)
-        ticketsRefreshedToast.textColor = UIColor(red: 43 / 255, green: 79 / 255, blue: 147 / 255, alpha: 1)
+        ticketsRefreshedToast.backgroundColor = UIColor(
+            red: 238 / 255, green: 243 / 255, blue: 1, alpha: 1
+        )
+        ticketsRefreshedToast.textColor = UIColor(
+            red: 43 / 255, green: 79 / 255, blue: 147 / 255, alpha: 1
+        )
         ticketsRefreshedToast.layer.cornerRadius = 10
         ticketsRefreshedToast.layer.masksToBounds = true
         ticketsRefreshedToast.font = .systemFont(ofSize: 12, weight: .regular)
@@ -376,7 +415,9 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
         view.addSubview(ticketsRefreshedToast)
 
         NSLayoutConstraint.activate([
-            ticketsRefreshedToast.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 50),
+            ticketsRefreshedToast.topAnchor.constraint(
+                equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 50
+            ),
             ticketsRefreshedToast.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             ticketsRefreshedToast.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             ticketsRefreshedToast.heightAnchor.constraint(equalToConstant: 34),
@@ -386,26 +427,30 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
     private func showTicketsRefreshedToast() {
         ticketsRefreshedToast.alpha = 1
         ticketsRefreshedToast.isHidden = false
-        UIView.animate(withDuration: 0.2, delay: 1.6, options: [.curveEaseOut], animations: {
-            self.ticketsRefreshedToast.alpha = 0
-        }, completion: { _ in
-            self.ticketsRefreshedToast.isHidden = true
-            self.ticketsRefreshedToast.alpha = 1
-        })
+        UIView.animate(
+            withDuration: 0.2, delay: 1.6, options: [.curveEaseOut],
+            animations: {
+                self.ticketsRefreshedToast.alpha = 0
+            },
+            completion: { _ in
+                self.ticketsRefreshedToast.isHidden = true
+                self.ticketsRefreshedToast.alpha = 1
+            }
+        )
     }
 
     private func stylePdfActionButton(_ button: UIButton) {
-        button.backgroundColor = .black
-        button.setTitleColor(.white, for: .normal)
-        button.titleLabel?.font = .systemFont(ofSize: 13, weight: .semibold)
-        button.layer.cornerRadius = 12
+        applyTopNavigationButtonStyle(button, title: button.currentTitle ?? "")
     }
 }
 
 /// Helper function inserted by Swift 4.2 migrator.
-private func convertToOptionalNSAttributedStringKeyDictionary(_ input: [String: Any]?) -> [NSAttributedString.Key: Any]? {
+private func convertToOptionalNSAttributedStringKeyDictionary(_ input: [String: Any]?)
+    -> [NSAttributedString.Key: Any]? {
     guard let input else { return nil }
-    return Dictionary(uniqueKeysWithValues: input.map { key, value in (NSAttributedString.Key(rawValue: key), value) })
+    return Dictionary(
+        uniqueKeysWithValues: input.map { key, value in (NSAttributedString.Key(rawValue: key), value) }
+    )
 }
 
 /// Helper function inserted by Swift 4.2 migrator.

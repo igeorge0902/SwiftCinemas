@@ -1,0 +1,66 @@
+# ==========================================
+# Swift Version & Exclusions
+# ==========================================
+--swiftversion 6.0
+--exclude Pods,Carthage,.build,DerivedData,Generated,**/*.generated.swift
+
+# ==========================================
+# Indentation & Line Wrapping
+# ==========================================
+--indent 4
+--tabwidth 4
+--smarttabs enabled
+--maxwidth 120
+--wraparguments before-first
+--wrapparameters before-first
+--wrapcollections before-first
+--wrapconditions before-first
+--wraptypealiases before-first
+--closingparen balanced
+
+# ==========================================
+# Spacing & Braces
+# ==========================================
+--allman false
+--elseposition same-line
+--guardelse auto
+--commas always
+--trimwhitespace always
+--voidtype void
+--emptybraces no-space
+--operatorfunc spaced
+--ranges spaced
+
+# ==========================================
+# Imports & Organization
+# ==========================================
+--importgrouping testable-bottom
+--lineaftermarks true
+--markcategories true
+--markextensions always
+--marktypes always
+--typeblanklines remove
+
+# ==========================================
+# Clean Code & Redundancy Removal
+# ==========================================
+--self remove
+--selfrequired init
+--redundanttype inferred
+--closurevoid remove
+--patternlet hoist
+--stripunusedargs closure-only
+--enumnamespaces always
+--someany true
+--yodaswap always
+
+
+# ==========================================
+# Rules (Enable Opt-In / Disable Annoyances)
+# ==========================================
+--enable isEmpty
+--enable modifierOrder
+--enable hoistAwait
+--enable hoistTry
+--disable unusedArguments
+--disable wrapMultilineStatementBraces

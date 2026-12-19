@@ -69,9 +69,11 @@ final class NewsEventsBannerPresenter {
 
     /// Reuses the existing banner view with counts only.
     static func countsOnlySummary(_ unread: [NewsEventSummary]) -> ScreenEventsSummary {
-        ScreenEventsSummary(events: unread.map {
-            ScreenEvent(id: "news-event-\($0.eventId)", type: $0.eventType.display, title: $0.movie)
-        })
+        ScreenEventsSummary(
+            events: unread.map {
+                ScreenEvent(id: "news-event-\($0.eventId)", type: $0.eventType.display, title: $0.movie)
+            }
+        )
     }
 
     // MARK: Private
@@ -102,10 +104,11 @@ final class NewsEventsBannerPresenter {
         }
         hostView.addSubview(banner)
         let guide = hostView.safeAreaLayoutGuide
-        let vertical = switch placement {
-        case .top: banner.topAnchor.constraint(equalTo: guide.topAnchor, constant: inset)
-        case .bottom: banner.bottomAnchor.constraint(equalTo: guide.bottomAnchor, constant: -inset)
-        }
+        let vertical =
+            switch placement {
+            case .top: banner.topAnchor.constraint(equalTo: guide.topAnchor, constant: inset)
+            case .bottom: banner.bottomAnchor.constraint(equalTo: guide.bottomAnchor, constant: -inset)
+            }
         NSLayoutConstraint.activate([
             banner.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 14),
             banner.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -14),
@@ -129,11 +132,15 @@ final class NewsEventsBannerPresenter {
             return
         }
         let offset: CGFloat = placement == .top ? -12 : 12
-        UIView.animate(withDuration: 0.20, animations: {
-            banner.alpha = 0
-            banner.transform = CGAffineTransform(translationX: 0, y: offset)
-        }, completion: { _ in
-            banner.removeFromSuperview()
-        })
+        UIView.animate(
+            withDuration: 0.20,
+            animations: {
+                banner.alpha = 0
+                banner.transform = CGAffineTransform(translationX: 0, y: offset)
+            },
+            completion: { _ in
+                banner.removeFromSuperview()
+            }
+        )
     }
 }

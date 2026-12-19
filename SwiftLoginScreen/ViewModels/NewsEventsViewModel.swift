@@ -26,7 +26,7 @@ final class NewsEventsViewModel {
 
     struct Item: Equatable {
         let summary: NewsEventSummary
-        var detail: NewsEventDetails? = nil
+        var detail: NewsEventDetails?
         var readStatus: NewsEventReadStatus
 
         var id: Int {
@@ -116,7 +116,9 @@ final class NewsEventsViewModel {
                 guard let self, current == generation else { return }
                 state.detailsStatus = complete ? .complete : .incomplete
                 emit()
-                if !complete { onIncompleteStream?() }
+                if !complete {
+                    onIncompleteStream?()
+                }
             } catch {
                 guard let self, current == generation else { return }
                 state.detailsStatus = .failed
@@ -183,9 +185,11 @@ final class NewsEventsViewModel {
         let token = flowToken
         let data = data
         reconcileTask = Task { [weak self] in
-            guard let summaries = try? await data.summaries(includeRead: true),
-                  !Task.isCancelled,
-                  let self, token == flowToken else { return }
+            guard
+                let summaries = try? await data.summaries(includeRead: true),
+                !Task.isCancelled,
+                let self, token == flowToken
+            else { return }
             var fresh: [Int: NewsEventSummary] = [:]
             for summary in summaries where fresh[summary.eventId] == nil {
                 fresh[summary.eventId] = summary
@@ -234,8 +238,10 @@ final class NewsEventsViewModel {
     }
 
     private func merge(_ detail: NewsEventDetails, generation current: Int) {
-        guard current == generation, requestedIDs.contains(detail.eventId),
-              let index = state.items.firstIndex(where: { $0.id == detail.eventId }) else { return }
+        guard
+            current == generation, requestedIDs.contains(detail.eventId),
+            let index = state.items.firstIndex(where: { $0.id == detail.eventId })
+        else { return }
         state.items[index].detail = detail
         emit()
     }

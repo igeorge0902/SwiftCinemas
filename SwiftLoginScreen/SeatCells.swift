@@ -10,11 +10,17 @@ class SeatCells: UICollectionViewCell {
     override init(frame: CGRect) {
         super.init(frame: frame)
 
-        textLabel = UILabel(frame: CGRect(x: frame.width * 0.1, y: 5, width: frame.size.width, height: 14))
+        textLabel = UILabel(
+            frame: CGRect(x: frame.width * 0.1, y: 5, width: frame.size.width, height: 14)
+        )
         textLabel.font = UIFont.boldSystemFont(ofSize: UIFont.smallSystemFontSize)
         textLabel.textAlignment = .left
 
-        priceLabel = UILabel(frame: CGRect(x: frame.width * 0.1, y: frame.size.height / 2, width: frame.size.width, height: 14))
+        priceLabel = UILabel(
+            frame: CGRect(
+                x: frame.width * 0.1, y: frame.size.height / 2, width: frame.size.width, height: 14
+            )
+        )
         priceLabel.font = UIFont.boldSystemFont(ofSize: UIFont.smallSystemFontSize)
         priceLabel.textAlignment = .left
 

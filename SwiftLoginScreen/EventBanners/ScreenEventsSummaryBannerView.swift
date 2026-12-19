@@ -37,7 +37,7 @@ final class ScreenEventsSummaryBannerView: UIControl {
         layer.shadowRadius = 14
         layer.shadowOffset = CGSize(width: 0, height: 5)
 
-        iconContainer.backgroundColor = UIColor.systemBlue.withAlphaComponent(0.22)
+        iconContainer.backgroundColor = .tertiarySystemFill
         iconContainer.layer.cornerRadius = 12
         iconContainer.translatesAutoresizingMaskIntoConstraints = false
         iconView.image = UIImage(systemName: "bell.badge.fill")
@@ -58,6 +58,10 @@ final class ScreenEventsSummaryBannerView: UIControl {
         labels.alignment = .leading
 
         closeButton.setImage(UIImage(systemName: "xmark"), for: .normal)
+        closeButton.setPreferredSymbolConfiguration(
+            UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold), forImageIn: .normal
+        )
+        closeButton.contentEdgeInsets = UIEdgeInsets(top: 6, left: 6, bottom: 6, right: 6)
         closeButton.tintColor = .secondaryLabel
         closeButton.accessibilityLabel = "Dismiss screen events summary"
         closeButton.addTarget(self, action: #selector(dismissTapped), for: .touchUpInside)

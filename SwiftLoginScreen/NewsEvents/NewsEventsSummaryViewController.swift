@@ -18,7 +18,7 @@ final class NewsEventsSummaryViewController: UIViewController, NewsEventsScreen 
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
@@ -47,9 +47,12 @@ final class NewsEventsSummaryViewController: UIViewController, NewsEventsScreen 
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
         updateHeightCap()
+        view.layer.borderColor = UIColor.separator.resolvedColor(with: traitCollection).cgColor
     }
 
-    override func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {
+    override func viewWillTransition(
+        to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator
+    ) {
         super.viewWillTransition(to: size, with: coordinator)
         coordinator.animate(alongsideTransition: { [weak self] _ in
             self?.updateHeightCap()
@@ -103,16 +106,20 @@ final class NewsEventsSummaryViewController: UIViewController, NewsEventsScreen 
 
     private func buildView() {
         view.accessibilityIdentifier = "newsEvents.summaryPanel"
-        view.backgroundColor = UIColor.secondarySystemBackground.withAlphaComponent(0.97)
+        view.backgroundColor = .secondarySystemGroupedBackground
         view.layer.cornerRadius = 16
         view.layer.cornerCurve = .continuous
+        view.layer.borderWidth = 1
+        view.layer.borderColor = UIColor.separator.resolvedColor(with: traitCollection).cgColor
         view.layer.shadowColor = UIColor.black.cgColor
-        view.layer.shadowOpacity = 0.22
+        view.layer.shadowOpacity = 0.14
         view.layer.shadowRadius = 14
         view.layer.shadowOffset = CGSize(width: 0, height: 5)
 
         titleLabel.text = "News events"
-        titleLabel.font = .preferredFont(forTextStyle: .headline)
+        titleLabel.font = UIFontMetrics(forTextStyle: .headline).scaledFont(
+            for: .monospacedSystemFont(ofSize: 15, weight: .semibold)
+        )
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.accessibilityIdentifier = "newsEvents.title"
         titleLabel.accessibilityTraits.insert(.header)
@@ -128,16 +135,24 @@ final class NewsEventsSummaryViewController: UIViewController, NewsEventsScreen 
         labels.alignment = .leading
 
         retryButton.setTitle("Retry", for: .normal)
+        retryButton.tintColor = .label
         retryButton.isHidden = true
         retryButton.accessibilityIdentifier = "newsEvents.retry"
         retryButton.addAction(UIAction { [weak self] _ in self?.onRetry?() }, for: .touchUpInside)
 
         markAllButton.setTitle("Mark all read", for: .normal)
+        markAllButton.tintColor = .label
         markAllButton.isEnabled = false
         markAllButton.accessibilityIdentifier = "newsEvents.markAllRead"
-        markAllButton.addAction(UIAction { [weak self] _ in self?.onMarkAllRead?() }, for: .touchUpInside)
+        markAllButton.addAction(
+            UIAction { [weak self] _ in self?.onMarkAllRead?() }, for: .touchUpInside
+        )
 
         closeButton.setImage(UIImage(systemName: "xmark"), for: .normal)
+        closeButton.setPreferredSymbolConfiguration(
+            UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold), forImageIn: .normal
+        )
+        closeButton.contentEdgeInsets = UIEdgeInsets(top: 6, left: 6, bottom: 6, right: 6)
         closeButton.tintColor = .secondaryLabel
         closeButton.accessibilityLabel = "Close news events"
         closeButton.accessibilityIdentifier = "newsEvents.close"
@@ -235,6 +250,20 @@ final class NewsEventsSummaryViewController: UIViewController, NewsEventsScreen 
         config.subtitle = row.unread > 0 ? "\(row.unread) unread" : "All read"
         config.titleAlignment = .leading
         config.baseForegroundColor = .label
+        config.background.backgroundColor = .tertiarySystemFill
+        config.background.cornerRadius = 10
+        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var attributes = incoming
+            attributes.font = UIFont.preferredFont(forTextStyle: .subheadline)
+            return attributes
+        }
+        config.subtitleTextAttributesTransformer = UIConfigurationTextAttributesTransformer {
+            incoming in
+            var attributes = incoming
+            attributes.font = UIFont.preferredFont(forTextStyle: .caption1)
+            attributes.foregroundColor = row.unread > 0 ? UIColor.label : .secondaryLabel
+            return attributes
+        }
         config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 8, bottom: 6, trailing: 8)
         let button = UIButton(configuration: config)
         button.contentHorizontalAlignment = .leading
@@ -246,7 +275,8 @@ final class NewsEventsSummaryViewController: UIViewController, NewsEventsScreen 
     }
 
     private static func canRetry(_ state: NewsEventsViewModel.State) -> Bool {
-        state.summaryStatus == .failed || state.detailsStatus == .failed || state.detailsStatus == .incomplete
+        state.summaryStatus == .failed || state.detailsStatus == .failed
+            || state.detailsStatus == .incomplete
     }
 
     private static func statusText(for state: NewsEventsViewModel.State) -> String {

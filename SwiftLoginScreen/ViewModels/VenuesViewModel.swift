@@ -39,12 +39,14 @@ final class VenuesViewModel {
     }
 
     var mapFlowRows: [Location] {
-        locations.locationsForMapPicker.isEmpty ? locations.locationsToDisplay : locations.locationsForMapPicker
+        locations.locationsForMapPicker.isEmpty
+            ? locations.locationsToDisplay : locations.locationsForMapPicker
     }
 
     func load(movieId: Int) async {
         state.isLoading = true
         state.error = nil
+        onStateChange?(state)
         do {
             state.rows = try await venues.fetchVenuesForMovie(movieId: String(movieId))
             state.isLoading = false
@@ -53,12 +55,14 @@ final class VenuesViewModel {
             state.isLoading = false
             state.error = error
             NSLog("VenuesVC.addData: %@", error.localizedDescription)
+            onStateChange?(state)
         }
     }
 
     func loadLocations() async {
         state.isLoading = true
         state.error = nil
+        onStateChange?(state)
         do {
             let fetched = try await locations.fetchLocations()
             locations.locationsToDisplay = fetched
@@ -76,6 +80,7 @@ final class VenuesViewModel {
                 return
             }
             NSLog("VenuesVC.addLocation: %@", error.localizedDescription)
+            onStateChange?(state)
         }
     }
 

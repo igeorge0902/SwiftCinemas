@@ -36,17 +36,23 @@ class ViewController: UIViewController, UIPopoverPresentationControllerDelegate 
 
         LocationsDataManager.shared.activeMapView = mapView
 
-        let btnVen = UIButton(frame: CGRect(x: view.frame.width / 2, y: 100, width: view.frame.width / 2, height: 20))
+        let btnVen = UIButton(
+            frame: CGRect(x: view.frame.width / 2, y: 100, width: view.frame.width / 2, height: 20)
+        )
         btnVen.backgroundColor = UIColor.black
         btnVen.setTitle("Venues", for: UIControl.State())
         btnVen.showsTouchWhenHighlighted = true
-        btnVen.addTarget(self, action: #selector(ViewController.listVenues), for: UIControl.Event.touchUpInside)
+        btnVen.addTarget(
+            self, action: #selector(ViewController.listVenues), for: UIControl.Event.touchUpInside
+        )
 
         let btnNav = UIButton(frame: CGRect(x: 0, y: 25, width: view.frame.width / 2, height: 20))
         btnNav.backgroundColor = UIColor.black
         btnNav.setTitle("Back", for: UIControl.State())
         btnNav.showsTouchWhenHighlighted = true
-        btnNav.addTarget(self, action: #selector(ViewController.navigateBack), for: UIControl.Event.touchUpInside)
+        btnNav.addTarget(
+            self, action: #selector(ViewController.navigateBack), for: UIControl.Event.touchUpInside
+        )
 
         view.addSubview(btnVen)
         view.addSubview(btnNav)
@@ -69,7 +75,9 @@ class ViewController: UIViewController, UIPopoverPresentationControllerDelegate 
         DispatchQueue.main.async {
             let popOver = VenuesVC()
             popOver.modalPresentationStyle = UIModalPresentationStyle.popover
-            popOver.preferredContentSize = CGSize(width: self.view.frame.width * 0.90, height: self.view.frame.height / 2)
+            popOver.preferredContentSize = CGSize(
+                width: self.view.frame.width * 0.90, height: self.view.frame.height / 2
+            )
 
             let popoverMenuViewController = popOver.popoverPresentationController
             popoverMenuViewController?.permittedArrowDirections = UIPopoverArrowDirection(rawValue: 0)
@@ -91,8 +99,13 @@ class ViewController: UIViewController, UIPopoverPresentationControllerDelegate 
         }
     }
 
-    func presentationController(forPresented presented: UIViewController, presenting _: UIViewController?, source _: UIViewController) -> UIPresentationController? {
-        HalfSizePresentationController(presentedViewController: presented, presenting: presentingViewController)
+    func presentationController(
+        forPresented presented: UIViewController, presenting _: UIViewController?,
+        source _: UIViewController
+    ) -> UIPresentationController? {
+        HalfSizePresentationController(
+            presentedViewController: presented, presenting: presentingViewController
+        )
     }
 
     func adaptivePresentationStyle(for _: UIPresentationController) -> UIModalPresentationStyle {

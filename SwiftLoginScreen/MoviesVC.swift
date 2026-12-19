@@ -6,7 +6,8 @@ import UIKit
 nonisolated(unsafe) var endOfFile = false
 nonisolated(unsafe) var veil = true
 nonisolated(unsafe) var shouldShowSearchResults = false
-class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UISearchResultsUpdating, UISearchBarDelegate, HasAppServices {
+class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
+    UISearchResultsUpdating, UISearchBarDelegate, HasAppServices {
     // MARK: Lifecycle
 
     deinit {
@@ -40,6 +41,7 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
     var searchBarFrame: UIView?
     var categoryScrollView: UIScrollView?
     var categoryStack: UIStackView?
+    private let topNavigationLayout = TopNavigationLayout()
     var section_: Int {
         viewModel.state.section
     }
@@ -69,16 +71,18 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
     }
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
-        if segue.identifier == "goto_venues",
-           let indexPath = tableView?.indexPathForSelectedRow,
-           let movie = selectedMovie(at: indexPath)
-        {
+        if
+            segue.identifier == "goto_venues",
+            let movie = sender as? MovieDataModel,
+            let destination = segue.destination as? VenuesVC {
             viewModel.selectMovie(movie)
+            destination.bookingMovie = movie
+            destination.appServices = appServices
         }
-        if segue.identifier == "goto_movie_detail",
-           let tag = (sender as? UIButton)?.tag,
-           tag < TableData.count || tag < SearchData.count
-        {
+        if
+            segue.identifier == "goto_movie_detail",
+            let tag = (sender as? UIButton)?.tag,
+            tag < TableData.count || tag < SearchData.count {
             let movie = TableData.indices.contains(tag) ? TableData[tag] : SearchData[tag]
             viewModel.selectMovie(movie)
         }
@@ -105,12 +109,12 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
         definesPresentationContext = true
         viewModel.setCategory("nil")
 
-        view.backgroundColor = .white
+        view.backgroundColor = .systemBackground
 
         viewModel.loadRatingsFixture()
 
         let sbFrame = UIView(frame: CGRect(x: 12.0, y: 50, width: view.frame.width - 70, height: 40))
-        sbFrame.backgroundColor = .white
+        sbFrame.backgroundColor = .secondarySystemBackground
         searchBar.frame = sbFrame.bounds
         sbFrame.addSubview(searchBar)
 
@@ -132,7 +136,10 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
 
         buildCategoryChipsBar()
 
-        NotificationCenter.default.addObserver(self, selector: #selector(navigateBack), name: NSNotification.Name(rawValue: "navigateBack"), object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(navigateBack), name: NSNotification.Name(rawValue: "navigateBack"),
+            object: nil
+        )
     }
 
     override func viewWillAppear(_: Bool) {
@@ -141,13 +148,21 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
         tableView = UITableView(frame: frame)
         tableView?.dataSource = self
         tableView?.delegate = self
-        tableView?.backgroundColor = .white
+        tableView?.backgroundColor = .systemBackground
         tableView?.separatorStyle = .none
         view.addSubview(tableView!)
 
-        addTopNavigationButtons([
+        let backButton = addTopNavigationButtons([
             (title: "Back", action: #selector(MoviesVC.navigateBack)),
-        ])
+        ])[0]
+        topNavigationLayout.install([backButton], in: view)
+        if let searchBarFrame, let categoryScrollView, let tableView {
+            topNavigationLayout.installMovies(
+                searchFrame: searchBarFrame, searchBar: searchBar,
+                categories: categoryScrollView, table: tableView,
+                below: backButton, in: view
+            )
+        }
 
         viewModel.resolveCategories(from: TableData)
         renderCategoryChips()
@@ -220,7 +235,9 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
             guard let self else { return }
             if await viewModel.loadAdmin(publishRows: false) {
                 if !AdminUpadteData.isEmpty {
-                    NotificationCenter.default.post(name: NSNotification.Name(rawValue: "venueSelected"), object: nil)
+                    NotificationCenter.default.post(
+                        name: NSNotification.Name(rawValue: "venueSelected"), object: nil
+                    )
                 }
                 tableView?.reloadData()
             }
@@ -308,8 +325,9 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         if adminPage, !adminUpdatePage {
-            let cell = tableView.dequeueReusableCell(withIdentifier: "ADMIN_MOVIE_CELL")
-                ?? UITableViewCell(style: .default, reuseIdentifier: "ADMIN_MOVIE_CELL")
+            let cell =
+                tableView.dequeueReusableCell(withIdentifier: "ADMIN_MOVIE_CELL")
+                    ?? UITableViewCell(style: .default, reuseIdentifier: "ADMIN_MOVIE_CELL")
             configureAdminCreateMovieCell(cell, at: indexPath)
             return cell
         }
@@ -327,25 +345,28 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
         var adminRow: AdminScreeningModel?
 
         if adminUpdatePage {
-            if AdminUpadteData.count > 0 {
+            if !AdminUpadteData.isEmpty {
                 adminRow = AdminUpadteData[indexPath.row]
-            } else if TableData.count > 0 {
+            } else if !TableData.isEmpty {
                 movieData = TableData[indexPath.row]
-            } else if SearchData.count > 0 {
+            } else if !SearchData.isEmpty {
                 movieData = SearchData[indexPath.row]
             }
         } else {
-            if AdminUpadteData.count > 0 {
+            if !AdminUpadteData.isEmpty {
                 adminRow = AdminUpadteData[indexPath.row]
-            } else if TableData.count > 0 {
+            } else if !TableData.isEmpty {
                 movieData = TableData[indexPath.row]
-            } else if SearchData.count > 0 {
+            } else if !SearchData.isEmpty {
                 movieData = SearchData[indexPath.row]
             }
         }
 
         // Pass the information about whether to load image or not
-        configureCell(cell: cell, with: movieData, adminRow, categories: categories, indexPath: indexPath, shouldLoadImage: !adminUpdatePage)
+        configureCell(
+            cell: cell, with: movieData, adminRow, categories: categories, indexPath: indexPath,
+            shouldLoadImage: !adminUpdatePage
+        )
 
         if adminUpdatePage {
             applyPopoverRowSelection(cell!, indexPath: indexPath)
@@ -363,15 +384,15 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
 
     func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
         if adminUpdatePage {
-            if SearchData.count > 0 {
+            if !SearchData.isEmpty {
                 return SearchData.count
             }
-            if AdminUpadteData.count > 0 {
+            if !AdminUpadteData.isEmpty {
                 return AdminUpadteData.count
             }
             return TableData.count
         }
-        if SearchData.count > 0 {
+        if !SearchData.isEmpty {
             return SearchData.count
         }
         return TableData.count
@@ -388,37 +409,38 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
     func tableView(_: UITableView, didSelectRowAt indexPath: IndexPath) {
         searchBar.isHidden = false
 
-        if adminPage, CategoryData.count == 0 {
-            if TableData.count > 0 {
+        if adminPage, CategoryData.isEmpty {
+            if !TableData.isEmpty {
                 viewModel.selectMovie(TableData[indexPath.row])
             } else {
                 viewModel.selectMovie(SearchData[indexPath.row])
             }
-            NotificationCenter.default.post(name: NSNotification.Name(rawValue: "newScreenMovieSelected"), object: nil)
+            NotificationCenter.default.post(
+                name: NSNotification.Name(rawValue: "newScreenMovieSelected"), object: nil
+            )
         }
 
-        if adminUpdatePage, CategoryData.count == 0 {
-            if AdminUpadteData.count > 0 {
+        if adminUpdatePage, CategoryData.isEmpty {
+            if !AdminUpadteData.isEmpty {
                 viewModel.selectAdminScreen(at: indexPath.row)
             }
 
-            NotificationCenter.default.post(name: NSNotification.Name(rawValue: "movieSelected"), object: nil)
+            NotificationCenter.default.post(
+                name: NSNotification.Name(rawValue: "movieSelected"), object: nil
+            )
         }
 
-        if adminPage || adminUpdatePage {} else {
+        if adminPage || adminUpdatePage {
+        } else {
+            guard let movie = selectedMovie(at: indexPath) else { return }
             if veil, shouldShowSearchResults {
                 dismiss(animated: true, completion: nil)
             }
             veil = false
             shouldShowSearchResults = false
-            if let movie = selectedMovie(at: indexPath) {
-                viewModel.selectMovie(movie)
-            }
-            if !VenuesFeatureFlags.shouldUseMigration(), let movie = selectedMovie(at: indexPath) {
-                presentVenuesMigration(for: movie)
-            } else {
-                performSegue(withIdentifier: "goto_venues", sender: self)
-            }
+            viewModel.selectMovie(movie)
+            // Keep booking on UIKit while retaining the SwiftUI implementation.
+            performSegue(withIdentifier: "goto_venues", sender: movie)
         }
     }
 
@@ -447,13 +469,13 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
     // MARK: Private
 
     private enum PopoverUIStyle {
-        static let selectedRowBackground = UIColor(white: 0.95, alpha: 1)
-        static let defaultRowBackground = UIColor.white
-        static let searchBorder = UIColor(white: 0.84, alpha: 1)
-        static let chipTitle = UIColor(white: 0.2, alpha: 1)
-        static let chipActiveBackground = UIColor(white: 0.90, alpha: 1)
-        static let chipBackground = UIColor(white: 0.94, alpha: 1)
-        static let chipBorder = UIColor(white: 0.86, alpha: 1)
+        static let selectedRowBackground = UIColor.tertiarySystemFill
+        static let defaultRowBackground = UIColor.systemBackground
+        static let searchBorder = UIColor.separator
+        static let chipTitle = UIColor.label
+        static let chipActiveBackground = UIColor.secondarySystemFill
+        static let chipBackground = UIColor.tertiarySystemFill
+        static let chipBorder = UIColor.separator
     }
 
     // var searchController: UISearchController?
@@ -463,9 +485,10 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
     }
 
     private func applyPopoverRowSelection(_ cell: UITableViewCell, indexPath: IndexPath) {
-        cell.contentView.backgroundColor = selectedPopoverMovieRow == indexPath.row
-            ? PopoverUIStyle.selectedRowBackground
-            : PopoverUIStyle.defaultRowBackground
+        cell.contentView.backgroundColor =
+            selectedPopoverMovieRow == indexPath.row
+                ? PopoverUIStyle.selectedRowBackground
+                : PopoverUIStyle.defaultRowBackground
     }
 
     @objc private func focusSearchBar() {
@@ -477,16 +500,19 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
         view.endEditing(true)
     }
 
-    private func configureCell(cell: ListViewCell?, with data: MovieDataModel?, _ venueData: AdminScreeningModel?, categories: String?, indexPath _: IndexPath, shouldLoadImage: Bool) {
+    private func configureCell(
+        cell: ListViewCell?, with data: MovieDataModel?, _ venueData: AdminScreeningModel?,
+        categories: String?, indexPath _: IndexPath, shouldLoadImage: Bool
+    ) {
         guard let cell else { return }
 
         let textAttr: [NSAttributedString.Key: Any] = [
-            .font: UIFont(name: "Courier New", size: 14.0)!,
-            .foregroundColor: UIColor.black,
+            .font: UIFont.systemFont(ofSize: 14, weight: .semibold),
+            .foregroundColor: UIColor.label,
         ]
         let ratingAttr: [NSAttributedString.Key: Any] = [
-            .font: UIFont(name: "Courier New", size: 12.0)!,
-            .foregroundColor: UIColor.darkGray,
+            .font: UIFont.systemFont(ofSize: 12),
+            .foregroundColor: UIColor.secondaryLabel,
         ]
 
         // ── Admin/update mode: show venue › movie rows from ScreenData_2 ──
@@ -537,30 +563,34 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
         Task { @MainActor [weak self] in
             guard let self else { return }
             do {
-                let data = try await appServices.images.getData(urlString: url.absoluteString, realmCache: true)
+                let data = try await appServices.images.getData(
+                    urlString: url.absoluteString, realmCache: true
+                )
                 if let image = UIImage(data: data) {
                     cell.movieImageView.image = image
                     cell.setNeedsLayout()
                 }
             } catch {
-                let errorMsg: String = if let appError = error as? AppError {
-                    appError.userMessage
-                } else {
-                    error.localizedDescription
-                }
+                let errorMsg: String =
+                    if let appError = error as? AppError {
+                        appError.userMessage
+                    } else {
+                        error.localizedDescription
+                    }
                 NSLog("loadImage: %@ url=%@", errorMsg, url.absoluteString)
             }
         }
     }
 
     private func configureAdminCreateMovieCell(_ cell: UITableViewCell, at indexPath: IndexPath) {
-        let rowData: MovieDataModel? = if TableData.indices.contains(indexPath.row) {
-            TableData[indexPath.row]
-        } else if SearchData.indices.contains(indexPath.row) {
-            SearchData[indexPath.row]
-        } else {
-            nil
-        }
+        let rowData: MovieDataModel? =
+            if TableData.indices.contains(indexPath.row) {
+                TableData[indexPath.row]
+            } else if SearchData.indices.contains(indexPath.row) {
+                SearchData[indexPath.row]
+            } else {
+                nil
+            }
 
         cell.backgroundColor = PopoverUIStyle.defaultRowBackground
         cell.selectionStyle = .none
@@ -568,41 +598,45 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
 
         let thumbTag = 4001
         let titleTag = 4002
-        let thumb = (cell.contentView.viewWithTag(thumbTag) as? UIImageView) ?? {
-            let v = UIImageView()
-            v.tag = thumbTag
-            v.translatesAutoresizingMaskIntoConstraints = false
-            v.contentMode = .scaleAspectFit // Keep full poster visible, no crop.
-            v.backgroundColor = UIColor(white: 0.96, alpha: 1)
-            v.layer.cornerRadius = 6
-            v.layer.masksToBounds = true
-            v.layer.borderWidth = 1
-            v.layer.borderColor = PopoverUIStyle.chipBorder.cgColor
-            cell.contentView.addSubview(v)
-            NSLayoutConstraint.activate([
-                v.leadingAnchor.constraint(equalTo: cell.contentView.leadingAnchor, constant: 10),
-                v.centerYAnchor.constraint(equalTo: cell.contentView.centerYAnchor),
-                v.widthAnchor.constraint(equalToConstant: 42),
-                v.heightAnchor.constraint(equalToConstant: 56),
-            ])
-            return v
-        }()
+        let thumb =
+            (cell.contentView.viewWithTag(thumbTag) as? UIImageView)
+                ?? {
+                    let v = UIImageView()
+                    v.tag = thumbTag
+                    v.translatesAutoresizingMaskIntoConstraints = false
+                    v.contentMode = .scaleAspectFit // Keep full poster visible, no crop.
+                    v.backgroundColor = .secondarySystemBackground
+                    v.layer.cornerRadius = 6
+                    v.layer.masksToBounds = true
+                    v.layer.borderWidth = 1
+                    v.layer.borderColor = PopoverUIStyle.chipBorder.cgColor
+                    cell.contentView.addSubview(v)
+                    NSLayoutConstraint.activate([
+                        v.leadingAnchor.constraint(equalTo: cell.contentView.leadingAnchor, constant: 10),
+                        v.centerYAnchor.constraint(equalTo: cell.contentView.centerYAnchor),
+                        v.widthAnchor.constraint(equalToConstant: 42),
+                        v.heightAnchor.constraint(equalToConstant: 56),
+                    ])
+                    return v
+                }()
 
-        let titleLabel = (cell.contentView.viewWithTag(titleTag) as? UILabel) ?? {
-            let v = UILabel()
-            v.tag = titleTag
-            v.translatesAutoresizingMaskIntoConstraints = false
-            v.font = UIFont(name: "Courier New", size: 13.0) ?? .monospacedSystemFont(ofSize: 13, weight: .regular)
-            v.textColor = PopoverUIStyle.chipTitle
-            v.numberOfLines = 1
-            cell.contentView.addSubview(v)
-            NSLayoutConstraint.activate([
-                v.leadingAnchor.constraint(equalTo: thumb.trailingAnchor, constant: 10),
-                v.trailingAnchor.constraint(equalTo: cell.contentView.trailingAnchor, constant: -10),
-                v.centerYAnchor.constraint(equalTo: cell.contentView.centerYAnchor),
-            ])
-            return v
-        }()
+        let titleLabel =
+            (cell.contentView.viewWithTag(titleTag) as? UILabel)
+                ?? {
+                    let v = UILabel()
+                    v.tag = titleTag
+                    v.translatesAutoresizingMaskIntoConstraints = false
+                    v.font = .systemFont(ofSize: 13, weight: .semibold)
+                    v.textColor = PopoverUIStyle.chipTitle
+                    v.numberOfLines = 1
+                    cell.contentView.addSubview(v)
+                    NSLayoutConstraint.activate([
+                        v.leadingAnchor.constraint(equalTo: thumb.trailingAnchor, constant: 10),
+                        v.trailingAnchor.constraint(equalTo: cell.contentView.trailingAnchor, constant: -10),
+                        v.centerYAnchor.constraint(equalTo: cell.contentView.centerYAnchor),
+                    ])
+                    return v
+                }()
 
         titleLabel.text = rowData?.name ?? ""
         thumb.image = nil
@@ -653,7 +687,9 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
             mode: .admin
         )
 
-        let migrationVC = VenuesMigrationFactory.make(input: input, mode: .standard, appServices: appServices)
+        let migrationVC = VenuesMigrationFactory.make(
+            input: input, mode: .standard, appServices: appServices
+        )
         migrationVC.modalPresentationStyle = .fullScreen
         present(migrationVC, animated: true)
     }
@@ -662,7 +698,7 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
         categoryScrollView?.removeFromSuperview()
         let scroll = UIScrollView(frame: CGRect(x: 0, y: 96, width: view.frame.width, height: 40))
         scroll.showsHorizontalScrollIndicator = false
-        scroll.backgroundColor = .white
+        scroll.backgroundColor = .systemBackground
         scroll.alwaysBounceHorizontal = true
         scroll.alwaysBounceVertical = false
         scroll.decelerationRate = .fast
@@ -675,8 +711,12 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
 
         scroll.addSubview(stack)
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: 12),
-            stack.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor, constant: -12),
+            stack.leadingAnchor.constraint(
+                equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: 12
+            ),
+            stack.trailingAnchor.constraint(
+                equalTo: scroll.contentLayoutGuide.trailingAnchor, constant: -12
+            ),
             stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 4),
             stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -4),
             stack.heightAnchor.constraint(equalTo: scroll.frameLayoutGuide.heightAnchor, constant: -8),
@@ -699,16 +739,17 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, UI
             let button = UIButton(type: .system)
             button.setTitle(chip, for: .normal)
             button.setTitleColor(PopoverUIStyle.chipTitle, for: .normal)
-            button.backgroundColor = (category_ == chip || (chip == "All" && (category_ == nil || category_ == "nil")))
-                ? PopoverUIStyle.chipActiveBackground
-                : PopoverUIStyle.chipBackground
+            button.backgroundColor =
+                (category_ == chip || (chip == "All" && (category_ == nil || category_ == "nil")))
+                    ? PopoverUIStyle.chipActiveBackground
+                    : PopoverUIStyle.chipBackground
             button.layer.borderColor = PopoverUIStyle.chipBorder.cgColor
             button.layer.borderWidth = 1
-            button.layer.cornerRadius = 9
-            button.contentEdgeInsets = UIEdgeInsets(top: 2, left: 7, bottom: 2, right: 7)
+            button.layer.cornerRadius = 10
+            button.contentEdgeInsets = UIEdgeInsets(top: 4, left: 10, bottom: 4, right: 10)
             button.setContentCompressionResistancePriority(.required, for: .horizontal)
             button.setContentHuggingPriority(.required, for: .horizontal)
-            button.titleLabel?.font = .systemFont(ofSize: 10, weight: .regular)
+            button.titleLabel?.font = .systemFont(ofSize: 12, weight: .semibold)
             button.addTarget(self, action: #selector(didTapCategoryChip(_:)), for: .touchUpInside)
             stack.addArrangedSubview(button)
         }

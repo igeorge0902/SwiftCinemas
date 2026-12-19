@@ -63,9 +63,11 @@ final class BasketDataManager: SharedDataManager, HasAppServices {
     }
 
     /// Submit payment and create purchase
-    func submitPayment(nonce: String, orderId: String, seatsToBeReserved: String) async throws -> PurchaseModel {
+    func submitPayment(nonce: String, orderId: String, seatsToBeReserved: String) async throws
+        -> PurchaseModel {
         do {
-            let postBody = "payment_method_nonce=\(nonce)&orderId=\(orderId)&seatsToBeReserved=\(seatsToBeReserved)"
+            let postBody =
+                "payment_method_nonce=\(nonce)&orderId=\(orderId)&seatsToBeReserved=\(seatsToBeReserved)"
             guard let bodyData = postBody.data(using: .utf8) else {
                 throw AppError.networkFailure(underlying: NSError(domain: "Basket", code: -1))
             }

@@ -29,8 +29,12 @@ final class ScreenEventPresentationCoordinator {
         banner.translatesAutoresizingMaskIntoConstraints = false
         hostView.addSubview(banner)
         NSLayoutConstraint.activate([
-            banner.leadingAnchor.constraint(equalTo: hostView.safeAreaLayoutGuide.leadingAnchor, constant: 14),
-            banner.trailingAnchor.constraint(equalTo: hostView.safeAreaLayoutGuide.trailingAnchor, constant: -14),
+            banner.leadingAnchor.constraint(
+                equalTo: hostView.safeAreaLayoutGuide.leadingAnchor, constant: 14
+            ),
+            banner.trailingAnchor.constraint(
+                equalTo: hostView.safeAreaLayoutGuide.trailingAnchor, constant: -14
+            ),
             banner.topAnchor.constraint(equalTo: hostView.safeAreaLayoutGuide.topAnchor, constant: 8),
         ])
         summaryBanner = banner
@@ -54,9 +58,15 @@ final class ScreenEventPresentationCoordinator {
         toast.translatesAutoresizingMaskIntoConstraints = false
         hostView.addSubview(toast)
         NSLayoutConstraint.activate([
-            toast.leadingAnchor.constraint(equalTo: hostView.safeAreaLayoutGuide.leadingAnchor, constant: 14),
-            toast.trailingAnchor.constraint(equalTo: hostView.safeAreaLayoutGuide.trailingAnchor, constant: -14),
-            toast.bottomAnchor.constraint(equalTo: hostView.safeAreaLayoutGuide.bottomAnchor, constant: -14),
+            toast.leadingAnchor.constraint(
+                equalTo: hostView.safeAreaLayoutGuide.leadingAnchor, constant: 14
+            ),
+            toast.trailingAnchor.constraint(
+                equalTo: hostView.safeAreaLayoutGuide.trailingAnchor, constant: -14
+            ),
+            toast.bottomAnchor.constraint(
+                equalTo: hostView.safeAreaLayoutGuide.bottomAnchor, constant: -14
+            ),
         ])
         toastView = toast
         UIView.animate(withDuration: 0.30, delay: 0, options: [.curveEaseOut]) {
@@ -74,15 +84,19 @@ final class ScreenEventPresentationCoordinator {
 
     func dismissSummary() {
         guard let banner = summaryBanner else { return }
-        UIView.animate(withDuration: 0.20, animations: {
-            banner.alpha = 0
-            banner.transform = CGAffineTransform(translationX: 0, y: -12)
-        }, completion: { [weak self] _ in
-            banner.removeFromSuperview()
-            if self?.summaryBanner === banner {
-                self?.summaryBanner = nil
+        UIView.animate(
+            withDuration: 0.20,
+            animations: {
+                banner.alpha = 0
+                banner.transform = CGAffineTransform(translationX: 0, y: -12)
+            },
+            completion: { [weak self] _ in
+                banner.removeFromSuperview()
+                if self?.summaryBanner === banner {
+                    self?.summaryBanner = nil
+                }
             }
-        })
+        )
     }
 
     func dismissToast() {
@@ -90,15 +104,19 @@ final class ScreenEventPresentationCoordinator {
         toastDismissWorkItem = nil
         guard let toast = toastView else { return }
         onToastDismiss?()
-        UIView.animate(withDuration: 0.20, animations: {
-            toast.alpha = 0
-            toast.transform = CGAffineTransform(translationX: 0, y: 18)
-        }, completion: { [weak self] _ in
-            toast.removeFromSuperview()
-            if self?.toastView === toast {
-                self?.toastView = nil
+        UIView.animate(
+            withDuration: 0.20,
+            animations: {
+                toast.alpha = 0
+                toast.transform = CGAffineTransform(translationX: 0, y: 18)
+            },
+            completion: { [weak self] _ in
+                toast.removeFromSuperview()
+                if self?.toastView === toast {
+                    self?.toastView = nil
+                }
             }
-        })
+        )
     }
 
     private func openSummaryDetails() {
@@ -146,19 +164,21 @@ final class AppWideScreenEventPresenter {
     }
 
     private func presentPendingEvent() {
-        guard isActive, let applicationWindow, !applicationWindow.isHidden,
-              applicationWindow.rootViewController != nil, let pendingEvent else { return }
+        guard
+            isActive, let applicationWindow, !applicationWindow.isHidden,
+            applicationWindow.rootViewController != nil, let pendingEvent
+        else { return }
         if let scene = applicationWindow.windowScene, scene.activationState != .foregroundActive {
             return
         }
         if overlayWindow == nil {
-            let overlay: ScreenEventOverlayWindow
-            if let scene = applicationWindow.windowScene {
-                overlay = ScreenEventOverlayWindow(windowScene: scene)
-            } else {
-                // The current app uses the legacy AppDelegate window lifecycle.
-                overlay = ScreenEventOverlayWindow(frame: applicationWindow.bounds)
-            }
+            let overlay =
+                if let scene = applicationWindow.windowScene {
+                    ScreenEventOverlayWindow(windowScene: scene)
+                } else {
+                    // The current app uses the legacy AppDelegate window lifecycle.
+                    ScreenEventOverlayWindow(frame: applicationWindow.bounds)
+                }
             overlay.windowLevel = applicationWindow.windowLevel + 1
             overlay.backgroundColor = .clear
             let host = UIViewController()
@@ -190,5 +210,7 @@ final class ScreenEventOverlayWindow: UIWindow {
         return hit === self || hit === rootViewController?.view ? nil : hit
     }
 
-    override var canBecomeKey: Bool { false }
+    override var canBecomeKey: Bool {
+        false
+    }
 }

@@ -28,7 +28,9 @@ final class ScreenEventToastView: UIControl {
         case .updated: titleLabel.text = "Screening updated"
         case .deleted: titleLabel.text = "Screening removed"
         }
-        detailLabel.text = [event.title, event.detailText].filter { !$0.isEmpty }.joined(separator: "\n")
+        detailLabel.text = [event.title, event.detailText].filter { !$0.isEmpty }.joined(
+            separator: "\n"
+        )
         accessibilityLabel = "\(titleLabel.text ?? "Screening notification"). \(detailLabel.text ?? "")"
     }
 
@@ -56,10 +58,14 @@ final class ScreenEventToastView: UIControl {
 
         let labels = UIStackView(arrangedSubviews: [titleLabel, detailLabel])
         labels.axis = .vertical
-        labels.spacing = 3
+        labels.spacing = 4
         labels.alignment = .leading
 
         closeButton.setImage(UIImage(systemName: "xmark"), for: .normal)
+        closeButton.setPreferredSymbolConfiguration(
+            UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold), forImageIn: .normal
+        )
+        closeButton.contentEdgeInsets = UIEdgeInsets(top: 6, left: 6, bottom: 6, right: 6)
         closeButton.tintColor = .secondaryLabel
         closeButton.accessibilityLabel = "Dismiss notification"
         closeButton.addTarget(self, action: #selector(dismissTapped), for: .touchUpInside)

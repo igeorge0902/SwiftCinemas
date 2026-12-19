@@ -46,14 +46,19 @@ final class LoginVC: UIViewController, UITextFieldDelegate, HasAppServices {
 
         injectAppServicesIfNeeded()
 
-        let paths = NSSearchPathForDirectoriesInDomains(FileManager.SearchPathDirectory.documentDirectory, FileManager.SearchPathDomainMask.userDomainMask, true)
+        let paths = NSSearchPathForDirectoriesInDomains(
+            FileManager.SearchPathDirectory.documentDirectory,
+            FileManager.SearchPathDomainMask.userDomainMask, true
+        )
         print(paths[0])
         print(paths)
 
         // Do any additional setup after loading the view.
         backgroundDict = ["Login": "login"]
 
-        let view = UIView(frame: CGRect(x: 0, y: 0, width: view.frame.size.width, height: view.frame.size.height))
+        let view = UIView(
+            frame: CGRect(x: 0, y: 0, width: view.frame.size.width, height: view.frame.size.height)
+        )
 
         self.view.addSubview(view)
         self.view.sendSubviewToBack(view)

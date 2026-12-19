@@ -29,9 +29,10 @@ enum SecureStore {
 
         var result: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
-        guard status == errSecSuccess,
-              let data = result as? Data,
-              let value = String(data: data, encoding: .utf8)
+        guard
+            status == errSecSuccess,
+            let data = result as? Data,
+            let value = String(data: data, encoding: .utf8)
         else {
             return nil
         }

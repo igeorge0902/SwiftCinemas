@@ -57,18 +57,24 @@ final class HomeViewModel {
         do {
             let fetched = try await movies.fetchTrending(limit: 5, days: days)
             state.trendingMovies = fetched.map {
-                TrendingMovie(movieId: $0.movieId, name: $0.name, thumbnailPicture: "",
-                              largePicture: $0.largePicture, bookedTickets: 0, lastBookingTime: nil,
-                              descriptionText: $0.detail.isEmpty ? "Trending now." : $0.detail)
+                TrendingMovie(
+                    movieId: $0.movieId, name: $0.name, thumbnailPicture: "",
+                    largePicture: $0.largePicture, bookedTickets: 0, lastBookingTime: nil,
+                    descriptionText: $0.detail.isEmpty ? "Trending now." : $0.detail
+                )
             }
             state.phase = .loaded
             state.trendingErrorMessage = nil
-            print("HomeVC.trending ok count=\(state.trendingMovies.count) ms=\(Int(Date().timeIntervalSince(started) * 1000))")
+            print(
+                "HomeVC.trending ok count=\(state.trendingMovies.count) ms=\(Int(Date().timeIntervalSince(started) * 1000))"
+            )
         } catch {
             state.phase = .failed
             state.trendingMovies.removeAll()
             state.trendingErrorMessage = "Could not load trending movies. Tap to retry."
-            print("HomeVC.trending failed ms=\(Int(Date().timeIntervalSince(started) * 1000)) error=\(error)")
+            print(
+                "HomeVC.trending failed ms=\(Int(Date().timeIntervalSince(started) * 1000)) error=\(error)"
+            )
         }
         onStateChange?(state)
     }

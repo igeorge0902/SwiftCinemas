@@ -68,7 +68,7 @@ final class MoviesViewModel {
                 return .adminSearch
             }
         }
-        if text.substring(from: text.startIndex).count == 0 {
+        if text.substring(from: text.startIndex).isEmpty {
             clearSearchAndBrowse()
             return isAdminUpdate ? .adminReload : .browseReload
         }
@@ -193,7 +193,10 @@ final class MoviesViewModel {
             }
             return true
         } catch {
-            fail(error, prefix: category == nil ? "addLoadMoviesonVenue: %@" : "addLoadMoviesonVenue(category): %@")
+            fail(
+                error,
+                prefix: category == nil ? "addLoadMoviesonVenue: %@" : "addLoadMoviesonVenue(category): %@"
+            )
             return false
         }
     }
@@ -244,7 +247,9 @@ final class MoviesViewModel {
         do {
             let data = try Data(contentsOf: url)
             let payload = try JSONDecoder().decode(RatingsPayload.self, from: data)
-            state.ratings = Dictionary(uniqueKeysWithValues: payload.ratings.map { ($0.movieId, $0.rating) })
+            state.ratings = Dictionary(
+                uniqueKeysWithValues: payload.ratings.map { ($0.movieId, $0.rating) }
+            )
             NSLog("MoviesVC ratings source=fixture count=%d", state.ratings.count)
         } catch {
             state.ratings = [:]

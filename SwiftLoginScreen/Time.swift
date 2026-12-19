@@ -22,7 +22,9 @@ extension Sequence {
 
 extension UIViewController: @retroactive UIGestureRecognizerDelegate {
     func hideKeyboardWhenTappedAround() {
-        let tap = UITapGestureRecognizer(target: self, action: #selector(UIViewController.dismissKeyboard))
+        let tap = UITapGestureRecognizer(
+            target: self, action: #selector(UIViewController.dismissKeyboard)
+        )
         tap.delegate = self
         tap.cancelsTouchesInView = false // Ensures other touch events are still recognized
         view.addGestureRecognizer(tap)
@@ -47,14 +49,18 @@ extension UIViewController: @retroactive UIGestureRecognizerDelegate {
     func applyTopNavigationButtonStyle(_ button: UIButton, title: String) {
         button.setTitle(title, for: .normal)
         button.setTitleColor(.white, for: .normal)
+        button.setTitleColor(UIColor.white.withAlphaComponent(0.45), for: .disabled)
+        button.tintColor = .white
         button.backgroundColor = .black
         button.titleLabel?.font = .systemFont(ofSize: 13, weight: .semibold)
         button.layer.cornerRadius = 14
+        button.layer.cornerCurve = .continuous
         button.contentEdgeInsets = UIEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
     }
 
     @discardableResult
-    func addTopNavigationButtons(_ specs: [(title: String, action: Selector)], topOffset: CGFloat = 8) -> [UIButton] {
+    func addTopNavigationButtons(_ specs: [(title: String, action: Selector)], topOffset: CGFloat = 8)
+        -> [UIButton] {
         let tagBase = 9080
         for subview in view.subviews where subview.tag >= tagBase && subview.tag < tagBase + 10 {
             subview.removeFromSuperview()
@@ -71,27 +77,7 @@ extension UIViewController: @retroactive UIGestureRecognizerDelegate {
     }
 
     func layoutTopNavigationButtons(_ buttons: [UIButton], topOffset: CGFloat = 8) {
-        guard !buttons.isEmpty else { return }
-
-        let safeTop = view.safeAreaInsets.top
-        let topY = safeTop + topOffset
-        let horizontalInset: CGFloat = 16
-        let spacing: CGFloat = 10
-        let buttonHeight: CGFloat = 34
-
-        if buttons.count == 1 {
-            let button = buttons[0]
-            button.sizeToFit()
-            let width = min(max(120, button.bounds.width + 16), view.bounds.width - (horizontalInset * 2))
-            button.frame = CGRect(x: horizontalInset, y: topY, width: width, height: buttonHeight)
-            return
-        }
-
-        let width = (view.bounds.width - (horizontalInset * 2) - spacing) / CGFloat(buttons.count)
-        for (index, button) in buttons.enumerated() {
-            let x = horizontalInset + (CGFloat(index) * (width + spacing))
-            button.frame = CGRect(x: x, y: topY, width: width, height: buttonHeight)
-        }
+        TopNavigationLayout().update(buttons, in: view, topOffset: topOffset)
     }
 }
 

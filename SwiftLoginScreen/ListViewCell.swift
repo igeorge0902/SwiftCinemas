@@ -8,13 +8,13 @@ class ListViewCell: UITableViewCell {
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
-        backgroundColor = .white
-        contentView.backgroundColor = .white
+        backgroundColor = .systemBackground
+        contentView.backgroundColor = .systemBackground
         selectionStyle = .none
 
         layer.cornerRadius = 14
         layer.borderWidth = 1
-        layer.borderColor = UIColor(white: 0.85, alpha: 1.0).cgColor
+        layer.borderColor = UIColor.separator.cgColor
         layer.masksToBounds = true
 
         contentView.addSubview(movieImageView)
@@ -50,7 +50,7 @@ class ListViewCell: UITableViewCell {
 
     let titleText: UILabel = {
         let label = UILabel()
-        label.font = UIFont.systemFont(ofSize: UIFont.smallSystemFontSize)
+        label.font = .systemFont(ofSize: 14, weight: .semibold)
         label.textColor = .label
         label.textAlignment = .center
         label.isUserInteractionEnabled = false
@@ -61,7 +61,8 @@ class ListViewCell: UITableViewCell {
 
     let ratingLabel: UILabel = {
         let label = UILabel()
-        label.textColor = .darkGray
+        label.textColor = .secondaryLabel
+        label.font = .systemFont(ofSize: 12)
         label.textAlignment = .center
         label.numberOfLines = 1
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -71,8 +72,11 @@ class ListViewCell: UITableViewCell {
     let favoriteButton: UIButton = {
         let button = UIButton(type: .system)
         button.translatesAutoresizingMaskIntoConstraints = false
-        button.tintColor = .black
-        button.setTitle("☆", for: .normal)
+        button.tintColor = .label
+        button.setImage(UIImage(systemName: "star"), for: .normal)
+        button.setPreferredSymbolConfiguration(
+            UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold), forImageIn: .normal
+        )
         return button
     }()
 
@@ -103,7 +107,7 @@ class ListViewCell: UITableViewCell {
             titleText.textAlignment = .center
             layer.cornerRadius = 14
             layer.borderWidth = 1
-            layer.borderColor = UIColor(white: 0.85, alpha: 1.0).cgColor
+            layer.borderColor = UIColor.separator.cgColor
         }
         setNeedsLayout()
     }
@@ -113,11 +117,15 @@ class ListViewCell: UITableViewCell {
         titleText.text = title
     }
 
-    func configureRedesign(title: NSAttributedString, rating: NSAttributedString, isFavorite: Bool, onFavoriteTap: (() -> Void)?) {
+    func configureRedesign(
+        title: NSAttributedString, rating: NSAttributedString, isFavorite: Bool,
+        onFavoriteTap: (() -> Void)?
+    ) {
         titleText.attributedText = title
         ratingLabel.attributedText = rating
         favoriteTapHandler = onFavoriteTap
-        favoriteButton.setTitle(isFavorite ? "★" : "☆", for: .normal)
+        favoriteButton.setImage(UIImage(systemName: isFavorite ? "star.fill" : "star"), for: .normal)
+        favoriteButton.accessibilityLabel = isFavorite ? "Remove from favorites" : "Add to favorites"
     }
 
     // MARK: Private
@@ -136,7 +144,7 @@ class ListViewCell: UITableViewCell {
 
         movieImageView.layer.cornerRadius = 12
         movieImageView.layer.masksToBounds = true
-        movieImageView.backgroundColor = UIColor(white: 0.94, alpha: 1.0)
+        movieImageView.backgroundColor = .secondarySystemBackground
 
         // ── Full (180pt, image on top, label below) ──
         fullConstraints = [

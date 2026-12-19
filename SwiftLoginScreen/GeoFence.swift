@@ -9,7 +9,10 @@ class GeofenceManager: NSObject, CLLocationManagerDelegate {
 
     /// Add a geofence at a specific location
     func addGeofence(latitude: Double, longitude: Double, radius: Double, identifier: String) {
-        let region = CLCircularRegion(center: CLLocationCoordinate2D(latitude: latitude, longitude: longitude), radius: radius, identifier: identifier)
+        let region = CLCircularRegion(
+            center: CLLocationCoordinate2D(latitude: latitude, longitude: longitude), radius: radius,
+            identifier: identifier
+        )
         region.notifyOnEntry = true
         region.notifyOnExit = false // Change to true if you want exit notifications too
 

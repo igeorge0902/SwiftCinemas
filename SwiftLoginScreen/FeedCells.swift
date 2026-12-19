@@ -10,7 +10,10 @@ class FeedCells: UICollectionViewCell {
     override init(frame: CGRect) {
         super.init(frame: frame)
 
-        backgroundColor = UIColor.white
+        backgroundColor = .secondarySystemGroupedBackground
+        layer.cornerRadius = 14
+        layer.cornerCurve = .continuous
+        layer.masksToBounds = true
 
         profileImage = UIImageView(frame: CGRect(x: 0, y: 0, width: 50, height: 50))
         profileImage?.contentMode = .scaleAspectFit
@@ -27,13 +30,18 @@ class FeedCells: UICollectionViewCell {
         CancelImage?.backgroundColor = UIColor.clear
         CancelImage?.translatesAutoresizingMaskIntoConstraints = false
 
-        textLabel = UILabel(frame: CGRect(x: frame.width * 0.2, y: 0, width: frame.size.width, height: 40))
-        textLabel?.font = UIFont.systemFont(ofSize: UIFont.smallSystemFontSize)
+        textLabel = UILabel(
+            frame: CGRect(x: frame.width * 0.2, y: 0, width: frame.size.width, height: 40)
+        )
+        textLabel?.font = .systemFont(ofSize: 14, weight: .semibold)
+        textLabel?.textColor = .label
         textLabel?.textAlignment = .center
         textLabel?.isUserInteractionEnabled = false
 
         statusText = UITextView(frame: CGRect(x: 1, y: 60, width: frame.size.width * 0.8, height: 100))
-        statusText?.font = UIFont.systemFont(ofSize: 14)
+        statusText?.font = .systemFont(ofSize: 13)
+        statusText?.textColor = .label
+        statusText?.backgroundColor = .clear
         statusText?.textAlignment = .left
         statusText?.isUserInteractionEnabled = false
 
@@ -43,7 +51,9 @@ class FeedCells: UICollectionViewCell {
         contentView.addSubview(textLabel!)
         contentView.addSubview(CancelImage!)
 
-        addConstraintswithFormat("H:|-8-[v0(44)]-8-[v1]-8-[v2(36)]-8-|", views: profileImage!, textLabel!, QRCodeImage!)
+        addConstraintswithFormat(
+            "H:|-8-[v0(44)]-8-[v1]-8-[v2(36)]-8-|", views: profileImage!, textLabel!, QRCodeImage!
+        )
         addConstraintswithFormat("V:|-8-[v0(44)]", views: profileImage!)
         addConstraintswithFormat("V:|-8-[v0]", views: textLabel!)
         addConstraintswithFormat("V:|-12-[v0(36)]", views: QRCodeImage!)
@@ -70,10 +80,10 @@ class FeedCells: UICollectionViewCell {
 
     func toggleSelected() {
         if isSelected {
-            backgroundColor = UIColor.purple
+            backgroundColor = .tertiarySystemFill
 
         } else {
-            backgroundColor = UIColor.white
+            backgroundColor = .secondarySystemGroupedBackground
         }
     }
 }

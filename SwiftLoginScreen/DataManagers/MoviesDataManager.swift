@@ -88,9 +88,10 @@ final class MoviesDataManager: SharedDataManager, HasAppServices {
             let data = try await mbooks.trendingMovies(limit: limit, days: days)
             let json = try JSON(data: data)
 
-            let movieArray = json["trendingMovies"].array
-                ?? json["movies"].array
-                ?? json["searchedMovies"].array
+            let movieArray =
+                json["trendingMovies"].array
+                    ?? json["movies"].array
+                    ?? json["searchedMovies"].array
 
             guard let movieArray else {
                 throw AppError.decodingFailed
@@ -122,11 +123,12 @@ final class MoviesDataManager: SharedDataManager, HasAppServices {
 
     func fetchMovieMetadata(imdbURL: String) async throws -> MovieMetadata {
         do {
-            let imdbId: String = if let range = imdbURL.range(of: "tt") {
-                String(imdbURL[range.lowerBound...])
-            } else {
-                imdbURL
-            }
+            let imdbId: String =
+                if let range = imdbURL.range(of: "tt") {
+                    String(imdbURL[range.lowerBound...])
+                } else {
+                    imdbURL
+                }
 
             let data = try await rapidMovieDatabase.imdbTitle(imdbId: imdbId, realmCache: true)
             let json = try JSON(data: data)
@@ -188,7 +190,10 @@ struct MovieMetadata {
 struct Movie {
     // MARK: Lifecycle
 
-    init(movieId: Int, movieIdString: String, name: String, detail: String, largePicture: String, imdbUrl: String) {
+    init(
+        movieId: Int, movieIdString: String, name: String, detail: String, largePicture: String,
+        imdbUrl: String
+    ) {
         self.movieId = movieId
         self.movieIdString = movieIdString
         self.name = name
@@ -199,22 +204,26 @@ struct Movie {
 
     init?(json: JSON) {
         let idStr = json["movieId"].string ?? json["movieId"].int.map(String.init)
-        guard let idStr,
-              let id = Int(idStr),
-              let name = json["name"].string
+        guard
+            let idStr,
+            let id = Int(idStr),
+            let name = json["name"].string
         else {
             return nil
         }
 
-        let detail = json["detail"].string
-            ?? json["description"].string
-            ?? ""
-        let picture = json["large_picture"].string
-            ?? json["thumbnail_picture"].string
-            ?? ""
-        let imdb = json["iMDB_url"].string
-            ?? json["imdbUrl"].string
-            ?? ""
+        let detail =
+            json["detail"].string
+                ?? json["description"].string
+                ?? ""
+        let picture =
+            json["large_picture"].string
+                ?? json["thumbnail_picture"].string
+                ?? ""
+        let imdb =
+            json["iMDB_url"].string
+                ?? json["imdbUrl"].string
+                ?? ""
 
         movieId = id
         movieIdString = idStr

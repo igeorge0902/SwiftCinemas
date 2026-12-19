@@ -17,7 +17,9 @@ class MenuVC: UIViewController, HasAppServices {
     )
 
     /// Unread News Events banner and its flows; the top inset keeps Back/Purchases tappable.
-    private lazy var newsEventsCoordinator = NewsEventsFlowCoordinator(host: self, data: .shared, placement: .top, inset: 50)
+    private lazy var newsEventsCoordinator = NewsEventsFlowCoordinator(
+        host: self, data: .shared, placement: .top, inset: 50
+    )
 
     lazy var session: URLSession = .sharedCustomSession
 
@@ -67,6 +69,7 @@ class MenuVC: UIViewController, HasAppServices {
 
     // MARK: - UI Elements
 
+    private let profileLayout = ProfileLayout()
     private lazy var profileCard = createProfileCard()
     private lazy var usernameTitleLabel = createFieldTitleLabel(text: "Username")
     private lazy var usernameValueLabel = createFieldValueLabel()
@@ -83,6 +86,15 @@ class MenuVC: UIViewController, HasAppServices {
         return button
     }()
 
+    private let profileTitleLabel = UILabel()
+    private let accountPreferencesLabel = UILabel()
+    private lazy var purchasesButton = createButton(
+        title: "Purchases", action: #selector(navigateToPurchases)
+    )
+    private lazy var logoutButton = createButton(
+        title: "Logout", action: #selector(logoutTapped(_:))
+    )
+
     private let url = URL(string: URLManager.login("/logout"))
     private var sessionCookieValue = ""
 
@@ -91,71 +103,89 @@ class MenuVC: UIViewController, HasAppServices {
     // MARK: - UI Setup
 
     private func setupUI() {
-        view.backgroundColor = UIColor(white: 0.95, alpha: 1)
+        view.backgroundColor = CinemaStyle.canvas
+        let backButton = addTopNavigationButtons(
+            [
+                (title: "Back", action: #selector(navigateBack)),
+            ], topOffset: 12
+        )[0]
+        backButton.setTitle(nil, for: .normal)
+        backButton.setImage(UIImage(systemName: "chevron.left"), for: .normal)
+        backButton.tintColor = CinemaStyle.text
+        backButton.backgroundColor = .clear
+        backButton.layer.cornerRadius = 0
+        TopNavigationLayout().install([backButton], in: view, topOffset: 12)
 
-        addTopNavigationButtons([
-            (title: "Back", action: #selector(navigateBack)),
-            (title: "Purchases", action: #selector(navigateToPurchases)),
-        ])
+        profileTitleLabel.text = "Profile"
+        profileTitleLabel.font = .preferredFont(forTextStyle: .title2)
+        profileTitleLabel.adjustsFontForContentSizeCategory = true
+        profileTitleLabel.textColor = CinemaStyle.text
+        accountPreferencesLabel.text = "Account & preferences"
+        accountPreferencesLabel.font = .preferredFont(forTextStyle: .subheadline)
+        accountPreferencesLabel.adjustsFontForContentSizeCategory = true
+        accountPreferencesLabel.textColor = CinemaStyle.muted
 
-        imageView.image = UIImage(named: "placeholder")
-        for item in [profileCard, adminButton, screenNewsRow, newsEventsButton] {
-            item.translatesAutoresizingMaskIntoConstraints = false
+        CinemaStyle.applyCard(to: profileCard)
+        profileCard.backgroundColor = CinemaStyle.white
+        profileCard.layer.cornerRadius = CinemaStyle.radiusLarge
+        for row in [purchasesButton, adminButton, newsEventsButton] {
+            row.backgroundColor = CinemaStyle.white
+            row.layer.cornerRadius = CinemaStyle.radiusMedium
+            row.layer.borderWidth = 0.5
+            row.layer.borderColor = CinemaStyle.separator.cgColor
+            row.contentHorizontalAlignment = .left
+            row.titleLabel?.font = .preferredFont(forTextStyle: .body)
+            row.titleLabel?.adjustsFontForContentSizeCategory = true
+            row.setTitleColor(CinemaStyle.text, for: .normal)
+            row.setTitleColor(CinemaStyle.secondaryText, for: .disabled)
+            row.tintColor = CinemaStyle.accent
+        }
+        purchasesButton.setImage(UIImage(systemName: "bag"), for: .normal)
+        adminButton.setTitle("Admin", for: .normal)
+        adminButton.setImage(UIImage(systemName: "gearshape"), for: .normal)
+        newsEventsButton.setTitle("News events", for: .normal)
+        newsEventsButton.setImage(UIImage(systemName: "calendar"), for: .normal)
+
+        CinemaStyle.applyCard(to: screenNewsRow)
+        screenNewsRow.backgroundColor = CinemaStyle.white
+        screenNewsRow.layer.cornerRadius = CinemaStyle.radiusMedium
+        screenNewsRow.layer.borderWidth = 0.5
+        screenNewsRow.layer.borderColor = CinemaStyle.separator.cgColor
+        screenNewsSwitch.onTintColor = CinemaStyle.accent
+        screenNewsStatusLabel.font = .preferredFont(forTextStyle: .caption1)
+        screenNewsStatusLabel.adjustsFontForContentSizeCategory = true
+        screenNewsStatusLabel.textColor = CinemaStyle.secondaryText
+        CinemaStyle.applyDarkButton(to: logoutButton)
+        logoutButton.layer.cornerRadius = CinemaStyle.radiusMedium
+
+        view.addSubview(profileTitleLabel)
+        for item in [
+            profileCard, purchasesButton, adminButton, screenNewsRow, newsEventsButton, logoutButton,
+        ] {
             view.addSubview(item)
         }
-
-        for item in [imageView, usernameTitleLabel, usernameValueLabel, emailTitleLabel, emailValueLabel] {
-            item.translatesAutoresizingMaskIntoConstraints = false
+        for item in [usernameValueLabel, emailValueLabel, accountPreferencesLabel] {
             profileCard.addSubview(item)
         }
-
-        NSLayoutConstraint.activate([
-            profileCard.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 56),
-            profileCard.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            profileCard.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-
-            imageView.topAnchor.constraint(equalTo: profileCard.topAnchor, constant: 20),
-            imageView.centerXAnchor.constraint(equalTo: profileCard.centerXAnchor),
-            imageView.widthAnchor.constraint(equalToConstant: 120),
-            imageView.heightAnchor.constraint(equalToConstant: 120),
-
-            usernameTitleLabel.topAnchor.constraint(equalTo: imageView.bottomAnchor, constant: 18),
-            usernameTitleLabel.leadingAnchor.constraint(equalTo: profileCard.leadingAnchor, constant: 16),
-            usernameTitleLabel.trailingAnchor.constraint(equalTo: profileCard.trailingAnchor, constant: -16),
-
-            usernameValueLabel.topAnchor.constraint(equalTo: usernameTitleLabel.bottomAnchor, constant: 4),
-            usernameValueLabel.leadingAnchor.constraint(equalTo: usernameTitleLabel.leadingAnchor),
-            usernameValueLabel.trailingAnchor.constraint(equalTo: usernameTitleLabel.trailingAnchor),
-
-            emailTitleLabel.topAnchor.constraint(equalTo: usernameValueLabel.bottomAnchor, constant: 14),
-            emailTitleLabel.leadingAnchor.constraint(equalTo: usernameTitleLabel.leadingAnchor),
-            emailTitleLabel.trailingAnchor.constraint(equalTo: usernameTitleLabel.trailingAnchor),
-
-            emailValueLabel.topAnchor.constraint(equalTo: emailTitleLabel.bottomAnchor, constant: 4),
-            emailValueLabel.leadingAnchor.constraint(equalTo: usernameTitleLabel.leadingAnchor),
-            emailValueLabel.trailingAnchor.constraint(equalTo: usernameTitleLabel.trailingAnchor),
-            emailValueLabel.bottomAnchor.constraint(equalTo: profileCard.bottomAnchor, constant: -20),
-
-            adminButton.topAnchor.constraint(equalTo: profileCard.bottomAnchor, constant: 18),
-            adminButton.leadingAnchor.constraint(equalTo: profileCard.leadingAnchor),
-            adminButton.trailingAnchor.constraint(equalTo: profileCard.trailingAnchor),
-            adminButton.heightAnchor.constraint(equalToConstant: 42),
-
-            screenNewsRow.topAnchor.constraint(equalTo: adminButton.bottomAnchor, constant: 18),
-            screenNewsRow.leadingAnchor.constraint(equalTo: profileCard.leadingAnchor),
-            screenNewsRow.trailingAnchor.constraint(equalTo: profileCard.trailingAnchor),
-
-            newsEventsButton.topAnchor.constraint(equalTo: screenNewsRow.bottomAnchor, constant: 18),
-            newsEventsButton.leadingAnchor.constraint(equalTo: profileCard.leadingAnchor),
-            newsEventsButton.trailingAnchor.constraint(equalTo: profileCard.trailingAnchor),
-            newsEventsButton.heightAnchor.constraint(equalToConstant: 42),
-        ])
+        profileLayout.install(
+            in: view, back: backButton,
+            title: profileTitleLabel,
+            card: profileCard,
+            name: usernameValueLabel,
+            email: emailValueLabel,
+            preferences: accountPreferencesLabel,
+            purchases: purchasesButton,
+            admin: adminButton,
+            news: screenNewsRow,
+            events: newsEventsButton,
+            logout: logoutButton
+        )
     }
 
     private func createScreenNewsRow() -> UIStackView {
         let title = createFieldTitleLabel(text: "Screen news")
-        screenNewsStatusLabel.font = .systemFont(ofSize: 11)
-        screenNewsStatusLabel.textColor = .darkGray
+        screenNewsStatusLabel.font = .systemFont(ofSize: 12)
+        screenNewsStatusLabel.textColor = .secondaryLabel
         screenNewsStatusLabel.numberOfLines = 0
         screenNewsStatusLabel.text = "Loading…"
 
@@ -181,7 +211,9 @@ class MenuVC: UIViewController, HasAppServices {
     }
 
     @objc private func screenNewsChanged(_ sender: UISwitch) {
-        guard let confirmed = viewModel.state.confirmedNewsScreen, !viewModel.hasNewsRequest else { return }
+        guard let confirmed = viewModel.state.confirmedNewsScreen, !viewModel.hasNewsRequest else {
+            return
+        }
         let wanted = sender.isOn
         // Keep displaying the last confirmed value until the server acknowledges the change.
         sender.setOn(confirmed, animated: true)
@@ -210,7 +242,9 @@ class MenuVC: UIViewController, HasAppServices {
         if state.hasAvatarResult {
             imageView.image = state.avatarData.flatMap { UIImage(data: $0) }
         }
-        screenNewsSwitch.setOn(state.confirmedNewsScreen ?? false, animated: animated && state.animateNewsChanges)
+        screenNewsSwitch.setOn(
+            state.confirmedNewsScreen ?? false, animated: animated && state.animateNewsChanges
+        )
         screenNewsSwitch.isEnabled = state.isNewsScreenEnabled
         screenNewsStatusLabel.text = state.newsStatus
     }
@@ -264,16 +298,20 @@ class MenuVC: UIViewController, HasAppServices {
     private func stylePrimaryButton(_ button: UIButton, fontSize: CGFloat) {
         button.backgroundColor = .black
         button.setTitleColor(.white, for: .normal)
+        button.setTitleColor(UIColor.white.withAlphaComponent(0.45), for: .disabled)
+        button.tintColor = .white
         button.titleLabel?.font = .systemFont(ofSize: fontSize, weight: .semibold)
         button.layer.cornerRadius = 14
+        button.layer.cornerCurve = .continuous
+        button.contentEdgeInsets = UIEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
     }
 
     private func createProfileCard() -> UIView {
         let card = UIView()
-        card.backgroundColor = .white
+        card.backgroundColor = .secondarySystemGroupedBackground
         card.layer.cornerRadius = 16
         card.layer.borderWidth = 1
-        card.layer.borderColor = UIColor(white: 0.86, alpha: 1).cgColor
+        card.layer.borderColor = UIColor.separator.cgColor
         return card
     }
 
@@ -281,15 +319,15 @@ class MenuVC: UIViewController, HasAppServices {
         let label = UILabel()
         label.text = text
         label.font = .systemFont(ofSize: 12, weight: .semibold)
-        label.textColor = .darkGray
+        label.textColor = .secondaryLabel
         return label
     }
 
     private func createFieldValueLabel() -> UILabel {
         let label = UILabel()
-        label.font = UIFont(name: "Courier New", size: 13) ?? .monospacedSystemFont(ofSize: 13, weight: .regular)
+        label.font = .systemFont(ofSize: 14)
         label.numberOfLines = 0
-        label.textColor = .black
+        label.textColor = .label
         return label
     }
 
@@ -298,7 +336,7 @@ class MenuVC: UIViewController, HasAppServices {
         imageView.contentMode = .scaleAspectFit
         imageView.layer.cornerRadius = 12
         imageView.layer.masksToBounds = true
-        imageView.backgroundColor = UIColor(white: 0.96, alpha: 1)
+        imageView.backgroundColor = .tertiarySystemFill
         return imageView
     }
 
@@ -330,7 +368,7 @@ class MenuVC: UIViewController, HasAppServices {
         sessionCookieValue = cookies.first(where: { $0.name == "JSESSIONID" })?.value ?? ""
     }
 
-    @IBAction private func logoutTapped(_: UIButton) {
+    @objc private func logoutTapped(_: UIButton) {
         performLogout()
     }
 
@@ -345,7 +383,10 @@ class MenuVC: UIViewController, HasAppServices {
                 clearCookies()
                 // self.dismiss(animated: true, completion: nil)
             } catch let err as AppError {
-                self.presentAlert(withTitle: "Error!", message: ErrorHandler.message(for: AppError.networkFailure(underlying: err)))
+                self.presentAlert(
+                    withTitle: "Error!",
+                    message: ErrorHandler.message(for: AppError.networkFailure(underlying: err))
+                )
             }
         }
     }

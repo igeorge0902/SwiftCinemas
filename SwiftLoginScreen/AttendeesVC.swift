@@ -66,7 +66,9 @@ class AttendeesVC: UIViewController, UITableViewDataSource, UITableViewDelegate 
 
     func showMessage(_ message: String) {
         // Create an Alert
-        let alertController = UIAlertController(title: "Alert", message: message, preferredStyle: UIAlertController.Style.alert)
+        let alertController = UIAlertController(
+            title: "Alert", message: message, preferredStyle: UIAlertController.Style.alert
+        )
 
         // Add an OK button to dismiss
         let dismissAction = UIAlertAction(title: "OK", style: UIAlertAction.Style.default) { _ in
@@ -87,18 +89,20 @@ class AttendeesVC: UIViewController, UITableViewDataSource, UITableViewDelegate 
             completionHandler(true)
 
         case .denied, .notDetermined:
-            CNContactStore().requestAccess(for: CNEntityType.contacts, completionHandler: { access, accessError in
-                if access {
-                    completionHandler(access)
-                } else {
-                    if authorizationStatus == CNAuthorizationStatus.denied {
+            CNContactStore().requestAccess(
+                for: CNEntityType.contacts,
+                completionHandler: { access, accessError in
+                    if access {
+                        completionHandler(access)
+                    } else if authorizationStatus == CNAuthorizationStatus.denied {
                         DispatchQueue.main.async { () in
-                            let message = "\(accessError!.localizedDescription)\n\nPlease allow the app to access your contacts through the Settings."
+                            let message =
+                                "\(accessError!.localizedDescription)\n\nPlease allow the app to access your contacts through the Settings."
                             self.showMessage(message)
                         }
                     }
                 }
-            })
+            )
 
         default:
             completionHandler(false)
@@ -107,14 +111,15 @@ class AttendeesVC: UIViewController, UITableViewDataSource, UITableViewDelegate 
 
     func contactS() {
         let contactStore = CNContactStore()
-        let keysToFetch = [
-            CNContactFormatter.descriptorForRequiredKeys(for: .fullName),
-            CNContactEmailAddressesKey,
-            CNContactPhoneNumbersKey,
-            CNContactImageDataAvailableKey,
-            CNContactThumbnailImageDataKey,
-            CNContactImageDataKey,
-        ] as [Any]
+        let keysToFetch =
+            [
+                CNContactFormatter.descriptorForRequiredKeys(for: .fullName),
+                CNContactEmailAddressesKey,
+                CNContactPhoneNumbersKey,
+                CNContactImageDataAvailableKey,
+                CNContactThumbnailImageDataKey,
+                CNContactImageDataKey,
+            ] as [Any]
 
         // let keys = [CNContactFormatter.descriptorForRequiredKeysForStyle(.FullName)]
         let request = CNContactFetchRequest(keysToFetch: keysToFetch as! [CNKeyDescriptor])
@@ -156,8 +161,13 @@ class AttendeesVC: UIViewController, UITableViewDataSource, UITableViewDelegate 
         let data = contacts[indexPath.section]
 
         cell?.textLabel?.text = data.familyName + " " + data.givenName
+        cell?.textLabel?.font = .systemFont(ofSize: 14, weight: .semibold)
+        cell?.textLabel?.textColor = .label
+        cell?.detailTextLabel?.font = .systemFont(ofSize: 12)
+        cell?.detailTextLabel?.textColor = .secondaryLabel
+        cell?.backgroundColor = .systemBackground
 
-        if attendeesIndexDictionary.count > 0 {
+        if !attendeesIndexDictionary.isEmpty {
             if attendeesIndexDictionary.keys.contains(indexPath) {
                 for (key, value) in attendeesIndexDictionary[indexPath]! {
                     print("Value: \(value) for key: \(key)")
@@ -186,7 +196,9 @@ class AttendeesVC: UIViewController, UITableViewDataSource, UITableViewDelegate 
         let cell = tableView.cellForRow(at: indexPath)
 
         // Create the AlertController
-        let actionSheetController = UIAlertController(title: "Action Sheet", message: "Choose an option!", preferredStyle: .actionSheet)
+        let actionSheetController = UIAlertController(
+            title: "Action Sheet", message: "Choose an option!", preferredStyle: .actionSheet
+        )
 
         // Create and add the Cancel action
         let cancelAction = UIAlertAction(title: "Cancel", style: .cancel) { _ in
@@ -201,7 +213,11 @@ class AttendeesVC: UIViewController, UITableViewDataSource, UITableViewDelegate 
 
             // Create and add first option action
             let takePictureAction = UIAlertAction(title: homeEmailAddress, style: .default) { _ in
-                let attendees = ["email": homeEmailAddress, "displayName": currentContact.givenName, "responseStatus": "needsAction"] as [String: Any]
+                let attendees =
+                    [
+                        "email": homeEmailAddress, "displayName": currentContact.givenName,
+                        "responseStatus": "needsAction",
+                    ] as [String: Any]
 
                 attendeesIndexDictionary.updateValue(attendees as NSDictionary, forKey: indexPath)
                 attendeesDictionary.updateValue(attendees as NSDictionary, forKey: indexPath.row)

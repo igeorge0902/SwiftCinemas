@@ -24,7 +24,9 @@ class CustomTableViewCell: UITableViewCell {
         profileImage?.backgroundColor = UIColor.clear
         profileImage?.translatesAutoresizingMaskIntoConstraints = false
 
-        textLabels = UILabel(frame: CGRect(x: frame.width * 0.2, y: 0, width: frame.size.width, height: 40))
+        textLabels = UILabel(
+            frame: CGRect(x: frame.width * 0.2, y: 0, width: frame.size.width, height: 40)
+        )
         textLabel?.font = UIFont.systemFont(ofSize: UIFont.smallSystemFontSize)
         textLabel?.textAlignment = .center
 

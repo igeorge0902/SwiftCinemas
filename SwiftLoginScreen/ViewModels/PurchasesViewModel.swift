@@ -27,8 +27,9 @@ final class PurchasesViewModel {
         state.sortBy = sort
     }
 
+    /// Repeating the gesture disarms the row; another section transfers arming.
     func armRefund(section: Int) {
-        state.refundArmedSection = section
+        state.refundArmedSection = state.refundArmedSection == section ? nil : section
     }
 
     func selectPurchase(at section: Int) {

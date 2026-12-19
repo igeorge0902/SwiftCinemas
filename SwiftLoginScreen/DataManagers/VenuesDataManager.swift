@@ -125,9 +125,10 @@ final class VenuesDataManager: SharedDataManager, HasAppServices {
         let dates = datesJSON["dates"].arrayValue.compactMap { ScreeningDateModel(json: $0) }
 
         let normalizedTarget = normalizeDate(date)
-        let selected = dates.first {
-            normalizeDate($0.date) == normalizedTarget || normalizedTarget.isEmpty
-        } ?? dates.first
+        let selected =
+            dates.first {
+                normalizeDate($0.date) == normalizedTarget || normalizedTarget.isEmpty
+            } ?? dates.first
 
         guard let selected else {
             throw AppError.decodingFailed
@@ -164,7 +165,8 @@ final class VenuesDataManager: SharedDataManager, HasAppServices {
         do {
             let data = try await mbooks.venueMovies(locationId: locationId)
             let json = try JSON(data: data)
-            let movieEntries = json["movies"].arrayValue.compactMap { raw -> (movie: MovieDataModel, raw: JSON)? in
+            let movieEntries = json["movies"].arrayValue.compactMap {
+                raw -> (movie: MovieDataModel, raw: JSON)? in
                 guard let movie = MovieDataModel(json: raw) else { return nil }
                 return (movie, raw)
             }
@@ -181,10 +183,12 @@ final class VenuesDataManager: SharedDataManager, HasAppServices {
             )
 
             let fallbackVenue = venues.first
-            let selections: [VenueMovieSelection] = movieEntries.compactMap { entry -> VenueMovieSelection? in
+            let selections: [VenueMovieSelection] = movieEntries.compactMap {
+                entry -> VenueMovieSelection? in
                 let movie = entry.movie
-                let matchingVenue = venues.first(where: { $0.name == movie.name })
-                    ?? fallbackVenue
+                let matchingVenue =
+                    venues.first(where: { $0.name == movie.name })
+                        ?? fallbackVenue
                 guard let matchingVenue else { return nil }
 
                 let category = extractCategoryText(from: entry.raw)
@@ -214,9 +218,10 @@ final class VenuesDataManager: SharedDataManager, HasAppServices {
     }
 
     private func extractCategoryText(from json: JSON) -> String? {
-        let direct = json["category"].string
-            ?? json["genre"].string
-            ?? json["movie_category"].string
+        let direct =
+            json["category"].string
+                ?? json["genre"].string
+                ?? json["movie_category"].string
         if let direct, !direct.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return direct
         }
@@ -231,16 +236,18 @@ final class VenuesDataManager: SharedDataManager, HasAppServices {
     }
 
     private func extractScreeningDateText(from json: JSON) -> String? {
-        let raw = json["screeningDate"].string
-            ?? json["screening_date"].string
-            ?? json["date"].string
+        let raw =
+            json["screeningDate"].string
+                ?? json["screening_date"].string
+                ?? json["date"].string
         guard let raw, !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return nil
         }
         return raw
     }
 
-    private func fetchScreeningDatesByMovieId(movies: [MovieDataModel], locationId: Int?) async -> [Int: String] {
+    private func fetchScreeningDatesByMovieId(movies: [MovieDataModel], locationId: Int?) async
+        -> [Int: String] {
         guard let locationId else { return [:] }
         var result: [Int: String] = [:]
         let service = mbooks
@@ -263,7 +270,9 @@ final class VenuesDataManager: SharedDataManager, HasAppServices {
             }
 
             for await (movieId, dateText) in group {
-                guard let dateText, !dateText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
+                guard let dateText, !dateText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                    continue
+                }
                 result[movieId] = dateText
             }
         }
@@ -272,10 +281,11 @@ final class VenuesDataManager: SharedDataManager, HasAppServices {
 
     private func parseScreenIds(from raw: String) -> [String] {
         let separators = CharacterSet(charactersIn: ",;| ")
-        return raw
-            .components(separatedBy: separators)
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
+        return
+            raw
+                .components(separatedBy: separators)
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
     }
 
     private func normalizeDate(_ raw: String) -> String {
@@ -300,9 +310,10 @@ final class VenuesDataManager: SharedDataManager, HasAppServices {
 
     private func loadVenueFromRealm(venueId: String) async -> VenueModel? {
         await MainActor.run {
-            guard let data = self.realmCache.cachedResponse(for: venueCacheKey(venueId: venueId)),
-                  let object = try? JSONSerialization.jsonObject(with: data, options: []),
-                  let dictionary = object as? [String: Any]
+            guard
+                let data = self.realmCache.cachedResponse(for: venueCacheKey(venueId: venueId)),
+                let object = try? JSONSerialization.jsonObject(with: data, options: []),
+                let dictionary = object as? [String: Any]
             else {
                 return nil
             }
@@ -319,7 +330,10 @@ struct Screen {
 struct Venue {
     // MARK: Lifecycle
 
-    init(venuesId: Int, name: String, address: String, venuesPicture: String, screenId: String, locationId: Int) {
+    init(
+        venuesId: Int, name: String, address: String, venuesPicture: String, screenId: String,
+        locationId: Int
+    ) {
         self.venuesId = venuesId
         self.name = name
         self.address = address
@@ -333,14 +347,16 @@ struct Venue {
         let name = json["name"].string
         let address = json["address"].string ?? json["formatted_address"].string ?? ""
         let picture = json["venues_picture"].string ?? json["thumbnail"].string ?? ""
-        let screenId = json["screen_screenId"].string
-            ?? json["screen_screenId"].int.map(String.init)
-            ?? ""
+        let screenId =
+            json["screen_screenId"].string
+                ?? json["screen_screenId"].int.map(String.init)
+                ?? ""
         let locId = json["locationId"].int ?? Int(json["locationId"].string ?? "")
 
-        guard let id,
-              let name,
-              let locId
+        guard
+            let id,
+            let name,
+            let locId
         else {
             return nil
         }
@@ -366,8 +382,9 @@ struct VenueMovie {
     // MARK: Lifecycle
 
     init?(json: JSON) {
-        guard let id = json["movieId"].string ?? json["movieId"].int.map(String.init),
-              let name = json["name"].string
+        guard
+            let id = json["movieId"].string ?? json["movieId"].int.map(String.init),
+            let name = json["name"].string
         else {
             return nil
         }
@@ -389,12 +406,14 @@ struct VenueSelectionVenue {
         let name = json["name"].string
         let address = json["address"].string ?? json["formatted_address"].string ?? ""
         let venuesPicture = json["venues_picture"].string ?? json["thumbnail"].string ?? ""
-        let screenId = json["screen_screenId"].string
-            ?? json["screen_screenId"].int.map(String.init)
-            ?? ""
+        let screenId =
+            json["screen_screenId"].string
+                ?? json["screen_screenId"].int.map(String.init)
+                ?? ""
 
-        guard let venuesId,
-              let name
+        guard
+            let venuesId,
+            let name
         else {
             return nil
         }
