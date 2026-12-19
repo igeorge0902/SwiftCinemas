@@ -1,0 +1,301 @@
+SwiftCinemasTests/UIRefinementTests.swift
+  s_c266af3716cde3::t_3a428849843abb 8-21,23-53
+  s_d254744aa1189b::t_edc9d2f19c80e8 126-128,132,134,146
+  s_c266af3716cde3::t_a40df3255736f5 22
+  s_0517a668fd3f58::t_4c72d019e89af5 54-71
+  s_069ceb12b47925::t_2ad8b0b421ee3f 100,178-185,187-199,203-205,209,211-213,218-235,237,239,241-248,250-253
+  s_069ceb12b47925::t_b05a9cb53f9fef 186,236
+  s_069ceb12b47925::t_04f22b4cc92c2c 75,200-202,206-208,210,214-217,238,240
+  s_069ceb12b47925::t_97e94ad1814376 1-7,72-74,76-99,101-125,129-131,133,135-145,147-177,249,254-271
+SwiftLoginScreen/VenueForMoviesVC.swift
+  s_0517a668fd3f58::t_47ebc7f1e075d1 34-37,100-101
+  s_0517a668fd3f58::t_5446cad96b9d97 144-145
+  s_0517a668fd3f58::t_0eca066d3f7025 25,46-47,49-52,59,61,64,69,82,84-91,118-119,122-123,146,154,161-164,172-176,194-197,214-232
+SwiftLoginScreen/EventBanners/ScreenEventsSummaryBannerView.swift
+  s_e58d8159ad832b::t_b7baccfe7496b0 40,61-64
+SwiftLoginScreen/MoviesVC.swift
+  s_c266af3716cde3::t_be581ce37dc669 44,155,157-165,420,430
+  s_41f7d951cf8218::t_2e5f53cb8a30ea 76-77,79-80,435,441-443
+  s_e58d8159ad832b::t_d5505e7e22ec6e 112,117,139-142,151,472-478,488-491,503-506,510-511,514-515,566-568,574-579,586-593,601-639,690-692,701,714-719,742-745,748-749,752
+  s_41f7d951cf8218::t_07da34dc84833f 74-75
+  s_c266af3716cde3::t_1d493540676578 418-419
+  s_c266af3716cde3::t_bae603add0873a 428-429
+  s_41f7d951cf8218::t_1707ee0f416ebb 433-434
+SwiftLoginScreen/PurchaseRowCell.swift
+  s_069ceb12b47925::t_6aeb81eebee779 28,50-53,57,65-68,75-77,83-84,86-88,105-132,135,144,148-154,176,189-190,194-197
+  s_069ceb12b47925::t_04f22b4cc92c2c 21
+SwiftLoginScreen/VenuesVC.swift
+  s_0517a668fd3f58::t_9e37110f7f95e4 242-243
+  s_65fef2232b40cf::t_0195ceb51307c1 373
+  s_41f7d951cf8218::t_2e5f53cb8a30ea 31-34,55-57,60-62,65,90,100,161,258,269,279,334-337,339,397,440,482,485,505
+  s_e58d8159ad832b::t_d5505e7e22ec6e 196,212-214,216-220,224-225,305,307-311,416,422,425-426
+  s_65fef2232b40cf::t_8b731c1e6754df 75-76,148-149,157,179-180,183,201-203,227-231,298,306,319,349,372,374-375,380-385,409-410,444,446,450-452,458-459,461,463,468-481
+  s_0517a668fd3f58::t_515f66772a4d77 153-156,210,350,357-363,376,418,428
+  s_e58d8159ad832b::t_aea44ce951517c 215
+  s_0517a668fd3f58::t_2ef7df85e2c9a4 240-241
+  s_65fef2232b40cf::t_d87cac42531689 386-388
+  s_41f7d951cf8218::t_3b3dc545dd3af3 395-396
+  s_41f7d951cf8218::t_11d655780f5aa3 398-400
+  s_41f7d951cf8218::t_2a8d385968d405 483
+SwiftLoginScreen/AdminUIStyle.swift
+  s_4c48f095f182ab::t_5ad6b01263c075 9,14-17
+  s_e58d8159ad832b::t_2b596a4055f4b7 13,19-20,23-24,28-31,33-35
+SwiftLoginScreen/EventBanners/ScreenEventToastView.swift
+  s_e58d8159ad832b::t_b7baccfe7496b0 33,61,65-68
+  s_e58d8159ad832b::t_75fb09688102bf 31-32
+SwiftCinemas.xcodeproj/project.pbxproj
+  s_e58d8159ad832b::t_f5e9a532a958c9 702,738-739,1044-1047,1201
+SwiftLoginScreen/MenuVC.swift
+  s_c266af3716cde3::t_be581ce37dc669 117
+  s_e58d8159ad832b::t_2b596a4055f4b7 187-188,214-216,245-247,301-302,305-306,311,314,322,328,330,339
+  s_c266af3716cde3::t_4429b6ff6a2a49 114-116
+  s_c266af3716cde3::t_8de715da28833a 118-120
+SwiftLoginScreen/VenuesDetailsVC.swift
+  s_e58d8159ad832b::t_f5e9a532a958c9 428,441,488,508-510,525-527,587-591,604-605,611-612,622-624,627,631,634,636-638,660-662,687-689,711-715,723,728-734,736
+  s_65fef2232b40cf::t_8b731c1e6754df 461,788-790,792
+  s_65fef2232b40cf::t_c3852afa2782a2 785-787
+SwiftLoginScreen/LayOuts/TopNavigationLayout.swift
+  s_c266af3716cde3::t_3a428849843abb 48,50,55-57
+  s_c266af3716cde3::t_be581ce37dc669 5-15,17-25,27-47,49,51-53,58-64,67-85,87-91,95,107,109-110
+  s_c266af3716cde3::t_203f2b3ef8ed20 2-4
+  s_c266af3716cde3::t_dd6a1e177db04a 16
+  s_c266af3716cde3::t_5a802c02ece06d 26
+  s_c266af3716cde3::t_2a4a70c880eb7e 54
+  s_c266af3716cde3::t_5c7f02c108cf1a 65-66
+  s_c266af3716cde3::t_de86ba4c8760e7 86
+  s_c266af3716cde3::t_525976fd2a2d60 92-94
+  s_c266af3716cde3::t_ebe8fe41c78ad8 96-98,104-106
+  s_c266af3716cde3::t_e396240d63b35a 108
+  s_c266af3716cde3::t_673f1ac0c70321 111
+SwiftLoginScreen/TicketsVC.swift
+  s_e58d8159ad832b::t_98fac8bb22c46e 71,76-78,147-149,163-165,183-185,193-194,258,273-275,281-285,294-296,298-299,301-304,306-308,310-313,330-334,336-337,345-347,351-355,370-372,404-409,418-420,430-439,443
+  s_e58d8159ad832b::t_f6a22c944de02d 297
+  s_e58d8159ad832b::t_64a2226ba02ad2 305
+SwiftLoginScreen/ViewModels/VenueForMoviesViewModel.swift
+  s_0517a668fd3f58::t_af3a9629e1d864 7,35-50,55,61,70,75
+SwiftLoginScreen/WebViewController.swift
+  s_c266af3716cde3::t_be581ce37dc669 45-47
+SwiftLoginScreen/NewsEvents/NewsEventsSummaryViewController.swift
+  s_e58d8159ad832b::t_b7baccfe7496b0 149,152-155
+  s_069ceb12b47925::t_1a132683664546 50,53-55,109,112-113,115,120-122,138,144,253-266
+  s_e58d8159ad832b::t_c5c65f172d7b09 147-148
+SwiftLoginScreen/AdminUpdateVC.swift
+  s_e58d8159ad832b::t_0ec9b130135740 101-102,565-567,573,590-591,595
+  s_4c48f095f182ab::t_5ad6b01263c075 364,375,446
+  s_4c48f095f182ab::t_00cda702ce5dec 444-445
+SwiftLoginScreen/ViewModels/PurchasesViewModel.swift
+  s_d2248a453e8006::t_ecce3b640e990e 30
+  s_d2248a453e8006::t_6f5755ed812011 32
+SwiftLoginScreen/AdminVC.swift
+  s_4c48f095f182ab::t_5ad6b01263c075 85,311
+  s_e58d8159ad832b::t_0ec9b130135740 49-50,441-443,449,470,481-482,486
+  s_4c48f095f182ab::t_557797a3d02a81 309-310
+SwiftLoginScreen/NewsEvents/NewsEventsListViewController.swift
+  s_d2248a453e8006::t_ecce3b640e990e 285-286,310
+  s_d2248a453e8006::t_6f5755ed812011 43-47,59,103,187,189-192,198,200-201,203-218,258,260,262,281,335-336,360,365,370
+  s_069ceb12b47925::t_1a132683664546 129-131
+  s_d2248a453e8006::t_cc2217baf170c0 311-334,337-359,361,363-364,366-369,371,384-395
+  s_d254744aa1189b::t_31986a898918ee 60
+  s_e58d8159ad832b::t_2b596a4055f4b7 236,372-375,377-383
+  s_e58d8159ad832b::t_0ec9b130135740 376
+  s_069ceb12b47925::t_12c0979c39089f 48-49
+  s_069ceb12b47925::t_04f22b4cc92c2c 120-122
+  s_069ceb12b47925::t_8890c8efcc9034 79-95,104-107,110,116-119,124-128,132-138,140-143,147-148,244-248,255
+  s_069ceb12b47925::t_466ec2d2ef70b0 144-146
+  s_e58d8159ad832b::t_be3ad9a1a41151 234-235
+  s_d2248a453e8006::t_931875b89239d7 362
+SwiftLoginScreen/NewsEvents/NewsEventDetailViewController.swift
+  s_d2248a453e8006::t_6f5755ed812011 38-42,77-78,81,84-97,101,107-109,115-117,127-128,158-161,167-175,185,187,237
+  s_d254744aa1189b::t_31986a898918ee 57,134-135
+  s_d2248a453e8006::t_8af9053a91fbfb 234-236
+SwiftLoginScreen/AttendeesVC.swift
+  s_e58d8159ad832b::t_98fac8bb22c46e 164-168
+SwiftLoginScreen/VenuesMigration/VenuesMigration.swift
+  s_e58d8159ad832b::t_b7baccfe7496b0 301,307,329,332,341,345,349,353,362,369,375-376,443,489-490,494,501,505,508-511
+  s_0517a668fd3f58::t_0aee7037aa7b00 275-276,295,333,372,444,454
+SwiftLoginScreen/ListViewCell.swift
+  s_e58d8159ad832b::t_d5505e7e22ec6e 11-12,17,53,64-65,75-79,110,120-123,127-128,147
+SwiftLoginScreen/MapViewController.swift
+  s_c266af3716cde3::t_be581ce37dc669 94
+  s_e58d8159ad832b::t_98fac8bb22c46e 90,92-93,101
+  s_0517a668fd3f58::t_00dd72ae8a745c 91,95-98,152,158,185-190,196-199,208-210,224-226,232-234,247-249,255-257,273-276,309-311,325-330,336-338,349-355,369-374,384,392,395
+  s_e58d8159ad832b::t_3717a8298d9223 102
+  s_0517a668fd3f58::t_f84e3968f15efc 150-151
+  s_0517a668fd3f58::t_58cdd4d2ed3848 381-383
+  s_0517a668fd3f58::t_00dc937320aeae 390-391
+  s_0517a668fd3f58::t_4db88f8f7b1b7c 393-394
+SwiftLoginScreen/MovieCollectionViewCell.swift
+  s_e58d8159ad832b::t_b7baccfe7496b0 48,57-66,72,75,82,87,92,97,102
+  s_e58d8159ad832b::t_6126d5ab9abbb6 37-43,52
+  s_e58d8159ad832b::t_46be81dbe21208 44-47
+  s_e58d8159ad832b::t_bc67fd5cb3e176 49-51
+  s_e58d8159ad832b::t_6bda678389ee36 53-56
+SwiftLoginScreen/PurchasesVC.swift
+  s_069ceb12b47925::t_6aeb81eebee779 45,48-49,52,109-114,173,200-203,211-212,257-258,266-267,272-273,289-290,349,355-356,358-362,365-366,375,377,379,381-386,390,392-396,398-403,405-406,408-409,411-412,457-459,461,467-469,499,530,553,598,621-625,627-642
+  s_069ceb12b47925::t_04f22b4cc92c2c 222-223
+  s_069ceb12b47925::t_3e7d6509c47d42 391,397,404,410
+  s_d2248a453e8006::t_6f5755ed812011 559,590-594
+  s_d2248a453e8006::t_ecce3b640e990e 614-615
+  s_069ceb12b47925::t_2ad8b0b421ee3f 626
+  s_069ceb12b47925::t_fe0065ba5b4d3d 46-47
+  s_069ceb12b47925::t_ff1363900317ec 50-51
+  s_069ceb12b47925::t_0c8c9b3d5d51f6 224
+  s_069ceb12b47925::t_db31f99dae13b8 527-529
+  s_069ceb12b47925::t_3ca4843b50498c 550-552
+  s_069ceb12b47925::t_d21c8e350ac3a5 554
+SwiftLoginScreen/MovieDetailVC.swift
+  s_e58d8159ad832b::t_f5e9a532a958c9 78,83-88,90-92,94-98,104-109,111,113-116,122-127,129-131,133-137,143-148,150,152,162-167
+  s_41f7d951cf8218::t_2e5f53cb8a30ea 187,194-199,208-209
+  s_e58d8159ad832b::t_ba5303e04b66dc 93
+  s_e58d8159ad832b::t_6f6f8213b210b2 112
+  s_e58d8159ad832b::t_08f288935365ec 132
+  s_e58d8159ad832b::t_98955ea3cad5fd 151
+  s_e58d8159ad832b::t_8252ce024fa40b 153-155
+  s_e58d8159ad832b::t_8552f3b8b4b69d 161
+  s_e58d8159ad832b::t_875b49d591fcb8 168
+SwiftLoginScreen/PopOver.swift
+  s_e1bc2ce0a4261a::t_19f7b79e38894e 13,49
+  s_e58d8159ad832b::t_98fac8bb22c46e 38-39,52,59,227-229,231-238,240
+  s_e1bc2ce0a4261a::t_0df2f39815f698 20,41,44-48,50-51,58,68-92,94-97,128-130,134-136,143-145,154,186-208,252-256,261-264,267-271,276-279,281,284,286-287,289,294,299
+  s_e1bc2ce0a4261a::t_e3d5a81da40d17 17-19
+  s_e58d8159ad832b::t_6e470fd5cb9bc6 230
+  s_e58d8159ad832b::t_1b8971ad99f5fa 239
+  s_e58d8159ad832b::t_ee88009ca0bfa7 241-243
+.github/modernize/canvas-ios-mvvm.json
+  s_e51a3905f66d37::t_00ff0ed7a30e69 5
+  s_e51a3905f66d37::t_0d3b069abd72d5 2-4
+  s_e51a3905f66d37::t_366214c7c57803 6-8
+SwiftLoginScreen/ViewModels/VenuesViewModel.swift
+  s_65fef2232b40cf::t_8b731c1e6754df 49,58,65,83
+SwiftLoginScreen/Storyboard.storyboard
+  s_e58d8159ad832b::t_40a0cadf128394 50,53,63,66,76,79,91,97,108,111,196-197,204-205,210-211,218-219,227-228,237-238,243-244,248-249,253-254,259-260,264-265,272-273,278-279,286-287,299-300,308-309,314,352,603,608-609,614-618,652-654,656,659-663,792,794-795,800-804,810-813,815,818-822,1016,1034,1070
+  s_e58d8159ad832b::t_6f5def2d6ed19c 1071-1072
+SwiftLoginScreen/Time.swift
+  s_e58d8159ad832b::t_2b596a4055f4b7 52-53,57
+swiftcinemas-documentation.html
+  s_91b6303ae39fd9::t_0d4feb0962ca33 241-243
+  s_91b6303ae39fd9::t_257c8ba82145fc 117,240,254,256-257,760,776-777
+  s_91b6303ae39fd9::t_604ab9938d83fa 6,128,140-142,234,239,246,255,710,714-719,739-740,751-759,761-767,769,775,805,812
+  s_91b6303ae39fd9::t_5818bf2bcdfc44 245
+SwiftLoginScreen/FeedCells.swift
+  s_e58d8159ad832b::t_98fac8bb22c46e 13-16,33-37,42-44,54-56,83,86
+SwiftLoginScreen/BasketVC.swift
+  s_e58d8159ad832b::t_98fac8bb22c46e 56,70,136-138,140-141,143-146,148-150,152-155,159-161,189-193
+  s_c266af3716cde3::t_3a428849843abb 71-72,282
+  s_e58d8159ad832b::t_fd929b20f1b566 67-69
+  s_e58d8159ad832b::t_345e938d94028d 139
+  s_e58d8159ad832b::t_5f6beda83addf8 147
+SwiftCinemasTests/SeatSelectionTests.swift
+  s_e1bc2ce0a4261a::t_326475cf0a03a1 192,203
+  s_e1bc2ce0a4261a::t_01ebd62f6dbbf9 1-11,13-26,28-90,92,94-95,97-191,193-202,204,207-224
+  s_e1bc2ce0a4261a::t_17294e28852738 12
+  s_e1bc2ce0a4261a::t_682ce58a0e753a 27
+  s_e1bc2ce0a4261a::t_f8bd80b3cf2e68 91
+  s_e1bc2ce0a4261a::t_09668d22bd21fe 93
+  s_e1bc2ce0a4261a::t_071f8633ae793e 96
+  s_e1bc2ce0a4261a::t_2e92568e3b3d69 205-206
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7734be81aecccc61fe696d8644edaafc224b3558",
+  "prompts": {},
+  "sessions": {
+    "s_0517a668fd3f58": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "a1af0321-f44f-4637-96c5-081e58dc7d30",
+        "model": "unknown"
+      },
+      "human_author": "GASPAR, GYORGY <gyorgy.gaspar@lhsystems.com>"
+    },
+    "s_069ceb12b47925": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "f7dd6703-3a07-47a9-aec7-ee9ec087a5b3",
+        "model": "unknown"
+      },
+      "human_author": "GASPAR, GYORGY <gyorgy.gaspar@lhsystems.com>"
+    },
+    "s_41f7d951cf8218": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "21109c8c-e4bb-4e67-acd2-d47d03633f8c",
+        "model": "unknown"
+      },
+      "human_author": "GASPAR, GYORGY <gyorgy.gaspar@lhsystems.com>"
+    },
+    "s_4c48f095f182ab": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "5398357b-2a68-441b-aa61-9d7132095d25",
+        "model": "unknown"
+      },
+      "human_author": "GASPAR, GYORGY <gyorgy.gaspar@lhsystems.com>"
+    },
+    "s_65fef2232b40cf": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "cbcd7ea6-8236-45bc-b097-cca36413717f",
+        "model": "unknown"
+      },
+      "human_author": "GASPAR, GYORGY <gyorgy.gaspar@lhsystems.com>"
+    },
+    "s_91b6303ae39fd9": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "2405b887-8f04-40c3-881f-b8f5c9614ed4",
+        "model": "unknown"
+      },
+      "human_author": "GASPAR, GYORGY <gyorgy.gaspar@lhsystems.com>"
+    },
+    "s_c266af3716cde3": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "26149046-2a33-4fc9-961b-5798c20c34ef",
+        "model": "unknown"
+      },
+      "human_author": "GASPAR, GYORGY <gyorgy.gaspar@lhsystems.com>"
+    },
+    "s_d2248a453e8006": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "cbf36c24-08d0-471d-a734-2c646afb6fe5",
+        "model": "unknown"
+      },
+      "human_author": "GASPAR, GYORGY <gyorgy.gaspar@lhsystems.com>"
+    },
+    "s_d254744aa1189b": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "dd125039-0b36-4f71-91ad-e240bc8d44e9",
+        "model": "unknown"
+      },
+      "human_author": "GASPAR, GYORGY <gyorgy.gaspar@lhsystems.com>"
+    },
+    "s_e1bc2ce0a4261a": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "c8784587-9e0b-4b86-86aa-b27d7373537e",
+        "model": "unknown"
+      },
+      "human_author": "GASPAR, GYORGY <gyorgy.gaspar@lhsystems.com>"
+    },
+    "s_e51a3905f66d37": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "a64859a0-1119-4769-b792-f468fb6ebfbb",
+        "model": "unknown"
+      },
+      "human_author": "GASPAR, GYORGY <gyorgy.gaspar@lhsystems.com>"
+    },
+    "s_e58d8159ad832b": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "aa633829-2af4-4ff6-8b4d-7ae2bfe4f750",
+        "model": "unknown"
+      },
+      "human_author": "GASPAR, GYORGY <gyorgy.gaspar@lhsystems.com>"
+    }
+  }
+}
