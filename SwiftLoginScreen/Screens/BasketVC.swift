@@ -12,13 +12,13 @@ class BasketVC: UIViewController, UICollectionViewDataSource, UICollectionViewDe
     // MARK: Lifecycle
 
     deinit {
-        tableView_?.reloadData()
         print(#function, "\(self)")
     }
 
     // MARK: Internal
 
     var appServices: AppServices!
+    var onDismiss: (() -> Void)?
     var collectionView: UICollectionView!
     private lazy var viewModel = BasketViewModel(
         basket: .shared, checkout: .shared, seats: .shared, dates: .shared
@@ -88,7 +88,8 @@ class BasketVC: UIViewController, UICollectionViewDataSource, UICollectionViewDe
     }
 
     @objc func navigateBack() {
-        dismiss(animated: true, completion: nil)
+        guard !isCheckoutInProgress else { return }
+        dismiss(animated: true, completion: onDismiss)
     }
 
     func numberOfSections(in _: UICollectionView) -> Int {
@@ -366,18 +367,4 @@ struct CardCheckoutView: View {
             }
         }
     }
-}
-
-/// Helper function inserted by Swift 4.2 migrator.
-private func convertToOptionalNSAttributedStringKeyDictionary(_ input: [String: Any]?)
-    -> [NSAttributedString.Key: Any]? {
-    guard let input else { return nil }
-    return Dictionary(
-        uniqueKeysWithValues: input.map { key, value in (NSAttributedString.Key(rawValue: key), value) }
-    )
-}
-
-/// Helper function inserted by Swift 4.2 migrator.
-private func convertFromNSAttributedStringKey(_ input: NSAttributedString.Key) -> String {
-    input.rawValue
 }

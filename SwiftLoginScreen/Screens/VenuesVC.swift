@@ -209,14 +209,14 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
             let data = tableData[indexPath.row]
             cell.imageView?.image = UIImage(systemName: "photo")
 
-            let myTextAttribute = [
-                convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont.systemFont(
+            let myTextAttribute: [NSAttributedString.Key: Any] = [
+                .font: UIFont.systemFont(
                     ofSize: 14, weight: .semibold
                 ),
             ]
             let detailText = NSMutableAttributedString(
                 string: data.name,
-                attributes: convertToOptionalNSAttributedStringKeyDictionary(myTextAttribute)
+                attributes: myTextAttribute
             )
 
             cell.textLabel?.attributedText = detailText
@@ -545,16 +545,3 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
     }
 }
 
-/// Helper function inserted by Swift 4.2 migrator.
-private func convertFromNSAttributedStringKey(_ input: NSAttributedString.Key) -> String {
-    input.rawValue
-}
-
-/// Helper function inserted by Swift 4.2 migrator.
-private func convertToOptionalNSAttributedStringKeyDictionary(_ input: [String: Any]?)
-    -> [NSAttributedString.Key: Any]? {
-    guard let input else { return nil }
-    return Dictionary(
-        uniqueKeysWithValues: input.map { key, value in (NSAttributedString.Key(rawValue: key), value) }
-    )
-}

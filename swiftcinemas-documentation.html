@@ -297,7 +297,7 @@ VenuesMigrationHostVC → VenuesMigrationViewModel
       <code>MoviesDataManager.fetchPaging(query:)</code>, which calls <code>MbooksService.moviesPaging</code>.</li>
     <li>The wrapper constructs an <code>Endpoint</code> for <code>GET /mbooks-1/rest/book/movies/paging</code>.
       On a cache miss, <code>APIClient</code> sends it through URLSession, NGINX and Apache to mbooks' <code>MovieController</code> and <code>MovieService</code>—not through dalogin.</li>
-    <li>The manager decodes <code>movies</code> into <code>MovieDataModel</code> values, updates <code>browseList</code>, and writes per-movie Realm cache entries.
+    <li>The manager decodes <code>movies</code> into <code>MovieDataModel</code> values, returns them to the view model, and writes per-movie Realm cache entries.
       The view model updates state; its callback drives the controller's table reload.</li>
     <li>Movie selection is retained in <code>MoviesDataManager.selectedMovie</code>. The SwiftUI venues path receives explicit movie inputs,
       calls <code>MbooksService.venue(movieId:)</code> directly, and hands a selected venue into UIKit <code>VenuesDetailsVC</code>.</li>
@@ -406,7 +406,7 @@ VenuesMigrationHostVC → VenuesMigrationViewModel
       <thead><tr><th scope="col">Origin / wire property</th><th scope="col">Swift mapping and owner</th><th scope="col">Consumed by</th></tr></thead>
       <tbody>
         <tr><td>Paging <code>movies[].movieId</code> (backend string)</td><td><code>Movie.movieId: Int</code> and <code>movieIdString: String</code>;
-          <code>MoviesDataManager.browseList</code>, then <code>selectedMovie</code>. <code>MovieDataModel</code> aliases <code>Movie</code>.</td><td>Venue lookup uses movie ID; date loading uses the numeric movie ID resolved into venue-details context.</td></tr>
+          <code>MoviesViewModel</code> browse state, then <code>MoviesDataManager.selectedMovie</code>. <code>MovieDataModel</code> aliases <code>Movie</code>.</td><td>Venue lookup uses movie ID; date loading uses the numeric movie ID resolved into venue-details context.</td></tr>
         <tr><td><code>name</code>, <code>detail</code>, <code>large_picture</code>, <code>iMDB_url</code></td><td><code>Movie.name</code>, <code>detail</code>, <code>largePicture</code>, <code>imdbUrl</code>.</td><td>Movie/venue-detail presentation. Seat selection copies <code>name</code> to <code>BasketItem.movieName</code> and applies <code>URLManager.image</code> to <code>largePicture</code> for <code>moviePicture</code>.</td></tr>
         <tr><td>Venue response <code>venues[].venuesId</code>, <code>name</code>, <code>address</code>, <code>venues_picture</code></td><td><code>Venue.venuesId</code>, <code>name</code>, <code>address</code>, <code>venuesPicture</code>.
           Manager-backed fetches populate <code>venuesForSelectedMovie</code>/<code>venuesCacheById</code>.</td><td>SwiftUI venues instead loads its own published items and passes selected properties to <code>VenuesDetailsVC</code>.

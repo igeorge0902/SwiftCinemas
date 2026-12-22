@@ -255,11 +255,7 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
     }
 
     func collectionView(_: UICollectionView, numberOfItemsInSection _: Int) -> Int {
-        if !collectionData.isEmpty {
-            return collectionData.count
-        }
-
-        return 0
+        collectionData.count
     }
 
     func collectionView(_: UICollectionView, shouldHighlightItemAt _: IndexPath) -> Bool {
@@ -313,7 +309,7 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
         )
         cell.textLabel?.attributedText = title
 
-        let urlMovie = URLManager.image(collectionData[indexPath.row].moviePicture)
+        let urlMovie = collectionData[indexPath.row].moviePicture
 
         Task { @MainActor [weak self] in
             guard let self else { return }
@@ -442,20 +438,6 @@ class TicketsVC: UIViewController, UICollectionViewDataSource, UICollectionViewD
     private func stylePdfActionButton(_ button: UIButton) {
         applyTopNavigationButtonStyle(button, title: button.currentTitle ?? "")
     }
-}
-
-/// Helper function inserted by Swift 4.2 migrator.
-private func convertToOptionalNSAttributedStringKeyDictionary(_ input: [String: Any]?)
-    -> [NSAttributedString.Key: Any]? {
-    guard let input else { return nil }
-    return Dictionary(
-        uniqueKeysWithValues: input.map { key, value in (NSAttributedString.Key(rawValue: key), value) }
-    )
-}
-
-/// Helper function inserted by Swift 4.2 migrator.
-private func convertFromNSAttributedStringKey(_ input: NSAttributedString.Key) -> String {
-    input.rawValue
 }
 
 extension UICollectionViewCell {

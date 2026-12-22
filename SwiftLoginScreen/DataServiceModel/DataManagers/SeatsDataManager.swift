@@ -52,6 +52,8 @@ final class SeatsDataManager: SharedDataManager, HasAppServices {
             }
 
             let parsed = seatArray.compactMap { SeatModel(json: $0) }
+            // A dismissed popover must not overwrite a newer screening's availability.
+            try Task.checkCancellation()
             allSeats = parsed
             return parsed
         } catch {

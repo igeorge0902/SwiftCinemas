@@ -2,7 +2,6 @@
 // Created by Gyorgy Gaspar on 2026.05.23.
 
 import Contacts
-import CoreData
 import CoreLocation
 import FirebaseCore
 import FirebaseMessaging
@@ -39,15 +38,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate, @MainActor CLLocationMana
             images: ImageResourceService(apiClient: client),
             rapidMovieDatabase: RapidMovieDatabaseService(apiClient: client)
         )
-    }()
-
-    // MARK: - Core Data stack
-
-    lazy var applicationDocumentsDirectory: URL = {
-        // The directory the application uses to store the Core Data store file. This code uses a directory named
-        // "org.CoreData" in the application's documents Application Support directory.
-        let urls = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)
-        return urls[urls.count - 1]
     }()
 
     func application(

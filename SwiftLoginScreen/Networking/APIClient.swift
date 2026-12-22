@@ -9,19 +9,6 @@ protocol APIClientProtocol {
     func requestData(_ endpoint: Endpoint, headers: HeaderProvider) async throws -> Data
 }
 
-/// View controllers that receive the shared ``APIClient`` from ``AppDelegate``.
-protocol HasAPIClient: AnyObject {
-    var apiClient: APIClient! { get set }
-}
-
-extension HasAPIClient where Self: UIViewController {
-    /// Resolves the app-wide client from ``AppDelegate/services`` (call from `viewDidLoad` before using ``apiClient``).
-    func injectAPIClientIfNeeded() {
-        guard apiClient == nil else { return }
-        apiClient = (UIApplication.shared.delegate as? AppDelegate)?.services.apiClient
-    }
-}
-
 @MainActor
 final class APIClient: APIClientProtocol {
     // MARK: Lifecycle

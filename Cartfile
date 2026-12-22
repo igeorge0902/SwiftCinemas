@@ -4,7 +4,6 @@ github "krzyzanowskim/CryptoSwift"
 github "braintree/braintree_ios"
 #github "braintree/braintree-ios-drop-in"
 #github "firebase/firebase-ios-sdk"
-github "daltoniam/Starscream"
 
 #Required by Firebase's Carthage distribution
 binary "https://dl.google.com/dl/firebase/ios/carthage/FirebaseAnalyticsBinary.json"

@@ -7,6 +7,9 @@ final class SeatSelectionViewModel {
     private let dates: DatesDataManager
     private let movies: MoviesDataManager
     private let venues: VenuesDataManager
+    // The popover outlives checkout's shared Seats/Dates context reset.
+    private let screeningDateId: String?
+    private let screeningDateText: String?
 
     init(
         seats: SeatsDataManager, basket: BasketDataManager, dates: DatesDataManager,
@@ -17,6 +20,8 @@ final class SeatSelectionViewModel {
         self.dates = dates
         self.movies = movies
         self.venues = venues
+        screeningDateId = dates.selectedScreeningDateId
+        screeningDateText = dates.selectedScreeningDateText
     }
 
     var rowKeys: [String] {
@@ -28,13 +33,14 @@ final class SeatSelectionViewModel {
     }
 
     var selectedSeatsById: [Int: String] {
-        basket.basketItemsBySeatId.reduce(into: [Int: String]()) {
+        guard let id = screeningDateId else { return [:] }
+        return basket.basketItemsBySeatId.filter { $0.value.screeningDateId == id }.reduce(into: [Int: String]()) {
             result, element in result[element.key] = element.value.seatNumber
         }
     }
 
     var displayDate: String {
-        let text = dates.selectedScreeningDateText ?? ""
+        let text = screeningDateText ?? ""
         let normalized = text.split(separator: ".").first.map(String.init) ?? text
         let date = normalized.isEmpty ? Date() : Date.formatDate(dateString: normalized)
         return String.formatDate(date: date)
@@ -46,12 +52,26 @@ final class SeatSelectionViewModel {
         return seats.allSeats.filter { $0.seatRow == row }
     }
 
-    func clear() -> Bool {
-        guard let id = dates.selectedScreeningDateId else { return false }
-        basket.seatsToReservePayloadByScreening.removeValue(forKey: id)
-        for seat in seats.allSeats {
-            basket.basketItemsBySeatId.removeValue(forKey: seat.seatId)
+    func refreshSeats() async throws {
+        try Task.checkCancellation()
+        // Never render checkout's partial/multi-screening result or pre-payment availability.
+        seats.resetNavigationContext()
+        guard let screeningDateId, let id = Int(screeningDateId) else {
+            throw AppError.decodingFailed
         }
+        _ = try await seats.fetchSeats(screeningDateId: id)
+        // Restore only the active date, never the purchased basket or its payload.
+        if dates.selectedScreeningDateId == nil || dates.selectedScreeningDateId == screeningDateId {
+            dates.selectedScreeningDateId = screeningDateId
+            dates.selectedScreeningDateText = screeningDateText
+        }
+        synchronizeSelection()
+    }
+
+    func clear() -> Bool {
+        guard let id = screeningDateId else { return false }
+        basket.basketItemsBySeatId = basket.basketItemsBySeatId.filter { $0.value.screeningDateId != id }
+        basket.updateSeatPayload(for: id)
         resetSeatSelection()
         return true
     }
@@ -65,13 +85,14 @@ final class SeatSelectionViewModel {
     func toggle(_ selectedSeat: SeatModel) -> Bool? {
         let seatId = selectedSeat.seatId
         let seatNumber = selectedSeat.seatNumber
-        if !selectedSeatsById.keys.contains(seatId), !selectedSeat.isReserved {
+        guard !selectedSeat.isReserved else { return false }
+        if !selectedSeatsById.keys.contains(seatId) {
             guard
-                let id = dates.selectedScreeningDateId,
+                let id = screeningDateId,
                 let movieName = movies.selectedMovie?.name,
                 let picture = movies.selectedMovie?.largePicture,
                 let venueName = venues.selectedVenue?.name,
-                let dateString = dates.selectedScreeningDateText?.split(separator: ".").first
+                let dateString = screeningDateText?.split(separator: ".").first
             else { return nil }
             let date = Date.formatDate(dateString: String(dateString))
             basket.basketItemsBySeatId[seatId] = BasketItem(
@@ -81,7 +102,7 @@ final class SeatSelectionViewModel {
                 venueName: venueName, screeningDateText: String.formatDate(date: date)
             )
             synchronizeSelection()
-            updateSeatPayload(for: id)
+            basket.updateSeatPayload(for: id)
             NSLog("SeatId is: \(seatNumber)")
             return true
         } else {
@@ -92,11 +113,11 @@ final class SeatSelectionViewModel {
     }
 
     func deselect(seatId: Int) {
+        guard let id = screeningDateId,
+              basket.basketItemsBySeatId[seatId]?.screeningDateId == id else { return }
         basket.basketItemsBySeatId.removeValue(forKey: seatId)
         synchronizeSelection()
-        if let id = dates.selectedScreeningDateId {
-            updateSeatPayload(for: id)
-        }
+        basket.updateSeatPayload(for: id)
     }
 
     private func synchronizeSelection() {
@@ -104,12 +125,4 @@ final class SeatSelectionViewModel {
         seats.selectedSeatNumbers = selectedSeatsById.values.sorted()
     }
 
-    private func updateSeatPayload(for id: String) {
-        let concatenated = selectedSeatsById.values.sorted().map { "\($0)-" }.joined()
-        if concatenated.isEmpty {
-            basket.seatsToReservePayloadByScreening.removeValue(forKey: id)
-        } else {
-            basket.seatsToReservePayloadByScreening[id] = concatenated
-        }
-    }
 }

@@ -7,6 +7,5 @@ binary "https://github.com/paypal/paypal-messages-ios/raw/main/Carthage/PayPalMe
 binary "https://github.com/paypal/paypal-risk-ios/raw/main/Carthage/PayPalRisk.json" "5.6.0"
 github "SwiftyJSON/SwiftyJSON" "5.0.2"
 github "braintree/braintree_ios" "7.14.0"
-github "daltoniam/Starscream" "4.0.8"
 github "krzyzanowskim/CryptoSwift" "1.10.0"
 github "realm/realm-swift" "v20.0.6"

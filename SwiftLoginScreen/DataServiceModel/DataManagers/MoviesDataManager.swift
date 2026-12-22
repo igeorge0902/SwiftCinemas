@@ -26,17 +26,9 @@ final class MoviesDataManager: SharedDataManager, HasAppServices {
     /// The movie selected by the user; passed to Venues/MovieDetail screens
     var selectedMovie: MovieDataModel?
 
-    /// Last browse payload used by movie list screens.
-    var browseList: [MovieDataModel] = []
-
-    /// Last search payload used by movie list screens.
-    var searchList: [MovieDataModel] = []
-
     /// Reset all navigation context (call when starting a new booking flow)
     func resetNavigationContext() {
         selectedMovie = nil
-        browseList = []
-        searchList = []
     }
 
     // MARK: - Fetch Methods
@@ -52,7 +44,6 @@ final class MoviesDataManager: SharedDataManager, HasAppServices {
             }
 
             let movies = movieArray.compactMap { MovieDataModel(json: $0) }
-            browseList = movies
 
             // Explicit manager-level Realm cache per movie ID; save() replaces prior key entries.
             await persistMoviesToRealmCache(movies)
@@ -74,7 +65,6 @@ final class MoviesDataManager: SharedDataManager, HasAppServices {
             }
 
             let movies = movieArray.compactMap { MovieDataModel(json: $0) }
-            searchList = movies
             await persistMoviesToRealmCache(movies)
             return movies
         } catch {

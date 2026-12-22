@@ -40,17 +40,12 @@ final class BasketViewModel {
 
     func remove(at index: Int) {
         let item = values[index]
-        if let current = basket.seatsToReservePayloadByScreening[item.screeningDateId] {
-            let updated = current.replacingOccurrences(of: item.seatNumber + "-", with: "")
-            if updated.isEmpty {
-                basket.seatsToReservePayloadByScreening.removeValue(forKey: item.screeningDateId)
-            } else {
-                basket.seatsToReservePayloadByScreening[item.screeningDateId] = updated
-            }
-        }
         basket.basketItemsBySeatId.removeValue(forKey: item.seatId)
-        seats.selectedSeatIds.removeAll { $0 == item.seatId }
-        seats.selectedSeatNumbers.removeAll { $0 == item.seatNumber }
+        basket.updateSeatPayload(for: item.screeningDateId)
+        if dates.selectedScreeningDateId == item.screeningDateId {
+            seats.selectedSeatIds.removeAll { $0 == item.seatId }
+            seats.selectedSeatNumbers.removeAll { $0 == item.seatNumber }
+        }
     }
 
     func beginCheckout() {

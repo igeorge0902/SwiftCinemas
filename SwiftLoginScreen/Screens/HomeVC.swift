@@ -1,7 +1,6 @@
 // HomeVC.swift
 // Created by Gyorgy Gaspar on 2026.05.23.
 
-import CoreData
 import SwiftyJSON
 import UIKit
 import WebKit
@@ -194,8 +193,8 @@ class HomeVC: UIViewController, UIViewControllerTransitioningDelegate, HasAppSer
                 self?.performSegue(withIdentifier: "goto_login", sender: self)
             }
         )
-        DispatchQueue.main.async {
-            UIApplication.shared.keyWindow?.rootViewController?.present(sheet, animated: true)
+        DispatchQueue.main.async { [weak self] in
+            self?.viewIfLoaded?.window?.rootViewController?.present(sheet, animated: true)
         }
     }
 

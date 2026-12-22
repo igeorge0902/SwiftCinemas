@@ -87,14 +87,14 @@ class MovieDetailVC: UIViewController, UIViewControllerTransitioningDelegate, UI
             )
         )
         nameTextViewT?.isEditable = false
-        let myTextAttributeT = [
-            convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont.systemFont(
+        let myTextAttributeT: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(
                 ofSize: 13, weight: .semibold
             ),
         ]
         let detailTextT = NSMutableAttributedString(
             string: "Title",
-            attributes: convertToOptionalNSAttributedStringKeyDictionary(myTextAttributeT)
+            attributes: myTextAttributeT
         )
         nameTextViewT?.attributedText = detailTextT
         nameTextViewT?.textAlignment = NSTextAlignment.justified
@@ -108,11 +108,11 @@ class MovieDetailVC: UIViewController, UIViewControllerTransitioningDelegate, UI
             )
         )
         nameTextView?.isEditable = false
-        let myTextAttribute = [
-            convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont.systemFont(ofSize: 14),
+        let myTextAttribute: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 14),
         ]
         let detailText = NSMutableAttributedString(
-            string: "title", attributes: convertToOptionalNSAttributedStringKeyDictionary(myTextAttribute)
+            string: "title", attributes: myTextAttribute
         )
         nameTextView?.attributedText = detailText
         nameTextView?.textAlignment = NSTextAlignment.justified
@@ -126,14 +126,14 @@ class MovieDetailVC: UIViewController, UIViewControllerTransitioningDelegate, UI
             )
         )
         nameTextViewG?.isEditable = false
-        let myTextAttributeG = [
-            convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont.systemFont(
+        let myTextAttributeG: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(
                 ofSize: 13, weight: .semibold
             ),
         ]
         let detailTextG = NSMutableAttributedString(
             string: "Genre",
-            attributes: convertToOptionalNSAttributedStringKeyDictionary(myTextAttributeG)
+            attributes: myTextAttributeG
         )
         nameTextViewG?.attributedText = detailTextG
         nameTextViewG?.textAlignment = NSTextAlignment.justified
@@ -147,12 +147,12 @@ class MovieDetailVC: UIViewController, UIViewControllerTransitioningDelegate, UI
             )
         )
         nameTextViewg?.isEditable = false
-        let myTextAttributeg = [
-            convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont.systemFont(ofSize: 14),
+        let myTextAttributeg: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 14),
         ]
         let detailTextg = NSMutableAttributedString(
             string: "genre",
-            attributes: convertToOptionalNSAttributedStringKeyDictionary(myTextAttributeg)
+            attributes: myTextAttributeg
         )
         nameTextViewg?.attributedText = detailTextg
         nameTextViewg?.textAlignment = NSTextAlignment.justified
@@ -236,18 +236,4 @@ class MovieDetailVC: UIViewController, UIViewControllerTransitioningDelegate, UI
         migrationVC.modalPresentationStyle = .fullScreen
         present(migrationVC, animated: true)
     }
-}
-
-/// Helper function inserted by Swift 4.2 migrator.
-private func convertFromNSAttributedStringKey(_ input: NSAttributedString.Key) -> String {
-    input.rawValue
-}
-
-/// Helper function inserted by Swift 4.2 migrator.
-private func convertToOptionalNSAttributedStringKeyDictionary(_ input: [String: Any]?)
-    -> [NSAttributedString.Key: Any]? {
-    guard let input else { return nil }
-    return Dictionary(
-        uniqueKeysWithValues: input.map { key, value in (NSAttributedString.Key(rawValue: key), value) }
-    )
 }

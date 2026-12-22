@@ -10,7 +10,7 @@ nonisolated(unsafe) var tickets = [String: String]()
 /**
  Legacy seat selection globals were replaced by manager-owned context.
  */
-// BasketVC still reloads this table when it is dismissed.
+// Legacy table handle. Refresh is owned by PopOver, not BasketVC deallocation.
 nonisolated(unsafe) var tableView_: UITableView?
 class PopOver: UIViewController, UITableViewDelegate, UITableViewDataSource,
     UIViewControllerTransitioningDelegate {
@@ -18,6 +18,9 @@ class PopOver: UIViewController, UITableViewDelegate, UITableViewDataSource,
         seats: .shared, basket: .shared, dates: .shared, movies: .shared, venues: .shared
     )
     private let seatsTableView = UITableView(frame: .zero)
+    private let seatStatusButton = UIButton(type: .system)
+    private var isRefreshingSeats = false
+    private var seatRefreshTask: Task<Void, Never>?
 
     // MARK: Lifecycle
 
@@ -47,6 +50,12 @@ class PopOver: UIViewController, UITableViewDelegate, UITableViewDataSource,
         seatsTableView.allowsSelection = false
         seatsTableView.accessibilityIdentifier = "seats.rows"
         tableView_ = seatsTableView
+        seatStatusButton.titleLabel?.numberOfLines = 0
+        seatStatusButton.titleLabel?.textAlignment = .center
+        seatStatusButton.accessibilityIdentifier = "seats.refreshStatus"
+        seatStatusButton.addTarget(
+            self, action: #selector(refreshSeatAvailability), for: .touchUpInside
+        )
 
         let btnNav = UIButton(type: .system)
         applyTopNavigationButtonStyle(btnNav, title: "Clear")
@@ -104,6 +113,9 @@ class PopOver: UIViewController, UITableViewDelegate, UITableViewDataSource,
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
 
+        if isBeingDismissed {
+            seatRefreshTask?.cancel()
+        }
         if isMovingFromParent {
             viewModel.resetSeatSelection()
         }
@@ -150,17 +162,24 @@ class PopOver: UIViewController, UITableViewDelegate, UITableViewDataSource,
     }
 
     @objc func clearSeatsToBeReserved() {
+        guard !isRefreshingSeats else { return }
         guard viewModel.clear() else { return }
         seatsTableView.reloadData()
     }
 
     @objc func openBasket() {
+        guard !isRefreshingSeats else { return }
         if viewModel.isBasketEmpty {
             presentAlert(withTitle: "Warning!", message: "No free seat(s) to be reserved!")
 
         } else {
             let storyboard = UIStoryboard(name: "Storyboard", bundle: nil)
-            let pvc = storyboard.instantiateViewController(withIdentifier: "Basket")
+            guard let pvc = storyboard.instantiateViewController(withIdentifier: "Basket") as? BasketVC
+            else { return }
+            // A custom presentation need not trigger viewWillAppear on its presenter.
+            pvc.onDismiss = { [weak self] in
+                self?.refreshSeatAvailability()
+            }
 
             pvc.modalPresentationStyle = UIModalPresentationStyle.custom
             pvc.transitioningDelegate = self
@@ -169,11 +188,42 @@ class PopOver: UIViewController, UITableViewDelegate, UITableViewDataSource,
             present(pvc, animated: true, completion: nil)
         }
     }
+
+    @objc private func refreshSeatAvailability() {
+        guard !isRefreshingSeats else { return }
+        isRefreshingSeats = true
+        seatStatusButton.isEnabled = false
+        seatStatusButton.setTitle("Refreshing seats…", for: .normal)
+        seatsTableView.backgroundView = seatStatusButton
+        seatsTableView.reloadData()
+
+        seatRefreshTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            defer {
+                isRefreshingSeats = false
+                seatRefreshTask = nil
+                seatsTableView.reloadData()
+            }
+            do {
+                try await viewModel.refreshSeats()
+                label.text = viewModel.displayDate
+                seatStatusButton.setTitle("No seats available for this screening.", for: .normal)
+                seatsTableView.backgroundView = viewModel.rowKeys.isEmpty ? seatStatusButton : nil
+            } catch {
+                guard !Task.isCancelled else { return }
+                NSLog("PopOver refresh seats: %@", error.localizedDescription)
+                seatStatusButton.setTitle(
+                    "Could not refresh seats.\n\(error.userMessage)\nTap to retry.", for: .normal
+                )
+                seatStatusButton.isEnabled = true
+            }
+        }
+    }
 }
 
 private extension PopOver {
     var rowKeys: [String] {
-        viewModel.rowKeys
+        isRefreshingSeats ? [] : viewModel.rowKeys
     }
 
     func seats(forRowTag tag: Int) -> [SeatModel] {
@@ -224,23 +274,23 @@ extension PopOver: UICollectionViewDelegate, UICollectionViewDataSource {
         guard indexPath.item < seatsForRow.count else { return cell }
         let seat = seatsForRow[indexPath.item]
         let total = Double(seat.price) * seat.tax
-        let myTextAttribute = [
-            convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont.systemFont(
+        let myTextAttribute: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(
                 ofSize: 13, weight: .semibold
             ),
         ]
         let detailText = NSMutableAttributedString(
             string: seat.seatNumber,
-            attributes: convertToOptionalNSAttributedStringKeyDictionary(myTextAttribute)
+            attributes: myTextAttribute
         )
-        let myTextAttribute_ = [
-            convertFromNSAttributedStringKey(NSAttributedString.Key.font): UIFont.systemFont(
+        let myTextAttribute_: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(
                 ofSize: 11, weight: .semibold
             ),
         ]
         let priceTag = NSMutableAttributedString(
             string: String(total).appending(" Ft"),
-            attributes: convertToOptionalNSAttributedStringKeyDictionary(myTextAttribute_)
+            attributes: myTextAttribute_
         )
 
         cell.textLabel.attributedText = detailText
@@ -298,18 +348,4 @@ extension PopOver: UICollectionViewDelegate, UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView, didUnhighlightItemAt indexPath: IndexPath) {
         synchronizeSelection(in: collectionView, at: indexPath)
     }
-}
-
-/// Helper function inserted by Swift 4.2 migrator.
-private func convertFromNSAttributedStringKey(_ input: NSAttributedString.Key) -> String {
-    input.rawValue
-}
-
-/// Helper function inserted by Swift 4.2 migrator.
-private func convertToOptionalNSAttributedStringKeyDictionary(_ input: [String: Any]?)
-    -> [NSAttributedString.Key: Any]? {
-    guard let input else { return nil }
-    return Dictionary(
-        uniqueKeysWithValues: input.map { key, value in (NSAttributedString.Key(rawValue: key), value) }
-    )
 }
