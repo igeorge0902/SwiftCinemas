@@ -9,10 +9,8 @@ final class TrendingSheetView: UIView, UICollectionViewDataSource {
     private let status = UIButton(type: .system)
     private let layout = TrendingLayout()
     private let sheetLayout = TrendingSheetLayout()
-    // This is the only movie collection; cells are repositioned by TrendingLayout.
     private lazy var collection = UICollectionView(frame: .zero, collectionViewLayout: layout)
     private var movies: [HomeViewModel.TrendingMovie] = []
-    // Hold incoming state until settling ends so movie identity/order cannot shift mid-morph.
     private var pendingState: HomeViewModel.State?
     private var link: CADisplayLink?
     private var startTime: CFTimeInterval = 0
@@ -28,12 +26,13 @@ final class TrendingSheetView: UIView, UICollectionViewDataSource {
         handle.titleLabel?.font = .preferredFont(forTextStyle: .headline)
         handle.titleLabel?.adjustsFontForContentSizeCategory = true
         handle.titleLabel?.numberOfLines = 0
-        // Target/action connects a UIKit button event to our @objc method below.
         handle.addTarget(self, action: #selector(toggle), for: .touchUpInside)
+        
         let swipeUp = UISwipeGestureRecognizer(target: self, action: #selector(swiped(_:)))
         swipeUp.direction = .up
         swipeUp.cancelsTouchesInView = true
         handle.addGestureRecognizer(swipeUp)
+        
         let swipeDown = UISwipeGestureRecognizer(target: self, action: #selector(swiped(_:)))
         swipeDown.direction = .down
         swipeDown.cancelsTouchesInView = true
@@ -44,13 +43,13 @@ final class TrendingSheetView: UIView, UICollectionViewDataSource {
         status.titleLabel?.adjustsFontForContentSizeCategory = true
         status.tintColor = CinemaStyle.trendingText
         status.addTarget(self, action: #selector(retry), for: .touchUpInside)
-        // UIKit asks this view for cells; HomeVC only supplies the movie state.
         collection.dataSource = self
         collection.register(TrendingCard.self, forCellWithReuseIdentifier: "card")
         collection.backgroundColor = .clear
         collection.allowsSelection = false
         collection.bounces = false
         collection.contentInsetAdjustmentBehavior = .never
+        
         let stack = UIStackView(arrangedSubviews: [handle, status, collection])
         addSubview(stack)
         sheetLayout.install(in: self, stack: stack, handle: handle, status: status)
@@ -182,7 +181,7 @@ final class TrendingSheetView: UIView, UICollectionViewDataSource {
             collectionView.dequeueReusableCell(withReuseIdentifier: "card", for: path) as! TrendingCard
         cell.progress = layout.progress
         if let loadArtwork {
-            cell.configure(movies[path.item], load: loadArtwork)
+            cell.loadData(movies[path.item], load: loadArtwork)
         }
         return cell
     }

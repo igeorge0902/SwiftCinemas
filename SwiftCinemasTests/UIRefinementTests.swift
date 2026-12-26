@@ -5,6 +5,132 @@ import XCTest
 
 @MainActor
 final class UIRefinementTests: XCTestCase {
+    func testAdminVenueExpansionUpdatesVisibleCellWithoutReplacingIt() throws {
+        let locations = LocationsDataManager.shared
+        let previousRows = locations.locationsToDisplay
+        let previousAdminPage = adminPage
+        let previousOriginalName = originalVenueName
+        defer {
+            locations.locationsToDisplay = previousRows
+            adminPage = previousAdminPage
+            originalVenueName = previousOriginalName
+        }
+
+        locations.locationsToDisplay = [
+            try XCTUnwrap(Location(json: JSON([
+                "locationId": 1, "name": "First", "address": "Main Street",
+                "latitude": 0, "longitude": 0,
+            ]))),
+        ]
+        adminPage = true
+        originalVenueName = NSAttributedString(string: "First")
+        try autoreleasepool {
+            let screen = VenuesVC()
+            screen.loadViewIfNeeded()
+            let table = try XCTUnwrap(screen.tableView)
+            table.frame = CGRect(x: 0, y: 0, width: 320, height: 400)
+            table.reloadData()
+            table.layoutIfNeeded()
+            let indexPath = IndexPath(row: 0, section: 0)
+            let cell = try XCTUnwrap(table.cellForRow(at: indexPath))
+            XCTAssertEqual(cell.detailTextLabel?.text, "(original) |")
+            XCTAssertEqual(screen.tableView(table, heightForRowAt: indexPath), 60)
+
+            UIView.performWithoutAnimation {
+                screen.toggleAdminVenue(at: indexPath)
+                table.layoutIfNeeded()
+            }
+            XCTAssertTrue(table.cellForRow(at: indexPath) === cell)
+            XCTAssertEqual(cell.detailTextLabel?.text, "(original) |\ninfo: Main Street")
+            XCTAssertEqual(screen.tableView(table, heightForRowAt: indexPath), 94)
+
+            UIView.performWithoutAnimation {
+                screen.toggleAdminVenue(at: indexPath)
+                table.layoutIfNeeded()
+            }
+            XCTAssertTrue(table.cellForRow(at: indexPath) === cell)
+            XCTAssertEqual(cell.detailTextLabel?.text, "(original) |")
+            XCTAssertEqual(screen.tableView(table, heightForRowAt: indexPath), 60)
+        }
+    }
+
+    func testAdminVenueSelectionKeepsRowAndAccessoryBackgroundsUniform() throws {
+        let locations = LocationsDataManager.shared
+        let previousRows = locations.locationsToDisplay
+        let previousLocation = locations.selectedLocation
+        let previousLocationId = locations.selectedLocationId
+        let previousMap = locations.activeMapView
+        let previousAdminPage = adminPage
+        let previousOriginalName = originalVenueName
+        defer {
+            locations.locationsToDisplay = previousRows
+            locations.selectedLocation = previousLocation
+            locations.selectedLocationId = previousLocationId
+            locations.activeMapView = previousMap
+            adminPage = previousAdminPage
+            originalVenueName = previousOriginalName
+        }
+
+        locations.activeMapView = nil
+        locations.locationsToDisplay = try [
+            XCTUnwrap(Location(json: JSON(["locationId": 1, "name": "First", "latitude": 0, "longitude": 0]))),
+            XCTUnwrap(Location(json: JSON(["locationId": 2, "name": "Second", "latitude": 0, "longitude": 0]))),
+        ]
+        adminPage = true
+        originalVenueName = nil
+        try autoreleasepool {
+            let screen = VenuesVC()
+            screen.loadViewIfNeeded()
+            let table = try XCTUnwrap(screen.tableView)
+            let first = IndexPath(row: 0, section: 0)
+            let second = IndexPath(row: 1, section: 0)
+
+            screen.tableView(table, didSelectRowAt: first)
+            screen.tableView(table, didSelectRowAt: second)
+            let unselected = screen.tableView(table, cellForRowAt: first)
+            let selected = screen.tableView(table, cellForRowAt: second)
+            XCTAssertEqual(unselected.backgroundColor, CinemaStyle.VenueUIStyle.defaultRowBackground)
+            XCTAssertEqual(selected.backgroundColor, CinemaStyle.VenueUIStyle.selectedRowBackground)
+            XCTAssertFalse(unselected.accessibilityTraits.contains(.selected))
+            XCTAssertTrue(selected.accessibilityTraits.contains(.selected))
+            for cell in [unselected, selected] {
+                XCTAssertEqual(cell.contentView.backgroundColor, .clear)
+                let accessory = try XCTUnwrap(cell.accessoryView)
+                XCTAssertEqual(accessory.backgroundColor, .clear)
+                XCTAssertNotNil(accessory.subviews.first { $0 is UILabel })
+            }
+        }
+    }
+
+    func testVenueBookingSelectionMovesBetweenRowsWithoutLosingContent() throws {
+        let first = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
+        let second = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
+        var content = first.defaultContentConfiguration()
+        content.text = "First venue"
+        content.image = UIImage(systemName: "photo")
+        first.contentConfiguration = content
+
+        CinemaStyle.VenueUIStyle.applyBookingSelection(to: first, isSelected: true)
+        XCTAssertEqual(first.backgroundConfiguration?.backgroundColor, CinemaStyle.selectedSurface)
+        XCTAssertEqual(first.backgroundConfiguration?.strokeColor, CinemaStyle.accent)
+        XCTAssertEqual(first.accessoryType, .checkmark)
+        XCTAssertTrue(first.accessibilityTraits.contains(.selected))
+        XCTAssertFalse(first.automaticallyUpdatesBackgroundConfiguration)
+
+        CinemaStyle.VenueUIStyle.applyBookingSelection(to: first, isSelected: false)
+        CinemaStyle.VenueUIStyle.applyBookingSelection(to: second, isSelected: true)
+        XCTAssertEqual(first.backgroundConfiguration?.backgroundColor, CinemaStyle.white)
+        XCTAssertEqual(first.backgroundConfiguration?.strokeColor, CinemaStyle.separator)
+        XCTAssertEqual(first.contentView.backgroundColor, .clear)
+        XCTAssertEqual(first.accessoryType, .disclosureIndicator)
+        XCTAssertFalse(first.accessibilityTraits.contains(.selected))
+        XCTAssertEqual(second.backgroundConfiguration?.backgroundColor, CinemaStyle.selectedSurface)
+        XCTAssertEqual(second.accessoryType, .checkmark)
+        let preserved = try XCTUnwrap(first.contentConfiguration as? UIListContentConfiguration)
+        XCTAssertEqual(preserved.text, "First venue")
+        XCTAssertNotNil(preserved.image)
+    }
+
     func testTopNavigationTracksSafeAreaChangesAndKeepsContentBelow() {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 852))
         let controller = UIViewController()

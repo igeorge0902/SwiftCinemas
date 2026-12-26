@@ -28,8 +28,6 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
     var selectVenues_picture: String!
     var imdb: String!
 
-    /// Explicit movie entry takes precedence over shared admin/map picker flags.
-    /// Pickers leave this nil and retain their existing all-locations behavior.
     var bookingMovie: MovieDataModel?
 
     /// Old flow used mapViewPage global; keep equivalent as per-instance state.
@@ -49,6 +47,7 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
     var detailsView: UIView!
     var detailsLabel: UILabel!
     var continueButton: UIButton!
+    private let venuesLayout = VenuesLayout()
 
     override func prepare(for segue: UIStoryboardSegue, sender _: Any?) {
         if segue.identifier == "goto_venues_details" {
@@ -71,7 +70,7 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
 
         injectAppServicesIfNeeded()
 
-        configureStaticUIIfNeeded()
+        setupUI()
         viewModel.onStateChange = { [weak self] state in self?.render(state) }
         render(viewModel.state)
 
@@ -108,7 +107,7 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        layoutStaticUI()
+        layoutUI()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -120,10 +119,6 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
 
     @objc func navigateBack() {
         dismiss(animated: false, completion: nil)
-    }
-
-    @objc func navigateToVenue(button _: UIButton, event _: UIEvent) {
-        performSegue(withIdentifier: "goto_venues_details", sender: self)
     }
 
     func addData() {
@@ -144,9 +139,12 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
         let cell =
             tableView.dequeueReusableCell(withIdentifier: "CELL")
                 ?? UITableViewCell(style: .subtitle, reuseIdentifier: "CELL")
+        cell.contentConfiguration = nil
+        cell.backgroundConfiguration = nil
+        cell.automaticallyUpdatesBackgroundConfiguration = true
         cell.selectionStyle = .none
-        cell.backgroundColor = VenueUIStyle.defaultRowBackground
-        cell.contentView.backgroundColor = VenueUIStyle.defaultRowBackground
+        cell.backgroundColor = CinemaStyle.VenueUIStyle.defaultRowBackground
+        cell.contentView.backgroundColor = .clear
         cell.contentView.layer.cornerRadius = 0
         cell.contentView.layer.masksToBounds = false
         cell.tag = indexPath.row
@@ -155,100 +153,104 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
         cell.detailTextLabel?.numberOfLines = 1
         cell.accessibilityIdentifier = "venues.row.\(indexPath.row)"
         cell.accessibilityTraits.remove(.selected)
-        cell.imageView?.layer.cornerRadius = 8
+        cell.imageView?.layer.cornerRadius = CinemaStyle.VenueUIStyle.imageCornerRadius
         cell.imageView?.clipsToBounds = true
 
         if isAdminFlow || isMapFlow {
             sortVenueRowsForAdminFlows()
 
             let data_: Location? =
-                if isMapFlow {
-                    mapFlowRows[indexPath.row]
-                } else {
+                if isAdminFlow {
                     viewModel.locationRows[indexPath.row]
+                } else {
+                    mapFlowRows[indexPath.row]
                 }
 
-            var s = ""
-            if originalVenueName != nil {
-                s = (originalVenueName.string as NSString) as String
-            }
-
             let currentTitle = data_?.title ?? ""
-            let isOriginal = currentTitle == s
             let isSelected = currentTitle == adminSelectedVenueTitle
-            let font = UIFont.systemFont(ofSize: 14)
-            let selectedFont = UIFont.systemFont(ofSize: 14, weight: .semibold)
+            let font = CinemaStyle.VenueUIStyle.adminRowFont
+            let selectedFont = CinemaStyle.VenueUIStyle.selectedAdminRowFont
             let mutableAttributedString = NSMutableAttributedString(
                 string: currentTitle,
                 attributes: [.font: isSelected ? selectedFont : font, .foregroundColor: UIColor.label]
             )
 
             cell.textLabel?.attributedText = mutableAttributedString
-            let marker = isOriginal ? "(original)" : (isSelected ? "(new selection)" : "")
-            let statusLine = marker.isEmpty ? "" : "\(marker) |"
-            if let data_, expandedAdminVenueIds.contains(data_.locationId) {
-                cell.detailTextLabel?.text = "\(statusLine)\ninfo: \(data_.address)"
-                cell.detailTextLabel?.numberOfLines = 3
-            } else {
-                cell.detailTextLabel?.text = statusLine
-                cell.detailTextLabel?.numberOfLines = 1
-            }
-            cell.detailTextLabel?.font = .systemFont(ofSize: 12)
+            configureLocationDetail(cell, location: data_)
+            cell.detailTextLabel?.font = CinemaStyle.VenueUIStyle.adminDetailFont
             cell.detailTextLabel?.lineBreakMode = .byTruncatingTail
-            cell.detailTextLabel?.textColor = VenueUIStyle.detailText
+            cell.detailTextLabel?.textColor = CinemaStyle.VenueUIStyle.detailText
             // Keep selection highlight on the whole row, including accessory area.
             applyRowSelectionBackground(cell, isSelected: isSelected)
             if isSelected {
                 cell.accessibilityTraits.insert(.selected)
             }
             cell.accessoryType = .none
-            cell.accessoryView = makeVenueAccessory(capacity: data_?.capacity, isSelected: isSelected)
+            cell.accessoryView = makeVenueAccessory(capacity: data_?.capacity)
 
         } else {
-            // TableData.sort { ($0.title ?? "") < ($1.title ?? "")}
             let data = tableData[indexPath.row]
-            cell.imageView?.image = UIImage(systemName: "photo")
-
-            let myTextAttribute: [NSAttributedString.Key: Any] = [
-                .font: UIFont.systemFont(
-                    ofSize: 14, weight: .semibold
-                ),
-            ]
-            let detailText = NSMutableAttributedString(
-                string: data.name,
-                attributes: myTextAttribute
-            )
-
-            cell.textLabel?.attributedText = detailText
-            cell.detailTextLabel?.text = data.address
-            cell.detailTextLabel?.font = .systemFont(ofSize: 12)
-            cell.detailTextLabel?.textColor = .secondaryLabel
-            cell.accessoryType = .disclosureIndicator
             let isSelected = selectedVenueIndex == indexPath.row
-            applyRowSelectionBackground(cell, isSelected: isSelected)
-            if isSelected {
-                cell.accessibilityTraits.insert(.selected)
-            }
 
-            let urlString = URLManager.image(data.venuesPicture)
+            var content = cell.defaultContentConfiguration()
+            content.text = data.name
+            content.secondaryText = data.address
+            content.image = UIImage(systemName: "photo")
+            content.textProperties.font = .preferredFont(forTextStyle: .headline)
+            content.secondaryTextProperties.font = .preferredFont(forTextStyle: .subheadline)
+            content.secondaryTextProperties.numberOfLines = 2
+            content.textProperties.color = CinemaStyle.text
+            content.secondaryTextProperties.color = CinemaStyle.secondaryText
+            content.imageProperties.tintColor = CinemaStyle.secondaryText
+            content.imageProperties.preferredSymbolConfiguration =
+                UIImage.SymbolConfiguration(pointSize: VenuesLayout.Metrics.venueSymbolSize)
+            content.imageProperties.cornerRadius = CinemaStyle.VenueUIStyle.imageCornerRadius
+            content.imageProperties.maximumSize = VenuesLayout.Metrics.venueImageSize
+            content.imageProperties.reservedLayoutSize = VenuesLayout.Metrics.venueImageSize
+            content.imageToTextPadding = VenuesLayout.Metrics.imageTextPadding
+            
+            cell.contentConfiguration = content
+            CinemaStyle.VenueUIStyle.applyBookingSelection(to: cell, isSelected: isSelected)
+            
+            let urlString = data.venuesPicture
+            let venueId = data.venuesId
 
-            Task { @MainActor [weak self] in
-                guard let self else { return }
+            Task { @MainActor [weak self, weak tableView] in
+                guard let self, let tableView else { return }
+
                 do {
-                    let imgData = try await appServices.images.getData(urlString: urlString, realmCache: true)
-                    let image = UIImage(data: imgData)
-                    if
-                        tableData.indices.contains(indexPath.row),
-                        tableData[indexPath.row].venuesId == data.venuesId,
-                        let updatedCell = tableView.cellForRow(at: indexPath) {
-                        guard updatedCell.tag == indexPath.row else { return }
-                        updatedCell.imageView?.image = image
-                        updatedCell.setNeedsLayout()
+                    let imgData = try await appServices.images.getData(
+                        urlString: urlString,
+                        realmCache: true
+                    )
+
+                    guard let image = UIImage(data: imgData) else {
+                        NSLog("VenuesVC: Invalid image data for venue %@", "\(venueId)")
+                        return
                     }
+
+                    guard
+                        tableData.indices.contains(indexPath.row),
+                        tableData[indexPath.row].venuesId == venueId,
+                        let updatedCell = tableView.cellForRow(at: indexPath),
+                        updatedCell.tag == indexPath.row
+                    else {
+                        return
+                    }
+
+                    guard var content = updatedCell.contentConfiguration
+                        as? UIListContentConfiguration else {
+                        return
+                    }
+
+                    content.image = image
+                    updatedCell.contentConfiguration = content
+
                 } catch {
                     NSLog("VenuesVC cell image: %@", error.localizedDescription)
                 }
             }
+            
         }
 
         return cell
@@ -267,16 +269,17 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
 
     func tableView(_: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         if isAdminFlow {
-            return isExpandedAdminRow(indexPath) ? expandedAdminRowHeight : compactRowHeight
+            return adminRows(indexPath)
+                ? VenuesLayout.Metrics.expandedAdminRowHeight : VenuesLayout.Metrics.compactRowHeight
         }
         if isMapFlow {
-            return compactRowHeight
+            return VenuesLayout.Metrics.compactRowHeight
         }
-        return standardVenueRowHeight
+        return VenuesLayout.Metrics.standardVenueRowHeight
     }
 
     func tableView(_: UITableView, didSelectRowAt indexPath: IndexPath) {
-        if isAdminFlow, tableData.isEmpty {
+        if isAdminFlow {
             viewModel.selectAdminLocation(at: indexPath.row)
             tableView.reloadData()
 
@@ -289,34 +292,38 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
             viewModel.selectMapLocation(selectedVenue)
 
             dismiss(animated: true, completion: nil)
+        
         } else {
+        
             let data = tableData[indexPath.row]
+            let previousIndex = selectedVenueIndex
             viewModel.selectVenue(at: indexPath.row)
             detailsLabel.text = "📍 Venue: \(data.name)\n🏠 Address: \(data.address)"
             continueButton.isEnabled = true
-            continueButton.backgroundColor = .black
-            tableView.reloadData()
+            continueButton.accessibilityHint = nil
+            continueButton.backgroundColor = CinemaStyle.trendingSurface
+
+            if let previousIndex, previousIndex != indexPath.row {
+                let previousPath = IndexPath(row: previousIndex, section: indexPath.section)
+
+                if let cell = tableView.cellForRow(at: previousPath) {
+                    CinemaStyle.VenueUIStyle.applyBookingSelection(to: cell, isSelected: false)
+                }
+            }
+
+            if let cell = tableView.cellForRow(at: indexPath) {
+                CinemaStyle.VenueUIStyle.applyBookingSelection(to: cell, isSelected: true)
+            }
+
+            tableView.deselectRow(at: indexPath, animated: false)
         }
     }
 
     // MARK: Private
 
-    private enum VenueUIStyle {
-        static let selectedRowBackground = UIColor.tertiarySystemFill
-        static let defaultRowBackground = UIColor.secondarySystemGroupedBackground
-        static let accessoryChipBackground = UIColor.tertiarySystemFill
-        static let accessoryChipBorder = UIColor.separator
-        static let accessoryText = UIColor.secondaryLabel
-        static let detailText = UIColor.secondaryLabel
-        static let disabledButtonBackground = UIColor.systemGray
-    }
-
-    private let compactRowHeight: CGFloat = 60
-    private let expandedAdminRowHeight: CGFloat = 94
-    private let standardVenueRowHeight: CGFloat = 94
-
     private var backButton: UIButton!
     private let statusLabel = UILabel()
+    
     private var selectedVenueIndex: Int? {
         viewModel.state.selectedVenueIndex
     }
@@ -325,11 +332,11 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
         viewModel.state.adminSelectedVenueTitle
     }
 
-    private var expandedAdminVenueIds: Set<Int> {
+    private var adminVenueIds: Set<Int> {
         viewModel.state.expandedAdminVenueIds
     }
 
-    private var hasConfiguredStaticUI = false
+    private var hasConfiguredUI = false
 
     private var isAdminFlow: Bool {
         bookingMovie == nil && adminPage
@@ -343,9 +350,9 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
         viewModel.mapFlowRows
     }
 
-    private func configureStaticUIIfNeeded() {
-        guard !hasConfiguredStaticUI else { return }
-        hasConfiguredStaticUI = true
+    private func setupUI() {
+        guard !hasConfiguredUI else { return }
+        hasConfiguredUI = true
         view.backgroundColor = .systemGroupedBackground
         view.accessibilityIdentifier = "venues.list.screen"
         setupBackButton()
@@ -358,7 +365,7 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
             addTopNavigationButtons(
                 [
                     (title: "‹ Back", action: #selector(VenuesVC.navigateBack)),
-                ], topOffset: 12
+                ], topOffset: VenuesLayout.Metrics.topNavigationOffset
             ).first
         backButton.accessibilityIdentifier = "venues.list.back"
     }
@@ -372,11 +379,11 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
         tableView.separatorStyle = .singleLine
         tableView.tableFooterView = UIView(frame: .zero)
         tableView.backgroundColor = .secondarySystemGroupedBackground
-        tableView.layer.cornerRadius = 14
+        tableView.layer.cornerRadius = CinemaStyle.VenueUIStyle.tableCornerRadius
         tableView.accessibilityIdentifier = "venues.list.table"
-        tableView.contentInset = UIEdgeInsets(top: 6, left: 0, bottom: 2, right: 0)
+        tableView.contentInset = VenuesLayout.Metrics.tableInsets
         tableView.rowHeight = UITableView.automaticDimension
-        tableView.estimatedRowHeight = compactRowHeight
+        tableView.estimatedRowHeight = VenuesLayout.Metrics.compactRowHeight
         statusLabel.font = .preferredFont(forTextStyle: .body)
         statusLabel.adjustsFontForContentSizeCategory = true
         statusLabel.textColor = .secondaryLabel
@@ -399,70 +406,77 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
             let indexPath = tableView.indexPathForRow(at: gesture.location(in: tableView)),
             indexPath.row < viewModel.locationRows.count
         else { return }
-        viewModel.toggleExpandedLocation(at: indexPath.row)
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        tableView.reloadRows(at: [indexPath], with: .none)
+        toggleAdminVenue(at: indexPath)
+    }
+
+    func toggleAdminVenue(at indexPath: IndexPath) {
+        guard isAdminFlow, indexPath.section == 0, indexPath.row < viewModel.locationRows.count else { return }
+        let location = viewModel.locationRows[indexPath.row]
+
+        tableView.beginUpdates()
+        viewModel.toggleExpandedLocation(at: indexPath.row)
+        if let cell = tableView.cellForRow(at: indexPath) {
+            configureLocationDetail(cell, location: location)
+        }
+        tableView.endUpdates()
+    }
+
+    private func configureLocationDetail(_ cell: UITableViewCell, location: Location?) {
+        let title = location?.title ?? ""
+        let marker = title == (originalVenueName?.string ?? "") ? "(original)"
+            : (title == adminSelectedVenueTitle ? "(new selection)" : "")
+        let statusLine = marker.isEmpty ? "" : "\(marker) |"
+        if let location, adminVenueIds.contains(location.locationId) {
+            cell.detailTextLabel?.text = "\(statusLine)\ninfo: \(location.address)"
+            cell.detailTextLabel?.numberOfLines = 3
+        } else {
+            cell.detailTextLabel?.text = statusLine
+            cell.detailTextLabel?.numberOfLines = 1
+        }
     }
 
     private func setupDetailsView() {
         detailsView = UIView(frame: .zero)
-        detailsView.backgroundColor = .secondarySystemGroupedBackground
-        detailsView.layer.cornerRadius = 14
+        CinemaStyle.applyCard(to: detailsView)
 
         detailsLabel = UILabel(frame: .zero)
-        detailsLabel.numberOfLines = 0
         detailsLabel.textAlignment = .left
-        detailsLabel.font = UIFont.systemFont(ofSize: 14, weight: .semibold)
-        detailsLabel.textColor = .label
-        detailsLabel.text = "Select a venue to see details here."
         detailsLabel.accessibilityIdentifier = "venues.list.selection"
 
         continueButton = UIButton(type: .system)
         continueButton.setTitle("Continue to Venue Details", for: .normal)
-        continueButton.titleLabel?.font = .systemFont(ofSize: 14, weight: .semibold)
-        continueButton.setTitleColor(.white, for: .normal)
-        continueButton.backgroundColor = VenueUIStyle.disabledButtonBackground
-        continueButton.layer.cornerRadius = 14
-        continueButton.contentEdgeInsets = UIEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
-        continueButton.isEnabled = false
+        continueButton.contentEdgeInsets = VenuesLayout.Metrics.buttonInsets
         continueButton.accessibilityIdentifier = "venues.list.continue"
         continueButton.addTarget(self, action: #selector(continueToVenueDetails), for: .touchUpInside)
+        
+        detailsLabel.font = .preferredFont(forTextStyle: .headline)
+        detailsLabel.adjustsFontForContentSizeCategory = true
+        detailsLabel.textColor = CinemaStyle.text
+        detailsLabel.numberOfLines = 0
+        
+        CinemaStyle.applyDarkButton(to: continueButton)
+        continueButton.backgroundColor = CinemaStyle.VenueUIStyle.disabledButtonBackground
+        continueButton.accessibilityHint = "Select a venue first"
 
         detailsView.addSubview(detailsLabel)
         detailsView.addSubview(continueButton)
+        
+        detailsLabel.text = "Select a venue to see details here."
+        continueButton.isEnabled = false
+        
         view.addSubview(detailsView)
     }
 
-    private func layoutStaticUI() {
-        let safeBottom = max(view.safeAreaInsets.bottom, 12)
-        layoutTopNavigationButtons([backButton].compactMap(\.self), topOffset: 12)
-
-        let detailsHeight: CGFloat = (isAdminFlow || isMapFlow) ? 0 : 170
-        if detailsHeight > 0 {
-            detailsView.isHidden = false
-            detailsView.frame = CGRect(
-                x: 12,
-                y: view.bounds.height - detailsHeight - safeBottom,
-                width: max(0, view.bounds.width - 24),
-                height: detailsHeight + safeBottom
-            )
-            detailsLabel.frame = CGRect(x: 16, y: 14, width: detailsView.bounds.width - 32, height: 78)
-            continueButton.frame = CGRect(
-                x: 16, y: detailsLabel.frame.maxY + 10, width: detailsView.bounds.width - 32, height: 46
-            )
-        } else {
-            detailsView.isHidden = true
-        }
-
-        let tableTop = backButton.frame.maxY + 12
-        let tableBottom =
-            detailsView.isHidden ? (safeBottom + 8) : (view.bounds.height - detailsView.frame.minY + 10)
-        tableView.frame = CGRect(
-            x: 12,
-            y: tableTop,
-            width: max(0, view.bounds.width - 24),
-            height: max(0, view.bounds.height - tableTop - tableBottom)
+    private func layoutUI() {
+        layoutTopNavigationButtons(
+            [backButton].compactMap(\.self), topOffset: VenuesLayout.Metrics.topNavigationOffset
         )
+        venuesLayout.update(in: view, backButton: backButton,
+                                  details: detailsView, label: detailsLabel,
+                                  continueButton: continueButton, table: tableView,
+                                  hidesDetails: isAdminFlow || isMapFlow)
+
     }
 
     private func render(_ state: VenuesViewModel.State) {
@@ -486,7 +500,8 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
         viewModel.resetSelection()
         detailsLabel.text = "Select a venue to see details here."
         continueButton?.isEnabled = false
-        continueButton?.backgroundColor = VenueUIStyle.disabledButtonBackground
+        continueButton?.backgroundColor = CinemaStyle.VenueUIStyle.disabledButtonBackground
+        continueButton?.accessibilityHint = "Select a venue first"
         tableView?.indexPathForSelectedRow.map { tableView?.deselectRow(at: $0, animated: false) }
     }
 
@@ -501,47 +516,33 @@ class VenuesVC: UIViewController, UITableViewDataSource, UITableViewDelegate, Ha
         viewModel.sortLocationRows()
     }
 
-    private func isExpandedAdminRow(_ indexPath: IndexPath) -> Bool {
+    private func adminRows(_ indexPath: IndexPath) -> Bool {
         guard isAdminFlow else { return false }
         sortVenueRowsForAdminFlows()
         guard indexPath.row < viewModel.locationRows.count else { return false }
         let location = viewModel.locationRows[indexPath.row]
-        return expandedAdminVenueIds.contains(location.locationId)
+        return adminVenueIds.contains(location.locationId)
     }
 
     private func applyRowSelectionBackground(_ cell: UITableViewCell, isSelected: Bool) {
         let background =
-            isSelected ? VenueUIStyle.selectedRowBackground : VenueUIStyle.defaultRowBackground
+            isSelected ? CinemaStyle.VenueUIStyle.selectedRowBackground : CinemaStyle.VenueUIStyle.defaultRowBackground
         cell.backgroundColor = background
-        cell.contentView.backgroundColor = background
+        cell.contentView.backgroundColor = .clear
     }
 
-    private func makeVenueAccessory(capacity: Int?, isSelected: Bool) -> UIView {
+    private func makeVenueAccessory(capacity: Int?) -> UIView {
         let capacityLabel = UILabel()
         capacityLabel.text = "capacity \(capacity.map(String.init) ?? "n/a")"
-        capacityLabel.font = .systemFont(ofSize: 10, weight: .regular)
-        capacityLabel.textColor = VenueUIStyle.accessoryText
-        capacityLabel.backgroundColor = VenueUIStyle.accessoryChipBackground
-        capacityLabel.layer.borderWidth = 1
-        capacityLabel.layer.borderColor = VenueUIStyle.accessoryChipBorder.cgColor
-        capacityLabel.layer.cornerRadius = 10
+        capacityLabel.font = CinemaStyle.VenueUIStyle.capacityFont
+        capacityLabel.textColor = CinemaStyle.VenueUIStyle.accessoryText
+        capacityLabel.backgroundColor = CinemaStyle.VenueUIStyle.accessoryChipBackground
+        capacityLabel.layer.borderWidth = CinemaStyle.VenueUIStyle.capacityBorderWidth
+        capacityLabel.layer.borderColor = CinemaStyle.VenueUIStyle.accessoryChipBorder.cgColor
+        capacityLabel.layer.cornerRadius = CinemaStyle.VenueUIStyle.capacityCornerRadius
         capacityLabel.layer.masksToBounds = true
         capacityLabel.textAlignment = .center
-        capacityLabel.translatesAutoresizingMaskIntoConstraints = false
-
-        let container = UIView(frame: CGRect(x: 0, y: 0, width: 108, height: 24))
-        container.backgroundColor =
-            isSelected ? VenueUIStyle.selectedRowBackground : VenueUIStyle.defaultRowBackground
-        container.addSubview(capacityLabel)
-
-        NSLayoutConstraint.activate([
-            capacityLabel.heightAnchor.constraint(equalToConstant: 20),
-            capacityLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: 84),
-            capacityLabel.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            capacityLabel.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-        ])
-
-        return container
+        return venuesLayout.makeCapacityAccessory(with: capacityLabel)
     }
 }
 

@@ -37,7 +37,7 @@ class ListViewCell: UITableViewCell {
     // MARK: Internal
 
     override var intrinsicContentSize: CGSize {
-        CGSize(width: UIView.noIntrinsicMetric, height: 180)
+        CGSize(width: UIView.noIntrinsicMetric, height: MovieCardLayout.browseHeight)
     }
 
     let movieImageView: UIImageView = {
@@ -117,7 +117,7 @@ class ListViewCell: UITableViewCell {
         titleText.text = title
     }
 
-    func configureRedesign(
+    func configureCellDesign(
         title: NSAttributedString, rating: NSAttributedString, isFavorite: Bool,
         onFavoriteTap: (() -> Void)?
     ) {
@@ -126,6 +126,17 @@ class ListViewCell: UITableViewCell {
         favoriteTapHandler = onFavoriteTap
         favoriteButton.setImage(UIImage(systemName: isFavorite ? "star.fill" : "star"), for: .normal)
         favoriteButton.accessibilityLabel = isFavorite ? "Remove from favorites" : "Add to favorites"
+        
+        movieImageView.contentMode = .scaleAspectFill
+        movieImageView.clipsToBounds = true
+        titleText.font = .preferredFont(forTextStyle: .headline)
+        titleText.adjustsFontForContentSizeCategory = true
+        titleText.textAlignment = .left
+        ratingLabel.font = .preferredFont(forTextStyle: .caption1)
+        ratingLabel.adjustsFontForContentSizeCategory = true
+        ratingLabel.textColor = CinemaStyle.secondaryText
+        ratingLabel.textAlignment = .left
+        favoriteButton.tintColor = CinemaStyle.text
     }
 
     // MARK: Private

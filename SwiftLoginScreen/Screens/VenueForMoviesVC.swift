@@ -176,7 +176,7 @@ class VenueForMoviesVC: UIViewController, UICollectionViewDataSource, UICollecti
                 as! MovieCollectionViewCell
 
         let display = viewModel.displayRow(from: tableData[indexPath.row])
-        cell.configureRedesign(
+        cell.configureCellDesign(
             title: display.title,
             category: display.categoryText,
             screeningDate: display.screeningDateText
@@ -185,7 +185,7 @@ class VenueForMoviesVC: UIViewController, UICollectionViewDataSource, UICollecti
         cell.imageView.image = UIImage(systemName: "film")
 
         let imagePath = display.imagePath
-        let urlString = URLManager.image(imagePath)
+        let urlString = imagePath
 
         Task { @MainActor [weak self] in
             guard let self else { return }

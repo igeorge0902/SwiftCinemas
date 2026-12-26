@@ -101,10 +101,16 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
 
         veil = true
         searchBar.delegate = self
-        searchBar.placeholder = "Search in Title and Description..."
         searchBar.autocapitalizationType = .none
         searchBar.searchBarStyle = .minimal
         searchBar.backgroundImage = UIImage()
+        searchBar.placeholder = "Search movies"
+        searchBar.searchTextField.backgroundColor = CinemaStyle.surface
+        searchBar.searchTextField.textColor = CinemaStyle.text
+        searchBar.searchTextField.layer.cornerRadius = 12
+        searchBar.searchTextField.layer.cornerCurve = .continuous
+        searchBar.searchTextField.layer.borderWidth = 1
+        searchBar.searchTextField.layer.borderColor = CinemaStyle.separator.cgColor
 
         definesPresentationContext = true
         viewModel.setCategory("nil")
@@ -119,7 +125,7 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
         sbFrame.addSubview(searchBar)
 
         styleSearchBarForPopover()
-        sbFrame.layer.borderColor = PopoverUIStyle.searchBorder.cgColor
+        sbFrame.layer.borderColor = CinemaStyle.PopoverUIStyle.searchBorder.cgColor
         sbFrame.layer.borderWidth = 1
         sbFrame.layer.cornerRadius = 8
         sbFrame.clipsToBounds = true
@@ -320,7 +326,7 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
         if adminPage || adminUpdatePage {
             return 60
         }
-        return 180.0
+        return MovieCardLayout.browseHeight
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -468,16 +474,6 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
 
     // MARK: Private
 
-    private enum PopoverUIStyle {
-        static let selectedRowBackground = UIColor.tertiarySystemFill
-        static let defaultRowBackground = UIColor.systemBackground
-        static let searchBorder = UIColor.separator
-        static let chipTitle = UIColor.label
-        static let chipActiveBackground = UIColor.secondarySystemFill
-        static let chipBackground = UIColor.tertiarySystemFill
-        static let chipBorder = UIColor.separator
-    }
-
     // var searchController: UISearchController?
     private let searchBar = UISearchBar()
     private var selectedPopoverMovieRow: Int? {
@@ -487,8 +483,8 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
     private func applyPopoverRowSelection(_ cell: UITableViewCell, indexPath: IndexPath) {
         cell.contentView.backgroundColor =
             selectedPopoverMovieRow == indexPath.row
-                ? PopoverUIStyle.selectedRowBackground
-                : PopoverUIStyle.defaultRowBackground
+        ? CinemaStyle.PopoverUIStyle.selectedRowBackground
+        : CinemaStyle.PopoverUIStyle.defaultRowBackground
     }
 
     @objc private func focusSearchBar() {
@@ -532,17 +528,15 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
             return
         }
 
-        // ── Normal movie rows ─��
+        // ── Normal movie rows ──
         guard let data else { return }
 
         cell.configureLayout(compact: false)
         let movieId = data.movieId
-        let rating = ratingsByMovieId[movieId] ?? "N/A"
-        let isFavorite = favoritesByMovieId[movieId] ?? false
-        cell.configureRedesign(
-            title: NSAttributedString(string: data.name, attributes: textAttr),
-            rating: NSAttributedString(string: "Rating: \(rating)", attributes: ratingAttr),
-            isFavorite: isFavorite,
+        cell.configureCellDesign(
+            title: NSAttributedString(string: data.name),
+            rating: NSAttributedString(string: "Rating: \(ratingsByMovieId[movieId] ?? "N/A")"),
+            isFavorite: favoritesByMovieId[movieId] ?? false,
             onFavoriteTap: { [weak self] in
                 guard let self else { return }
                 viewModel.toggleFavorite(movieId: movieId)
@@ -592,7 +586,7 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
                 nil
             }
 
-        cell.backgroundColor = PopoverUIStyle.defaultRowBackground
+        cell.backgroundColor = CinemaStyle.PopoverUIStyle.defaultRowBackground
         cell.selectionStyle = .none
         applyPopoverRowSelection(cell, indexPath: indexPath)
 
@@ -609,7 +603,7 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
                     v.layer.cornerRadius = 6
                     v.layer.masksToBounds = true
                     v.layer.borderWidth = 1
-                    v.layer.borderColor = PopoverUIStyle.chipBorder.cgColor
+                    v.layer.borderColor = CinemaStyle.PopoverUIStyle.chipBorder.cgColor
                     cell.contentView.addSubview(v)
                     NSLayoutConstraint.activate([
                         v.leadingAnchor.constraint(equalTo: cell.contentView.leadingAnchor, constant: 10),
@@ -627,7 +621,7 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
                     v.tag = titleTag
                     v.translatesAutoresizingMaskIntoConstraints = false
                     v.font = .systemFont(ofSize: 13, weight: .semibold)
-                    v.textColor = PopoverUIStyle.chipTitle
+                    v.textColor = CinemaStyle.PopoverUIStyle.chipTitle
                     v.numberOfLines = 1
                     cell.contentView.addSubview(v)
                     NSLayoutConstraint.activate([
@@ -642,7 +636,7 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
         thumb.image = nil
 
         if let rowData {
-            let urlString = URLManager.image(rowData.largePicture)
+            let urlString = rowData.largePicture
             Task { @MainActor [weak self, weak cell] in
                 guard let self, let cell else { return }
                 do {
@@ -659,15 +653,19 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
     }
 
     private func styleSearchBarForPopover() {
+        searchBar.searchBarStyle = .minimal
         searchBar.backgroundImage = UIImage()
-        searchBar.layer.borderColor = PopoverUIStyle.searchBorder.cgColor
+        searchBar.layer.borderColor = CinemaStyle.PopoverUIStyle.searchBorder.cgColor
         searchBar.layer.borderWidth = 1
         searchBar.layer.cornerRadius = 8
         searchBar.layer.masksToBounds = true
-        searchBar.searchTextField.layer.cornerRadius = 0
-        searchBar.searchTextField.layer.borderWidth = 0
         searchBar.searchTextField.borderStyle = .none
-        searchBar.searchTextField.backgroundColor = .clear
+        searchBar.searchTextField.backgroundColor = CinemaStyle.surface
+        searchBar.searchTextField.textColor = CinemaStyle.text
+        searchBar.searchTextField.layer.cornerRadius = 12
+        searchBar.searchTextField.layer.cornerCurve = .continuous
+        searchBar.searchTextField.layer.borderWidth = 1
+        searchBar.searchTextField.layer.borderColor = CinemaStyle.separator.cgColor
         searchBar.setSearchFieldBackgroundImage(UIImage(), for: .normal)
     }
 
@@ -738,18 +736,20 @@ class MoviesVC: UIViewController, UITableViewDataSource, UITableViewDelegate,
         for chip in chips {
             let button = UIButton(type: .system)
             button.setTitle(chip, for: .normal)
-            button.setTitleColor(PopoverUIStyle.chipTitle, for: .normal)
+            button.setTitleColor(CinemaStyle.PopoverUIStyle.chipTitle, for: .normal)
             button.backgroundColor =
                 (category_ == chip || (chip == "All" && (category_ == nil || category_ == "nil")))
-                    ? PopoverUIStyle.chipActiveBackground
-                    : PopoverUIStyle.chipBackground
-            button.layer.borderColor = PopoverUIStyle.chipBorder.cgColor
+            ? CinemaStyle.PopoverUIStyle.chipActiveBackground
+            : CinemaStyle.PopoverUIStyle.chipBackground
+            button.layer.borderColor = CinemaStyle.PopoverUIStyle.chipBorder.cgColor
             button.layer.borderWidth = 1
-            button.layer.cornerRadius = 10
+            button.layer.cornerRadius = 16
+            button.layer.cornerCurve = .continuous
+            button.titleLabel?.font = .preferredFont(forTextStyle: .subheadline)
+            button.titleLabel?.adjustsFontForContentSizeCategory = true
             button.contentEdgeInsets = UIEdgeInsets(top: 4, left: 10, bottom: 4, right: 10)
             button.setContentCompressionResistancePriority(.required, for: .horizontal)
             button.setContentHuggingPriority(.required, for: .horizontal)
-            button.titleLabel?.font = .systemFont(ofSize: 12, weight: .semibold)
             button.addTarget(self, action: #selector(didTapCategoryChip(_:)), for: .touchUpInside)
             stack.addArrangedSubview(button)
         }

@@ -34,7 +34,7 @@ final class TrendingCard: UICollectionViewCell {
         fatalError("Create this cell in code")
     }
 
-    func configure(
+    func loadData(
         _ movie: HomeViewModel.TrendingMovie, load: @escaping @MainActor (String) async throws -> Data
     ) {
         // Cancel prior work and invalidate its token before showing the new movie.

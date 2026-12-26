@@ -178,8 +178,6 @@ class MovieDetailVC: UIViewController, UIViewControllerTransitioningDelegate, UI
 
     override func viewDidAppear(_: Bool) {
         super.viewDidAppear(true)
-
-        UIApplication.shared.isNetworkActivityIndicatorVisible = false
     }
 
     override func prepare(for segue: UIStoryboardSegue, sender _: Any?) {

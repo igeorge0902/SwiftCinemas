@@ -2,8 +2,7 @@ import UIKit
 
 @MainActor
 enum CinemaStyle {
-    // Exported design values: design-tokens.json is the source of truth.
-    // The font token is Inter; these examples use preferred text styles for Dynamic Type.
+
     static let ink = UIColor(red: 16 / 255, green: 24 / 255, blue: 32 / 255, alpha: 1)
     static let secondary = UIColor(red: 89 / 255, green: 103 / 255, blue: 121 / 255, alpha: 1)
     static let muted = UIColor(red: 102 / 255, green: 117 / 255, blue: 138 / 255, alpha: 1)
@@ -16,7 +15,6 @@ enum CinemaStyle {
     static let map = UIColor(red: 232 / 255, green: 238 / 255, blue: 231 / 255, alpha: 1)
     static let red = UIColor(red: 229 / 255, green: 72 / 255, blue: 97 / 255, alpha: 1)
 
-    // Semantic aliases keep controllers independent of repeated literals.
     static let canvas = surface
     static let text = ink
     static let secondaryText = secondary
@@ -28,7 +26,7 @@ enum CinemaStyle {
     static let selectedSurface = blueTint
     static let unavailableSurface = disabled
     static let overlayScrim = UIColor.black.withAlphaComponent(0.55)
-    // Exported spacing and radius scales: keep repeated design values here.
+   
     static let space4: CGFloat = 4
     static let space8: CGFloat = 8
     static let space12: CGFloat = 12
@@ -46,7 +44,6 @@ enum CinemaStyle {
     static let radiusExtraLarge: CGFloat = 28
 
     static func applyCard(to view: UIView) {
-        // Shared appearance belongs here; this does not decide the view's size or position.
         view.backgroundColor = surface
         view.layer.cornerRadius = cardRadius
         view.layer.cornerCurve = .continuous
@@ -54,7 +51,6 @@ enum CinemaStyle {
     }
 
     static func applyPrimaryButton(to button: UIButton) {
-        // Keep shared styling consistent while each screen keeps its own action and layout.
         button.backgroundColor = accent
         button.setTitleColor(.white, for: .normal)
         button.titleLabel?.font = .preferredFont(forTextStyle: .headline)
@@ -68,5 +64,51 @@ enum CinemaStyle {
         button.backgroundColor = trendingSurface
         button.setTitleColor(trendingText, for: .normal)
         button.setTitleColor(secondaryText, for: .disabled)
+    }
+    
+    enum PopoverUIStyle {
+        static let selectedRowBackground = UIColor.tertiarySystemFill
+        static let defaultRowBackground = UIColor.systemBackground
+        static let searchBorder = UIColor.separator
+        static let chipTitle = UIColor.label
+        static let chipActiveBackground = UIColor.secondarySystemFill
+        static let chipBackground = UIColor.tertiarySystemFill
+        static let chipBorder = UIColor.separator
+    }
+
+    @MainActor
+    enum VenueUIStyle {
+        static let selectedRowBackground = UIColor.tertiarySystemFill
+        static let defaultRowBackground = UIColor.white
+        static let accessoryChipBackground = UIColor.tertiarySystemFill
+        static let accessoryChipBorder = UIColor.separator
+        static let accessoryText = UIColor.secondaryLabel
+        static let detailText = UIColor.secondaryLabel
+        static let disabledButtonBackground = UIColor.systemGray
+        static let adminRowFont = UIFont.systemFont(ofSize: 14)
+        static let selectedAdminRowFont = UIFont.systemFont(ofSize: 14, weight: .semibold)
+        static let adminDetailFont = UIFont.systemFont(ofSize: 12)
+        static let capacityFont = UIFont.systemFont(ofSize: 10, weight: .regular)
+        static let imageCornerRadius: CGFloat = 8
+        static let tableCornerRadius: CGFloat = 14
+        static let capacityCornerRadius: CGFloat = 10
+        static let capacityBorderWidth: CGFloat = 1
+
+        static func applyBookingSelection(to cell: UITableViewCell, isSelected: Bool) {
+            var background = UIBackgroundConfiguration.listGroupedCell()
+            background.backgroundColor = isSelected ? CinemaStyle.selectedSurface : CinemaStyle.white
+            background.cornerRadius = CinemaStyle.radiusMedium
+            background.strokeColor = isSelected ? CinemaStyle.accent : CinemaStyle.separator
+            background.strokeWidth = isSelected ? 1.5 : 0.5
+            cell.automaticallyUpdatesBackgroundConfiguration = false
+            cell.backgroundConfiguration = background
+            cell.contentView.backgroundColor = .clear
+            cell.accessoryType = isSelected ? .checkmark : .disclosureIndicator
+            if isSelected {
+                cell.accessibilityTraits.insert(.selected)
+            } else {
+                cell.accessibilityTraits.remove(.selected)
+            }
+        }
     }
 }
